@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.9</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.0</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -183,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 1.9</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.0</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1020,7 +1020,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="1.9";
+const APP_VER="2.0";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1089,13 +1089,14 @@ async function openMeasurePlate(photo){
   const scale=Math.min(6, Math.max(3, r.pxmm*0.9));
   const base=rectify(src,Hs,0,0,PLATE,PLATE,scale);
   Object.assign(M,{photo, plate:true, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
-  if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; }
+  M.parts=null;
+  if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; }
   showMeasure();
 }
 /* ---- Öffnen: Foto ohne Platte (Referenzobjekt) ---- */
 async function openMeasureRef(photo){
   const src=await loadSource(photo.blob,3200);
-  Object.assign(M,{photo, plate:false, phase:"ref", src, base:src.c, scale:1, x0:0, y0:0, camH:null, nadir:null, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:0, cmp:null});
+  Object.assign(M,{photo, plate:false, phase:"ref", src, base:src.c, scale:1, x0:0, y0:0, camH:null, nadir:null, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:0, cmp:null, parts:null});
   showMeasure();
   const card=detectCard(src);
   if (card){ M.ref="mkarte"; $("refSel").value="mkarte"; applyRefH(card.H, card.center); requestAnimationFrame(()=>{ sizeM(); const r=$("mwrap").getBoundingClientRect(), [cw,ch]=mkDim(), z=Math.min(r.width/(cw*3*M.scale), r.height/(ch*3*M.scale)); M.zoom=Math.max(M.zoom,z); const c=[(cw/2-M.x0)*M.scale,(ch/2-M.y0)*M.scale]; M.panX=r.width/2-c[0]*M.zoom; M.panY=r.height/2-c[1]*M.zoom; drawM(); });
@@ -1182,6 +1183,7 @@ function drawM(){
   const path=(pts,c,wid)=>{ if(!pts||pts.length<2) return; mctx.beginPath(); pts.forEach((p,i)=>{ const s=toScr(p); i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1]); }); mctx.closePath(); mctx.strokeStyle=c; mctx.lineWidth=wid; mctx.stroke(); };
   if (M.cmp && M.cmp.pts){ mctx.setLineDash([6,4]); path(M.cmp.pts,"#5ee8ff",2.5); mctx.setLineDash([]); }
   if (M.outline){ path(M.outline,"#ff4fd8",2.5); M.holes.forEach(hh=>path(hh,"#ff4fd8",2)); }
+  if (M.parts) M.parts.slice(1).forEach((p,k)=>{ path(p.outline,"#ffa53d",2.5); p.holes.forEach(hh=>path(hh,"#ffa53d",2)); const c=p.outline.reduce((a,q)=>[a[0]+q[0]/p.outline.length,a[1]+q[1]/p.outline.length],[0,0]); label(toScr(c),"Teil "+(k+2)); });
   for (const it of M.items){
     if (it.type==="line"){ const a=toScr(it.pts[0]), b=toScr(it.pts[1]); mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); }
     if (it.type==="circle"){ const c=circle3(...it.pts); if (c){ const s=toScr(c.c); mctx.beginPath(); mctx.arc(s[0],s[1],c.r*M.zoom,0,7); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); } }
@@ -1200,11 +1202,14 @@ function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
   if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
-  if (M.outline){ const xs=M.outline.map(p=>mm(p)[0]), ys=M.outline.map(p=>mm(p)[1]); const r=document.createElement("div"); r.className="mrow"; r.textContent="Umriss: "+fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"+(M.holes.length?", "+M.holes.length+" Loch/Löcher":""); L.appendChild(r); }
+  allParts().forEach((p,k)=>{ const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); const r=document.createElement("div"); r.className="mrow";
+    const nl=p.cad?p.cad.outer.filter(q=>q.t==="L").length:0, na=p.cad?p.cad.outer.filter(q=>q.t!=="L").length:0;
+    r.textContent=(allParts().length>1?"Teil "+(k+1):"Umriss")+": "+fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"+(p.holes.length?", "+p.holes.length+" Loch/Löcher":"")+(p.cad?" · "+nl+" Kanten, "+na+" Bögen":""); L.appendChild(r); });
+  { const sh=sideHeight(); if (sh && M.photo && M.photo.view!=="seite"){ const r=document.createElement("div"); r.className="mrow"; r.textContent="Teilhöhe aus Foto „"+sh.src+"“: "+fmt(sh.h)+" mm"; L.appendChild(r); } }
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t,b); L.appendChild(r); });
 }
-function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null}; }
+function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, parts:M.parts||null}; }
 function setTool(t){ M.tool=t; M.pending=[]; ["line","circle","poly"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
 function setRefHint(){ const R=REFS[M.ref]; $("mRefHint").textContent = R.pts===2 ? "Zwei Punkte gegenüber am Münzrand antippen (Durchmesser)." : "Die 4 Ecken von „"+R.n+"“ antippen."; $("refEigen").hidden=M.ref!=="eigen"; $("mkEigen").hidden=M.ref!=="mkarte"; $("mkW").value=mkDim()[0]; $("mkH").value=mkDim()[1]; }
 
@@ -1260,25 +1265,31 @@ function autoOutline(){
   const W=M.base.width, H=M.base.height, s=M.scale, d=M.base.getContext("2d").getImageData(0,0,W,H).data;
   const [fx0,fy0,fx1,fy1]=FELD, X0=Math.ceil((fx0+1.5)*s), Y0=Math.ceil((fy0+1.5)*s), X1=Math.floor((fx1-1.5)*s), Y1=Math.floor((fy1-1.5)*s);
   const w=X1-X0, h=Y1-Y0, m=new Uint8Array(w*h);
-  for (let y=0;y<h;y++) for (let x=0;x<w;x++){ const k=((y+Y0)*W+x+X0)*4, R=d[k], Gg=d[k+1], B=d[k+2], sum=R+Gg+B; const green = sum>30 && Gg/sum>0.40 && Gg>R*1.1 && Gg>B*0.95; m[y*w+x]=green?0:1; }
-  // Öffnen (Punkte entfernen): Radius ~1,2 mm
+  // Grün = „Grünanteil“ G − max(R,B). Schatten auf der Platte bleiben grün (nur dunkler), das Teil ist grau/schwarz/weiß.
+  const chroma=new Float32Array(w*h); const smp=[];
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++){ const k=((y+Y0)*W+x+X0)*4, c=d[k+1]-Math.max(d[k],d[k+2]); chroma[y*w+x]=c; if (((x*7+y*13)&63)===0) smp.push(c); }
+  smp.sort((a,b)=>a-b); const ref=smp[Math.floor(smp.length*0.75)]||40; // die meisten Pixel sind Platte
+  const thr=Math.max(6, 0.28*ref); // niedrige Schwelle: auch Schatten auf der Platte zählen als Platte
+  for (let i=0;i<w*h;i++) m[i]=chroma[i]>thr?0:1;
+  // Öffnen (Punkte/Raster entfernen): Radius ~1,2 mm
   const rad=Math.max(2,Math.round(1.2*s));
   const morph=(src,isMin)=>{ const t=new Uint8Array(w*h), o=new Uint8Array(w*h);
-    for (let y=0;y<h;y++){ let row=y*w; for (let x=0;x<w;x++){ let v=isMin?1:0; for (let k=-rad;k<=rad;k++){ const xx=x+k; const q=(xx<0||xx>=w)?(isMin?0:0):src[row+xx]; if (isMin){ if(!q){v=0;break;} } else if(q){v=1;break;} } t[row+x]=v; } }
+    for (let y=0;y<h;y++){ let row=y*w; for (let x=0;x<w;x++){ let v=isMin?1:0; for (let k=-rad;k<=rad;k++){ const xx=x+k; const q=(xx<0||xx>=w)?0:src[row+xx]; if (isMin){ if(!q){v=0;break;} } else if(q){v=1;break;} } t[row+x]=v; } }
     for (let x=0;x<w;x++) for (let y=0;y<h;y++){ let v=isMin?1:0; for (let k=-rad;k<=rad;k++){ const yy=y+k; const q=(yy<0||yy>=h)?0:t[yy*w+x]; if (isMin){ if(!q){v=0;break;} } else if(q){v=1;break;} } o[y*w+x]=v; }
     return o; };
   let mk=morph(morph(m,true),false);
-  // größte Komponente (ohne Höhenklotz)
-  const lab=new Int32Array(w*h), Q=new Int32Array(w*h); let best=null, L=0;
+  // alle Teile (ohne Höhenklotz)
+  const lab=new Int32Array(w*h), Q=new Int32Array(w*h); let L=0; const comps=[];
   const kx = M.klotzMM ? Math.round(M.klotzMM[0]*s)-X0 : -9999, ky = M.klotzMM ? Math.round(M.klotzMM[1]*s)-Y0 : -9999;
   for (let i=0;i<w*h;i++){ if (!mk[i]||lab[i]) continue; L++; let qh=0,qt=0; Q[qt++]=i; lab[i]=L; let n=0,minx=w,maxx=0,miny=h,maxy=0;
     while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; if(x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;
       for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0 && mk[nn] && !lab[nn]){ lab[nn]=L; Q[qt++]=nn; } }
     const isKlotz = kx>=minx-3*s && kx<=maxx+3*s && ky>=miny-3*s && ky<=maxy+3*s && (maxx-minx)<45*s;
-    if (!isKlotz && (!best || n>best.n)) best={L,n,minx,maxx,miny,maxy};
+    if (!isKlotz && n>=(5*s)**2) comps.push({L,n,minx,maxx,miny,maxy,start:i});
   }
-  if (!best || best.n<(5*s)**2){ toast("Kein Teil auf dem grünen Feld gefunden",2500); return; }
-  const part=new Uint8Array(w*h); for (let i=0;i<w*h;i++) part[i]=lab[i]===best.L?1:0;
+  comps.sort((a,b)=>b.n-a.n);
+  const parts=comps.filter(c=>c.n>=0.02*(comps[0]?comps[0].n:0)).slice(0,8);
+  if (!parts.length){ toast("Kein Teil auf dem grünen Feld gefunden",2500); return; }
   const trace=(msk,start)=>{ // Moore-Nachbarschaft, gibt Punkte in Basis-Pixeln zurück
     const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]], pts=[]; let cx=start%w, cy=(start-cx)/w, dir=6, guard=0;
     const sx=cx, sy=cy;
@@ -1286,34 +1297,132 @@ function autoOutline(){
       for (let k=0;k<8;k++){ const nd=(dir+6+k)%8, nx=cx+dirs[nd][0], ny=cy+dirs[nd][1]; if (nx>=0&&ny>=0&&nx<w&&ny<h&&msk[ny*w+nx]){ cx=nx; cy=ny; dir=nd; found=true; break; } }
       if (!found) break; } while ((cx!==sx||cy!==sy) && ++guard<w*h);
     return pts; };
-  const simplify=(pts,eps)=>{ if (pts.length<3) return pts; const dp=(a,b)=>{ let md=0,mi=-1; const A=pts[a],B=pts[b],dx=B[0]-A[0],dy=B[1]-A[1],L2=Math.hypot(dx,dy)||1;
-      for (let i=a+1;i<b;i++){ const dd=Math.abs(dy*(pts[i][0]-A[0])-dx*(pts[i][1]-A[1]))/L2; if (dd>md){md=dd;mi=i;} }
-      return md>eps ? [...dp(a,mi).slice(0,-1), ...dp(mi,b)] : [A,B]; };
-    return dp(0,pts.length-1); };
-  let st=-1; for (let i=0;i<w*h;i++) if (part[i]){ st=i; break; }
   // Glätten: gleitender Mittelwert gegen Pixel-Treppen, dann eine halbe Pixelbreite nach außen (Randpixel-Mitte → echte Kante)
-  const smoothC=(P,k)=>{ const n=P.length; if (n<3*k+3) return P; const Q=[]; for (let i=0;i<n;i++){ let x=0,y=0; for (let j=-k;j<=k;j++){ const q=P[(i+j+n)%n]; x+=q[0]; y+=q[1]; } Q.push([x/(2*k+1), y/(2*k+1)]); }
-    let A=0; for (let i=0;i<n;i++){ const a=Q[i], b=Q[(i+1)%n]; A+=a[0]*b[1]-b[0]*a[1]; } const sg=A>0?1:-1;
-    return Q.map((p,i)=>{ const a=Q[(i-1+n)%n], b=Q[(i+1)%n], tx=b[0]-a[0], ty=b[1]-a[1], L=Math.hypot(tx,ty)||1; return [p[0]+sg*ty/L*0.5, p[1]-sg*tx/L*0.5]; }); };
-  const kS=Math.max(2,Math.round(0.3*s)), eps=0.1*s;
-  M.outline=simplify(smoothC(trace(part,st),kS),eps);
-  // Löcher: Hintergrund im Teil, der nicht mit dem Rand verbunden ist
-  const bg=new Uint8Array(w*h); qh: { let qh=0,qt=0;
-    for (let x=0;x<w;x++){ for (const y of [0,h-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
-    for (let y=0;y<h;y++){ for (const x of [0,w-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
-    while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]){ bg[nn]=1; Q[qt++]=nn; } } }
-  const hl=new Int32Array(w*h); let HL=0; M.holes=[];
-  for (let i=0;i<w*h;i++){ if (part[i]||bg[i]||hl[i]) continue; HL++; let qh=0,qt=0,n=0; Q[qt++]=i; hl[i]=HL;
-    while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]&&!hl[nn]){ hl[nn]=HL; Q[qt++]=nn; } }
-    if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; M.holes.push(simplify(smoothC(trace(hm,i),kS),eps)); } }
+  const smoothC=(P,k)=>{ const n=P.length; if (n<3*k+3) return P; const R=[]; for (let i=0;i<n;i++){ let x=0,y=0; for (let j=-k;j<=k;j++){ const q=P[(i+j+n)%n]; x+=q[0]; y+=q[1]; } R.push([x/(2*k+1), y/(2*k+1)]); }
+    let A=0; for (let i=0;i<n;i++){ const a=R[i], b=R[(i+1)%n]; A+=a[0]*b[1]-b[0]*a[1]; } const sg=A>0?1:-1;
+    return R.map((p,i)=>{ const a=R[(i-1+n)%n], b=R[(i+1)%n], tx=b[0]-a[0], ty=b[1]-a[1], Ln=Math.hypot(tx,ty)||1; return [p[0]+sg*ty/Ln*0.5, p[1]-sg*tx/Ln*0.5]; }); };
+  const kS=Math.max(2,Math.round(0.3*s));
+  const out=[];
+  for (const c of parts){
+    const part=new Uint8Array(w*h); for (let i=0;i<w*h;i++) part[i]=lab[i]===c.L?1:0;
+    const dense=smoothC(trace(part,c.start),kS);
+    // Löcher: Hintergrund im Teil, der nicht mit dem Rand verbunden ist
+    const bg=new Uint8Array(w*h); { let qh=0,qt=0;
+      for (let x=0;x<w;x++){ for (const y of [0,h-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
+      for (let y=0;y<h;y++){ for (const x of [0,w-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
+      while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]){ bg[nn]=1; Q[qt++]=nn; } } }
+    const hl=new Int32Array(w*h); let HL=0; const holesD=[];
+    for (let i=0;i<w*h;i++){ if (part[i]||bg[i]||hl[i]) continue; HL++; let qh=0,qt=0,n=0; Q[qt++]=i; hl[i]=HL;
+      while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]&&!hl[nn]){ hl[nn]=HL; Q[qt++]=nn; } }
+      if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; holesD.push(smoothC(trace(hm,i),kS)); } }
+    const o=fitCAD(dense,s), hs=holesD.map(hd=>fitCAD(hd,s));
+    out.push({outline:o.poly, holes:hs.map(x=>x.poly), cad:{outer:o.prims, holes:hs.map(x=>x.prims)}});
+  }
+  M.parts=out; M.outline=out[0].outline; M.holes=out[0].holes;
   saveMeas(); drawM(); updMeasList();
-  toast("Umriss erkannt"+(M.holes.length?" mit "+M.holes.length+" Loch/Löchern":""),2200);
+  const nL=out.reduce((a,p)=>a+p.cad.outer.length,0);
+  toast((out.length>1?out.length+" Teile erkannt":"Umriss erkannt")+(M.holes.length?" mit "+M.holes.length+" Loch/Löchern":""),2200);
+}
+
+/* ---- Kontur in Linien, Bögen und Kreise zerlegen (für saubere CAD-Skizzen) ---- */
+function fitCAD(D, s){
+  const n=D.length;
+  const circ=n>=12?fitCircle(D):null;
+  if (circ && circ.rms<0.05*s && circ.rms/circ.r<0.015){
+    const poly=[]; for (let i=0;i<48;i++){ const a=i/48*2*Math.PI; poly.push([circ.c[0]+circ.r*Math.cos(a), circ.c[1]+circ.r*Math.sin(a)]); }
+    return {prims:[{t:"C", c:circ.c, r:circ.r}], poly};
+  }
+  const eps=0.1*s;
+  const dpIdx=(a,b,acc)=>{ const A=D[a%n],B=D[b%n],dx=B[0]-A[0],dy=B[1]-A[1],L2=Math.hypot(dx,dy)||1; let md=0,mi=-1;
+    for (let i=a+1;i<b;i++){ const p=D[i%n], dd=Math.abs(dy*(p[0]-A[0])-dx*(p[1]-A[1]))/L2; if (dd>md){md=dd;mi=i;} }
+    if (md>eps){ dpIdx(a,mi,acc); dpIdx(mi,b,acc); } else acc.push(b); };
+  const run=(st)=>{ let far=st, fd=-1; for (let i=0;i<n;i++){ const dd=Math.hypot(D[i][0]-D[st][0],D[i][1]-D[st][1]); if (dd>fd){fd=dd;far=i;} } if (far<st) far+=n;
+    const acc=[st]; dpIdx(st,far,acc); dpIdx(far,st+n,acc); return acc; };
+  let V=run(0);
+  // Start an eine Ecke legen (Ende der längsten Strecke), damit kein Bogen zerschnitten wird
+  let li=0, ll=-1; for (let i=0;i<V.length-1;i++){ const a=D[V[i]%n], b=D[V[i+1]%n], l=Math.hypot(b[0]-a[0],b[1]-a[1]); if (l>ll){ll=l;li=i;} }
+  V=run(V[li]%n);
+  const segPts=(i,j)=>{ const P=[]; for (let k=V[i];k<=V[j];k++) P.push(D[k%n]); return P; };
+  const arcOK=(i,j)=>{ const P=segPts(i,j); if (P.length<8) return null; const c=fitCircle(P); if (!c) return null;
+    let mx=0; for (const p of P) mx=Math.max(mx, Math.abs(Math.hypot(p[0]-c.c[0],p[1]-c.c[1])-c.r));
+    if (c.rms>0.05*s || mx>0.15*s || c.r>150*s || c.r<0.5*s) return null;
+    // überstrichener Winkel
+    const a0=Math.atan2(P[0][1]-c.c[1],P[0][0]-c.c[0]), a1=Math.atan2(P[P.length-1][1]-c.c[1],P[P.length-1][0]-c.c[0]);
+    let sw=0, prev=a0; for (const p of P){ const a=Math.atan2(p[1]-c.c[1],p[0]-c.c[0]); let da=a-prev; while(da>Math.PI)da-=2*Math.PI; while(da<-Math.PI)da+=2*Math.PI; sw+=da; prev=a; }
+    if (Math.abs(sw)<0.35) return null; // < 20°: lieber Linie
+    return c; };
+  const prims=[], poly=[]; let i=0; const m=V.length-1;
+  while (i<m){
+    let best=-1;
+    for (let j=i+2;j<=m;j++){ if (arcOK(i,j)) best=j; else if (best>0 && j>best+1) break; }
+    if (best>0){ const a=D[V[i]%n], b=D[V[best]%n], mid=D[Math.round((V[i]+V[best])/2)%n];
+      prims.push({t:"A", a, m:mid, b, i0:V[i], i1:V[best]}); const cc=circle3(a,mid,b);
+      if (cc){ const A0=Math.atan2(a[1]-cc.c[1],a[0]-cc.c[0]), Am=Math.atan2(mid[1]-cc.c[1],mid[0]-cc.c[0]), A1=Math.atan2(b[1]-cc.c[1],b[0]-cc.c[0]);
+        const norm=x=>{ while(x<0)x+=2*Math.PI; while(x>=2*Math.PI)x-=2*Math.PI; return x; };
+        const ccw=norm(Am-A0)<norm(A1-A0), span=ccw?norm(A1-A0):-norm(A0-A1);
+        for (let k=0;k<12;k++){ const t=A0+span*k/12; poly.push([cc.c[0]+cc.r*Math.cos(t), cc.c[1]+cc.r*Math.sin(t)]); } }
+      else poly.push(a);
+      i=best; }
+    else { const a=D[V[i]%n], b=D[V[i+1]%n]; prims.push({t:"L", a, b, i0:V[i], i1:V[i+1]}); poly.push(a); i++; }
+  }
+  // 2. Durchgang: Folgen kurzer Stücke (z. B. unsaubere Ecken) durch eine Linie oder einen Bogen ersetzen
+  const ptsR=(i0,i1)=>{ const P=[]; for (let k=i0;k<=i1;k++) P.push(D[k%n]); return P; };
+  const lineFit=P=>{ const a=P[0], b=P[P.length-1], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy); if (L<0.5*s) return false;
+    for (const p of P) if (Math.abs(dy*(p[0]-a[0])-dx*(p[1]-a[1]))/L>Math.max(0.25*s,1.2)) return false; return true; };
+  const arcFit=P=>{ if (P.length<8) return null; const c=fitCircle(P); if (!c) return null; let mx=0;
+    for (const p of P) mx=Math.max(mx, Math.abs(Math.hypot(p[0]-c.c[0],p[1]-c.c[1])-c.r));
+    if (c.rms>Math.max(0.08*s,0.6) || mx>Math.max(0.3*s,1.5) || c.r>150*s || c.r<0.5*s) return null;
+    let sw=0, prev=Math.atan2(P[0][1]-c.c[1],P[0][0]-c.c[0]); for (const p of P){ const a=Math.atan2(p[1]-c.c[1],p[0]-c.c[0]); let da=a-prev; while(da>Math.PI)da-=2*Math.PI; while(da<-Math.PI)da+=2*Math.PI; sw+=da; prev=a; }
+    return Math.abs(sw)<0.35?null:c; };
+  const out=[]; let k=0;
+  while (k<prims.length){ let bj=k, bp=prims[k];
+    for (let j=k+1;j<Math.min(prims.length,k+14);j++){ const P=ptsR(prims[k].i0, prims[j].i1);
+      if (lineFit(P)){ bj=j; bp={t:"L", a:P[0], b:P[P.length-1], i0:prims[k].i0, i1:prims[j].i1}; continue; }
+      if (arcFit(P)){ bj=j; bp={t:"A", a:P[0], m:P[P.length>>1], b:P[P.length-1], i0:prims[k].i0, i1:prims[j].i1}; } }
+    out.push(bp); k=bj+1; }
+  return {prims:mergePrims(out, s).map(({i0,i1,...q})=>q), poly};
+}
+
+// Nachbearbeitung: fast gerade aufeinanderfolgende Linien und Bögen mit gleichem Kreis zusammenfassen
+function mergePrims(P, s){
+  const segD=(p,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; return Math.abs(dy*(p[0]-a[0])-dx*(p[1]-a[1]))/L; };
+  const same=(A,B)=>{ const c1=circle3(A.a,A.m,A.b), c2=circle3(B.a,B.m,B.b); if (!c1||!c2) return false;
+    const tol=Math.max(0.25*s, 0.04*Math.min(c1.r,c2.r)); return Math.hypot(c1.c[0]-c2.c[0],c1.c[1]-c2.c[1])<tol && Math.abs(c1.r-c2.r)<tol; };
+  let ch=true, Q=P.slice();
+  while (ch && Q.length>1){ ch=false; const R=[];
+    for (const q of Q){ const l=R[R.length-1];
+      if (l && l.t==="L" && q.t==="L" && segD(l.b,l.a,q.b)<0.1*s){ l.b=q.b; ch=true; continue; }
+      if (l && l.t==="A" && q.t==="A" && same(l,q)){ const c=circle3(l.a,l.m,q.b); if (c){ l.m=l.b; l.b=q.b; ch=true; continue; } }
+      R.push({...q}); }
+    // Ende mit Anfang verbinden (geschlossener Umriss)
+    if (R.length>2){ const f=R[0], l=R[R.length-1];
+      if (l.t==="L" && f.t==="L" && segD(l.b,l.a,f.b)<0.1*s){ f.a=l.a; R.pop(); ch=true; }
+      else if (l.t==="A" && f.t==="A" && same(l,f)){ f.m=f.a; f.a=l.a; R.pop(); ch=true; } }
+    Q=R; }
+  return Q;
 }
 
 /* ---- Export: DXF, SVG, CSV, ZIP ---- */
+function arcPtsMM(A){ // Bogen a→m→b als Punktfolge (für SVG und Ausdehnung)
+  const c=circle3(A.a,A.m,A.b); if (!c) return [A.a,A.m,A.b];
+  const norm=x=>{ while(x<0)x+=2*Math.PI; while(x>=2*Math.PI)x-=2*Math.PI; return x; };
+  const a0=Math.atan2(A.a[1]-c.c[1],A.a[0]-c.c[0]), am=Math.atan2(A.m[1]-c.c[1],A.m[0]-c.c[0]), a1=Math.atan2(A.b[1]-c.c[1],A.b[0]-c.c[0]);
+  const span = norm(am-a0)<norm(a1-a0) ? norm(a1-a0) : -norm(a0-a1);
+  const P=[]; for (let k=0;k<=24;k++){ const t=a0+span*k/24; P.push([c.c[0]+c.r*Math.cos(t), c.c[1]+c.r*Math.sin(t)]); } return P;
+}
+function partShapes(p, k){
+  const lay=k?"UMRISS_"+(k+1):"UMRISS", out=[];
+  const prim=(q,layer)=>{
+    if (q.t==="L") out.push({layer, pts:[mm(q.a),mm(q.b)], closed:false});
+    else if (q.t==="A") out.push({layer, arc:{a:mm(q.a), m:mm(q.m), b:mm(q.b)}});
+    else if (q.t==="C"){ const c=mm(q.c), e=mm([q.c[0]+q.r,q.c[1]]); out.push({layer, circle:{c, r:Math.hypot(e[0]-c[0],e[1]-c[1])}}); } };
+  if (p.cad){ p.cad.outer.forEach(q=>prim(q,lay)); p.cad.holes.forEach(hp=>hp.forEach(q=>prim(q,"LOECHER"))); }
+  else { out.push({layer:lay, pts:p.outline.map(mm), closed:true}); (p.holes||[]).forEach(hh=>out.push({layer:"LOECHER", pts:hh.map(mm), closed:true})); }
+  return out;
+}
+function allParts(){ return M.parts && M.parts.length ? M.parts : (M.outline ? [{outline:M.outline, holes:M.holes||[]}] : []); }
 function shapesMM(){
-  const out=[]; if (M.outline) out.push({layer:"UMRISS", pts:M.outline.map(mm), closed:true});
-  M.holes.forEach(hh=>out.push({layer:"LOECHER", pts:hh.map(mm), closed:true}));
+  const out=[]; allParts().forEach((p,k)=>out.push(...partShapes(p,k)));
   for (const it of M.items){
     if (it.type==="line") out.push({layer:"MESSUNG", pts:it.pts.map(mm), closed:false});
     if (it.type==="poly") out.push({layer:"FLAECHE", pts:it.pts.map(mm), closed:true});
@@ -1322,29 +1431,44 @@ function shapesMM(){
   return out;
 }
 function bboxOf(sh){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; const add=p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);};
-  sh.forEach(s=>{ if (s.circle){ add([s.circle.c[0]-s.circle.r,s.circle.c[1]-s.circle.r]); add([s.circle.c[0]+s.circle.r,s.circle.c[1]+s.circle.r]); } else s.pts.forEach(add); }); return [x0,y0,x1,y1]; }
+  sh.forEach(s=>{ if (s.circle){ add([s.circle.c[0]-s.circle.r,s.circle.c[1]-s.circle.r]); add([s.circle.c[0]+s.circle.r,s.circle.c[1]+s.circle.r]); } else if (s.arc) arcPtsMM(s.arc).forEach(add); else s.pts.forEach(add); }); return [x0,y0,x1,y1]; }
 function toDXF(sh){
-  const [x0,y0,x1,y1]=bboxOf(sh), Y=y=>(y1-y).toFixed(3), X=x=>(x-x0).toFixed(3); const L=["0","SECTION","2","ENTITIES"];
+  const [x0,y0,x1,y1]=bboxOf(sh), Y=y=>(y1-y), X=x=>(x-x0), f=v=>v.toFixed(4); const L=["0","SECTION","2","ENTITIES"];
   for (const s of sh){
-    if (s.circle){ L.push("0","CIRCLE","8",s.layer,"10",X(s.circle.c[0]),"20",Y(s.circle.c[1]),"30","0","40",s.circle.r.toFixed(3)); continue; }
+    if (s.circle){ L.push("0","CIRCLE","8",s.layer,"10",f(X(s.circle.c[0])),"20",f(Y(s.circle.c[1])),"30","0","40",f(s.circle.r)); continue; }
+    if (s.arc){ // DXF-Bogen: gegen den Uhrzeigersinn von Start- zu Endwinkel, y nach oben
+      const a=[X(s.arc.a[0]),Y(s.arc.a[1])], m=[X(s.arc.m[0]),Y(s.arc.m[1])], b=[X(s.arc.b[0]),Y(s.arc.b[1])], c=circle3(a,m,b);
+      if (!c){ L.push("0","LINE","8",s.layer,"10",f(a[0]),"20",f(a[1]),"30","0","11",f(b[0]),"21",f(b[1]),"31","0"); continue; }
+      const deg=p=>{ let v=Math.atan2(p[1]-c.c[1],p[0]-c.c[0])*180/Math.PI; return v<0?v+360:v; }, n360=v=>((v%360)+360)%360;
+      let sA=deg(a), eA=deg(b); const mA=deg(m); if (!(n360(mA-sA)<n360(eA-sA))){ const t=sA; sA=eA; eA=t; }
+      L.push("0","ARC","8",s.layer,"10",f(c.c[0]),"20",f(c.c[1]),"30","0","40",f(c.r),"50",f(sA),"51",f(eA)); continue; }
     const n=s.pts.length, segs=s.closed?n:n-1;
-    for (let i=0;i<segs;i++){ const a=s.pts[i], b=s.pts[(i+1)%n]; L.push("0","LINE","8",s.layer,"10",X(a[0]),"20",Y(a[1]),"30","0","11",X(b[0]),"21",Y(b[1]),"31","0"); }
+    for (let i=0;i<segs;i++){ const a=s.pts[i], b=s.pts[(i+1)%n]; L.push("0","LINE","8",s.layer,"10",f(X(a[0])),"20",f(Y(a[1])),"30","0","11",f(X(b[0])),"21",f(Y(b[1])),"31","0"); }
   }
   L.push("0","ENDSEC","0","EOF"); return L.join("\r\n")+"\r\n";
 }
 function toSVG(sh){ // gleicher Nullpunkt und gleiche Größe wie die DXF: linke obere Ecke der Zeichnung = 0/0
-  const [x0,y0,x1,y1]=bboxOf(sh), w=x1-x0, h=y1-y0, X=x=>(x-x0).toFixed(3), Y=y=>(y-y0).toFixed(3), col={UMRISS:"#000",LOECHER:"#000",MESSUNG:"#d33",FLAECHE:"#06c",KREIS:"#06c"};
+  const [x0,y0,x1,y1]=bboxOf(sh), w=x1-x0, h=y1-y0, X=x=>(x-x0).toFixed(3), Y=y=>(y-y0).toFixed(3), col=l=>l.startsWith("UMRISS")||l==="LOECHER"?"#000":l==="MESSUNG"?"#d33":"#06c";
   let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(3)}mm" height="${h.toFixed(3)}mm" viewBox="0 0 ${w.toFixed(3)} ${h.toFixed(3)}" overflow="visible">\n`;
   for (const q of sh){
-    if (q.circle) s+=`<circle cx="${X(q.circle.c[0])}" cy="${Y(q.circle.c[1])}" r="${q.circle.r.toFixed(3)}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
-    else s+=`<path d="M${q.pts.map(p=>X(p[0])+" "+Y(p[1])).join(" L")}${q.closed?" Z":""}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
+    if (q.circle) s+=`<circle cx="${X(q.circle.c[0])}" cy="${Y(q.circle.c[1])}" r="${q.circle.r.toFixed(3)}" fill="none" stroke="${col(q.layer)}" stroke-width="0.2"/>\n`;
+    else { const P=q.arc?arcPtsMM(q.arc):q.pts; s+=`<path d="M${P.map(p=>X(p[0])+" "+Y(p[1])).join(" L")}${q.closed?" Z":""}" fill="none" stroke="${col(q.layer)}" stroke-width="0.2"/>\n`; }
   }
   return s+"</svg>\n";
+}
+// Teilhöhe aus dem Foto „Lange Seite“ (Teil liegt auf der Seite: kurze Seite des Umrisses = Höhe)
+function sideHeight(){
+  for (const v of ["seite","enden"]){ const p=[...S.photos].reverse().find(x=>x.view===v && x.meas && x.meas.outlineMM); if (!p) continue;
+    const xs=p.meas.outlineMM.map(q=>q[0]), ys=p.meas.outlineMM.map(q=>q[1]); const a=Math.max(...xs)-Math.min(...xs), b=Math.max(...ys)-Math.min(...ys);
+    return {h:Math.min(a,b), src:p.viewN||v}; }
+  return null;
 }
 function measCSV(){
   const rows=[["Nr","Art","Wert"]];
   if (M.outline){ const xs=M.outline.map(p=>mm(p)[0]), ys=M.outline.map(p=>mm(p)[1]); rows.push(["U","Umriss",fmt(Math.max(...xs)-Math.min(...xs))+" x "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"]); }
   M.items.forEach((it,i)=>{ const v=itemValue(it); rows.push([i+1,v.lab,v.txt]); });
+  if (allParts().length>1) allParts().forEach((p,k)=>{ const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); rows.push(["T"+(k+1),"Teil "+(k+1),fmt(Math.max(...xs)-Math.min(...xs))+" x "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"]); });
+  { const sh=sideHeight(); if (sh) rows.push(["H","Teilhöhe (Foto "+sh.src+")",fmt(sh.h)+" mm"]); }
   if (M.cmp) { rows.push([]); cmpRows().forEach(t=>rows.push(["SI",t])); }
   rows.push([],["Höhe Messebene (mm)",M.h||0],["Kamerahöhe (mm)",M.camH?Math.round(M.camH):"unbekannt"],["Quelle",M.plate?"Messplatte 250":"Referenz: "+REFS[M.ref].n]);
   return "﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
@@ -1396,6 +1520,9 @@ async function exportPackage(){
     const b=p.name.replace(/\.[^.]+$/,""), sh=shapesMM();
     files.push({name:"messung/"+b+"_messwerte.csv", data:measCSV()});
     if (sh.length){ files.push({name:"messung/"+b+".dxf", data:toDXF(sh)}); files.push({name:"messung/"+b+".svg", data:toSVG(sh)}); }
+    const parts=allParts(), hs=sideHeight(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, teile:[]};
+    parts.forEach((pp,k)=>{ const ps=partShapes(pp,0), bb=bboxOf(ps), nm="messung/"+b+"_teil"+(k+1)+".dxf"; files.push({name:nm, data:toDXF(ps)}); fj.teile.push({name:part+(parts.length>1?"_"+(k+1):""), dxf:nm, breite_mm:+(bb[2]-bb[0]).toFixed(2), tiefe_mm:+(bb[3]-bb[1]).toFixed(2), loecher:(pp.holes||[]).length}); });
+    if (parts.length) files.push({name:"fusion.json", data:JSON.stringify(fj,null,1)});
     const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
   }
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
