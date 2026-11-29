@@ -32,6 +32,7 @@ video{object-fit:contain}
 #hint{flex:1;min-width:0}
 #hint b{display:block;font-size:20px;line-height:1.2;text-wrap:balance}
 #hint span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+#quitbtn{flex:none;width:44px;padding:0;font-size:18px}
 #level{width:64px;height:64px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:rgba(0,0,0,.35);position:relative}
 #level::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:1.5px solid rgba(255,255,255,.5);border-radius:50%}
 #bubble{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--bad);transition:transform .08s linear}
@@ -48,7 +49,7 @@ video{object-fit:contain}
 #shoot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;transition:background .15s}
 #shoot.ready::after{background:var(--ok)}
 #ring{position:absolute;inset:-4px;width:74px;height:74px;transform:rotate(-90deg);pointer-events:none}
-.btn{border:1px solid var(--line);background:rgba(0,0,0,.45);border-radius:12px;padding:9px 12px;min-height:44px}
+.btn{white-space:nowrap;border:1px solid var(--line);background:rgba(0,0,0,.45);border-radius:12px;padding:9px 12px;min-height:44px}
 .btn.on{background:var(--accent);border-color:var(--accent)}
 #thumbbtn{width:48px;height:48px;border-radius:10px;padding:0;overflow:hidden;position:relative;border:1.5px solid var(--line);background:#111}
 #thumbbtn img{width:100%;height:100%;object-fit:cover;display:block}
@@ -105,6 +106,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="top">
     <div id="hint"><b id="hintT">Kamera startet …</b><span id="hintS"></span></div>
     <div id="level"><div id="bubble"></div><div id="lvtxt">–</div></div>
+    <button id="quitbtn" class="btn" aria-label="App beenden">✕</button>
   </div>
   <div id="toast"></div>
   <div id="bottom">
@@ -117,6 +119,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
       <button id="shoot" aria-label="Foto aufnehmen"><svg id="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="35" fill="none" stroke="#2fd27a" stroke-width="4" stroke-dasharray="220" stroke-dashoffset="220" id="ringc"/></svg></button>
       <div class="side r">
+        <button id="savebtn" class="btn" hidden>Speichern</button>
         <button id="setbtn" class="btn" aria-label="Einstellungen">⚙︎</button>
       </div>
     </div>
@@ -139,7 +142,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Höhenklotz ist Pflicht<small>Auto-Auslöser wartet, bis der Klotz erkannt ist</small></span><input type="checkbox" id="klotzReq"></label>
     <label class="row"><span>Wasserwaage ist Pflicht<small>Aus, wenn der Tisch selbst schief steht. Dann zählt nur der Winkel im Bild.</small></span><input type="checkbox" id="levelReq" checked></label>
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher über „Alle sichern“ in Fotos oder Dateien speichern.</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
 
@@ -154,6 +157,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </ol>
   <button class="btn primary" id="go">Kamera starten</button>
   <p id="err"></p>
+  <p id="endnote" hidden>Kamera ist aus. Zum ganz Schließen vom unteren Rand nach oben wischen.</p>
 </section>
 
 <canvas id="proc" hidden></canvas>
@@ -428,7 +432,7 @@ function savePrefs(){ try { localStorage.setItem("mpk-prefs", JSON.stringify(S.p
 function toast(t, ms){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"), ms||2200); }
 
 /* ---------- Sensoren ---------- */
-function onOrient(e){ if (e.beta==null) return; S.beta=e.beta; S.gamma=e.gamma; }
+function onOrient(e){ if (e.beta==null) return; const a=0.15; S.beta=S.beta==null?e.beta:S.beta+a*(e.beta-S.beta); S.gamma=S.gamma==null?e.gamma:S.gamma+a*(e.gamma-S.gamma); }
 function onMotion(e){ const r=e.rotationRate; if (!r) return; const m=Math.hypot(r.alpha||0,r.beta||0,r.gamma||0); S.rot.push([performance.now(),m]); }
 async function startSensors(){
   try { if (typeof DeviceOrientationEvent!=="undefined" && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch(e) {}
@@ -554,6 +558,37 @@ function evaluate(r, t){
   return {chips, hints, ok:!blocking};
 }
 
+/* ---------- Beruhigung: Werte glätten, Zustände entprellen ---------- */
+const SM={last:null,lastT:0,v:{},chips:{},hintK:null,hintT:0};
+function smoothRes(r,t){
+  if (!r.fit) { // kurze Aussetzer überbrücken
+    if (SM.last && t-SM.lastT<500) return SM.last;
+    SM.v={}; return r;
+  }
+  const a=0.3, v=SM.v;
+  const ema=(k,x)=>{ if (x==null||isNaN(x)) return x; v[k]=v[k]==null?x:v[k]+a*(x-v[k]); return v[k]; };
+  r.fill=ema("fill",r.fill); r.off=[ema("ox",r.off[0]),ema("oy",r.off[1])];
+  r.dv=ema("dv",r.dv); r.dh=ema("dh",r.dh); r.bright=ema("br",r.bright); r.shade=ema("sh",r.shade); r.glare=ema("gl",r.glare);
+  SM.last=r; SM.lastT=t; return r;
+}
+function stabilize(ev,t){
+  const HOLD=600;
+  for (const c of ev.chips){
+    const m=SM.chips[c.k]||(SM.chips[c.k]={st:c.st,cand:c.st,since:t});
+    if (c.st===m.st) { m.cand=c.st; }
+    else { if (m.cand!==c.st){ m.cand=c.st; m.since=t; } if (t-m.since>=HOLD) m.st=c.st; }
+    c.st=m.st;
+  }
+  const notOk=new Set(ev.chips.filter(c=>c.st!=="ok").map(c=>c.k));
+  ev.ok=!ev.chips.some(c=>c.st==="bad");
+  let hs=ev.hints.filter(h=>notOk.has(h.k));
+  const cur=hs.find(h=>h.k===SM.hintK);
+  if (cur && t-SM.hintT<4000) hs=[cur,...hs.filter(h=>h!==cur)];
+  else if (hs.length) { if (hs[0].k!==SM.hintK){ SM.hintK=hs[0].k; SM.hintT=t; } }
+  if (!hs.length) SM.hintK=null;
+  ev.hints=hs; return ev;
+}
+
 /* ---------- Anzeige ---------- */
 function layoutRect(){
   const w=ov.clientWidth, h=ov.clientHeight, vw=vid.videoWidth||1, vh=vid.videoHeight||1, s=Math.min(w/vw,h/vh);
@@ -585,7 +620,7 @@ function renderUI(ev){
   for (const c of ev.chips){ const s=document.createElement("span"); s.className="chip "+c.st; s.innerHTML="<i></i>"; s.appendChild(document.createTextNode(c.label)); chips.appendChild(s); }
   const h=ev.hints[0];
   if (ev.ok) { $("hintT").textContent = S.auto ? (S.armed ? "Passt – ruhig halten" : "Passt – auslösen mit dem Knopf") : "Passt – jetzt auslösen"; $("hintS").textContent = h ? h.hint : VIEWS[S.view].n+": "+VIEWS[S.view].tip; }
-  else { $("hintT").textContent=h.hint; $("hintS").textContent=h.sub||""; }
+  else if (h) { if ($("hintT").textContent!==h.hint){ $("hintT").textContent=h.hint; $("hintS").textContent=h.sub||""; } }
   $("shoot").classList.toggle("ready", ev.ok);
   // Wasserwaage
   if (S.beta!=null) {
@@ -607,10 +642,11 @@ function loop(){
   const vw=vid.videoWidth, vh=vid.videoHeight, k=800/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k);
   if (proc.width!==W) { proc.width=W; proc.height=H; }
   pctx.drawImage(vid,0,0,W,H);
-  const r=analyze(toGray(pctx,W,H),W,H);
+  let r=analyze(toGray(pctx,W,H),W,H);
   if (r.ctr && S.lastCtr) S.motion=Math.hypot(r.ctr[0]-S.lastCtr[0],r.ctr[1]-S.lastCtr[1])/W; else S.motion=r.ctr?0:S.motion;
-  S.lastCtr=r.ctr||null; S.res=r;
-  const ev=evaluate(r,t); draw(r,ev); renderUI(ev);
+  S.lastCtr=r.ctr||null;
+  r=smoothRes(r,t); S.res=r;
+  const ev=stabilize(evaluate(r,t),t); draw(r,ev); renderUI(ev);
   if (!ev.ok) { S.okSince=0; if (t-S.lastShot>1500) S.armed=true; setRing(0); return; }
   if (!S.auto || !S.armed) { setRing(0); return; }
   if (!S.okSince) S.okSince=t;
@@ -694,6 +730,8 @@ function updThumb(){
   b.querySelectorAll("img").forEach(i=>i.remove());
   if (last){ const i=document.createElement("img"); i.src=last.url; i.alt=""; b.prepend(i); }
   $("cnt").hidden=!S.photos.length; $("cnt").textContent=S.photos.length; renderViews();
+  const un=S.photos.filter(p=>!p.saved).length, sb=$("savebtn");
+  sb.hidden=!un; sb.textContent="Sichern "+un; sb.classList.toggle("on",un>0);
 }
 function renderGallery(){
   const L=$("galList"); L.innerHTML="";
@@ -703,6 +741,7 @@ function renderGallery(){
     const img=document.createElement("img"); img.src=p.url; img.alt=p.viewN; d.appendChild(img);
     const r=document.createElement("div"); const t=document.createElement("div"); t.className="t"; t.textContent=p.viewN;
     if (p.check){ const v=document.createElement("span"); v.className="verdict "+p.check.verdict; v.textContent={ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]; t.appendChild(v); }
+    if (p.saved){ const sv=document.createElement("span"); sv.className="verdict ok"; sv.textContent="gesichert"; t.appendChild(sv); }
     r.appendChild(t);
     const ul=document.createElement("ul");
     if (p.check) for (const [s,txt] of p.check.items){ const li=document.createElement("li"); li.className=s; li.textContent=txt; ul.appendChild(li); }
@@ -722,10 +761,12 @@ async function sharePhotos(list){
   if (!list.length) return;
   const files=list.map(p=>new File([p.blob],p.name,{type:"image/jpeg"}));
   if (navigator.canShare && navigator.canShare({files})) {
-    try { await navigator.share({files}); toast("Gesichert"); } catch(e) { if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); }
+    try { await navigator.share({files}); list.forEach(p=>p.saved=true); toast(files.length+" Fotos gesichert"); } catch(e) { if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); }
   } else {
     for (const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
+    list.forEach(p=>p.saved=true);
   }
+  updThumb(); if (!$("gallery").hidden) renderGallery();
 }
 
 /* ---------- Bedienung ---------- */
@@ -737,16 +778,28 @@ $("go").onclick=async()=>{
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Kamera geht nur über eine https-Adresse in Safari.");
     await openCam(S.prefs.cam||null);
   } catch(e) { $("err").textContent="Kamera nicht verfügbar: "+(e.message||e.name)+". In Einstellungen → Safari → Kamera auf „Erlauben“ stellen."; return; }
-  $("start").hidden=true;
+  $("start").hidden=true; $("endnote").hidden=true;
   try { if (navigator.wakeLock) { S.wl=await navigator.wakeLock.request("screen"); } } catch(e) {}
-  renderViews(); toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); requestAnimationFrame(loop);
+  renderViews(); toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); if (!S.looping){ S.looping=true; requestAnimationFrame(loop); }
 };
 document.addEventListener("visibilitychange",async()=>{ if (!document.hidden && navigator.wakeLock && S.stream) { try { S.wl=await navigator.wakeLock.request("screen"); } catch(e) {} } });
 $("shoot").onclick=()=>shoot(false);
+$("quitbtn").onclick=()=>{
+  const b=$("quitbtn"), un=S.photos.filter(p=>!p.saved).length;
+  if (un && !b.dataset.sure){ b.dataset.sure="1"; toast(un+" Fotos noch nicht gesichert. Nochmal ✕ tippen zum Beenden.",3000); setTimeout(()=>delete b.dataset.sure,3500); return; }
+  delete b.dataset.sure;
+  if (S.stream) S.stream.getTracks().forEach(t=>t.stop()); S.stream=null; S.track=null; vid.srcObject=null;
+  try { S.wl && S.wl.release(); } catch(e) {} S.wl=null;
+  S.okSince=0; setRing(0); octx.clearRect(0,0,ov.width,ov.height);
+  $("gallery").hidden=true; $("settings").hidden=true; $("start").hidden=false;
+  $("go").textContent="Kamera wieder starten";
+  $("err").textContent=""; $("endnote").hidden=false;
+};
 $("autobtn").onclick=()=>{ S.auto=!S.auto; $("autobtn").classList.toggle("on",S.auto); toast(S.auto?"Auto-Auslöser an":"Auto-Auslöser aus"); };
 $("thumbbtn").onclick=()=>{ renderGallery(); $("gallery").hidden=false; };
 $("galClose").onclick=()=>{ $("gallery").hidden=true; };
 $("galShare").onclick=()=>sharePhotos(S.photos);
+$("savebtn").onclick=()=>{ const un=S.photos.filter(p=>!p.saved); sharePhotos(un.length?un:S.photos); };
 $("galClear").onclick=()=>{
   const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
   S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
