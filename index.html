@@ -115,6 +115,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff;pointer-events:none;left:10px;top:10px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
 #mList{max-height:24vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+#mList .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+#mList .mrow.cmp{color:#5ee8ff}
+#mList .mnote{color:var(--muted);margin:0}
+#cmpBar select{flex:1;min-width:0}
+#zoomTip{color:var(--muted);font-size:13px;margin:-4px 0 0}
+#zoomTip b{color:var(--fg)}
 #mList .mi{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 #mList .mi b{font-variant-numeric:tabular-nums}
 #mList button{min-height:30px;padding:2px 8px;font-size:12px}
@@ -168,7 +174,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.5</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.6</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -176,7 +182,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 1.5</small>
+  <small id="verStart" style="color:var(--muted)">Version 1.6</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -185,6 +191,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </ol>
   <label for="partStart" style="display:flex;flex-direction:column;gap:6px">Teil-Name <small style="color:var(--muted)">Alle Fotos heißen danach, z. B. Halter_V2_oben.jpg</small>
     <input type="text" id="partStart" placeholder="z. B. Halter_V2" autocomplete="off" style="background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px"></label>
+  <label for="partHeight" style="display:flex;align-items:center;gap:10px">Teilhöhe ca. <input type="number" id="partHeight" min="0" step="1" inputmode="decimal" placeholder="mm" style="width:90px;background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px"> mm</label>
+  <p id="zoomTip"></p>
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
@@ -219,8 +227,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="mbar" id="mToolBar">
     <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button>
-    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mFit">Ganz</button>
+    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
   </div>
+  <div class="mbar" id="cmpBar" hidden><span>Soll (Original):</span><select id="cmpSel"></select><button class="btn primary" id="cmpGo">Vergleichen</button><button class="btn" id="cmpX">✕</button></div>
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
   <div id="mwrap"><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
   <div id="mList"></div>
@@ -1005,7 +1014,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="1.5";
+const APP_VER="1.6";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1072,14 +1081,14 @@ async function openMeasurePlate(photo){
   const nadir=ap(r.fit.Hi,[W/2,H/2]);
   const scale=Math.min(6, Math.max(3, r.pxmm*0.9));
   const base=rectify(src,Hs,0,0,PLATE,PLATE,scale);
-  Object.assign(M,{photo, plate:true, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
+  Object.assign(M,{photo, plate:true, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
   if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; }
   showMeasure();
 }
 /* ---- Öffnen: Foto ohne Platte (Referenzobjekt) ---- */
 async function openMeasureRef(photo){
   const src=await loadSource(photo.blob,3200);
-  Object.assign(M,{photo, plate:false, phase:"ref", src, base:src.c, scale:1, x0:0, y0:0, camH:null, nadir:null, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:0});
+  Object.assign(M,{photo, plate:false, phase:"ref", src, base:src.c, scale:1, x0:0, y0:0, camH:null, nadir:null, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:0, cmp:null});
   showMeasure();
 }
 function finishRef(){
@@ -1138,7 +1147,7 @@ function itemValue(it){
 function showMeasure(){
   $("meas").hidden=false; $("gallery").hidden=true;
   $("mRefBar").hidden=M.phase!=="ref"; $("mToolBar").hidden=M.phase==="ref";
-  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate;
+  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("cmpBar").hidden=true;
   $("mH").value=M.h||0; $("mCamH").textContent=M.camH?("Kamerahöhe "+Math.round(M.camH)+" mm (aus Höhenklotz)"):(M.plate?"Höhenklotz nicht erkannt – Höhenkorrektur aus":"");
   $("measTitle").textContent=M.phase==="ref"?"Referenz markieren":"Messen";
   requestAnimationFrame(()=>{ sizeM(); fitView(); if (M.phase==="ref") setRefHint(); else setTool(M.tool); drawM(); updMeasList(); });
@@ -1157,6 +1166,7 @@ function drawM(){
   const label=(s,t)=>{ mctx.font="600 14px -apple-system,sans-serif"; const tw=mctx.measureText(t).width; mctx.fillStyle="rgba(0,0,0,.75)"; mctx.fillRect(s[0]-tw/2-6,s[1]-24,tw+12,20); mctx.fillStyle="#fff"; mctx.textAlign="center"; mctx.fillText(t,s[0],s[1]-9); mctx.textAlign="start"; };
   // Umriss
   const path=(pts,c,wid)=>{ if(!pts||pts.length<2) return; mctx.beginPath(); pts.forEach((p,i)=>{ const s=toScr(p); i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1]); }); mctx.closePath(); mctx.strokeStyle=c; mctx.lineWidth=wid; mctx.stroke(); };
+  if (M.cmp && M.cmp.pts){ mctx.setLineDash([6,4]); path(M.cmp.pts,"#5ee8ff",2.5); mctx.setLineDash([]); }
   if (M.outline){ path(M.outline,"#ff4fd8",2.5); M.holes.forEach(hh=>path(hh,"#ff4fd8",2)); }
   for (const it of M.items){
     if (it.type==="line"){ const a=toScr(it.pts[0]), b=toScr(it.pts[1]); mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); }
@@ -1177,9 +1187,10 @@ function updMeasList(){
   if (M.phase==="ref"){ return; }
   if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
   if (M.outline){ const xs=M.outline.map(p=>mm(p)[0]), ys=M.outline.map(p=>mm(p)[1]); const r=document.createElement("div"); r.className="mrow"; r.textContent="Umriss: "+fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"+(M.holes.length?", "+M.holes.length+" Loch/Löcher":""); L.appendChild(r); }
+  cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t,b); L.appendChild(r); });
 }
-function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate}; }
+function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null}; }
 function setTool(t){ M.tool=t; M.pending=[]; ["line","circle","poly"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
 function setRefHint(){ const R=REFS[M.ref]; $("mRefHint").textContent = R.pts===2 ? "Zwei Punkte gegenüber am Münzrand antippen (Durchmesser)." : "Die 4 Ecken von „"+R.n+"“ antippen."; $("refEigen").hidden=M.ref!=="eigen"; }
 
@@ -1316,6 +1327,7 @@ function measCSV(){
   const rows=[["Nr","Art","Wert"]];
   if (M.outline){ const xs=M.outline.map(p=>mm(p)[0]), ys=M.outline.map(p=>mm(p)[1]); rows.push(["U","Umriss",fmt(Math.max(...xs)-Math.min(...xs))+" x "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"]); }
   M.items.forEach((it,i)=>{ const v=itemValue(it); rows.push([i+1,v.lab,v.txt]); });
+  if (M.cmp) { rows.push([]); cmpRows().forEach(t=>rows.push(["SI",t])); }
   rows.push([],["Höhe Messebene (mm)",M.h||0],["Kamerahöhe (mm)",M.camH?Math.round(M.camH):"unbekannt"],["Quelle",M.plate?"Messplatte 250":"Referenz: "+REFS[M.ref].n]);
   return "﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
 }
@@ -1401,7 +1413,120 @@ $("refFile").onchange=async e=>{
   await openMeasureRef(photo);
 };
 
-window.__mpk={analyze,detect,toGray,M,toDXF,toSVG,makeZip,autoOutline,shapesMM};
+
+/* ========== Version 1.6: Zoom-Tipp, Bohrungen, Soll-Ist ========== */
+// Zoom-Tipp: Seitenwände kippen im Bild um h·r/H nach außen (r = Abstand zur Bildmitte, H = Kamerahöhe)
+const CAMH={1:257, 2:514}; // mm, Platte füllt ~90 % der kurzen Bildseite (iPhone Hauptkamera 24 mm KB)
+function zoomTip(){
+  const el=$("zoomTip"), v=$("partHeight").value.trim(), h=+v.replace(",",".");
+  try { S.prefs.partH=v; savePrefs(); } catch(e){}
+  if (!v || !(h>=0)){ el.textContent="Mit der Teilhöhe sage ich dir, ob 1× oder 2× Zoom besser ist."; return; }
+  const e1=h*100/CAMH[1], e2=h*100/CAMH[2], f=x=>x.toFixed(1).replace(".",",");
+  let rec, why;
+  if (h<=3){ rec=1; why="Flaches Teil: 1× reicht, du bist näher dran und hältst ruhiger."; }
+  else if (h<=60){ rec=2; why="Mit 2× kippen die Seitenwände nur halb so stark wie mit 1×."; }
+  else { rec=2; why="Hohes Teil: 2× nehmen und die Höhe beim Messen eintragen. Noch besser: Kante einzeln von der Seite fotografieren."; }
+  el.innerHTML="Empfehlung: <b>"+rec+"× Zoom</b>, ca. "+(rec===1?"25–30":"50–55")+" cm über der Platte. "+why+" Seitenwand-Kippen am Plattenrand: 1× "+f(e1)+" mm, 2× "+f(e2)+" mm.";
+  if (S.prefs.zoom!==rec){ S.prefs.zoom=rec; savePrefs(); const z=$("zoom"); if (z){ z.value=rec; $("zoomVal").textContent=rec.toFixed(1).replace(".",",")+"×"; } if (S.track) S.track.applyConstraints({advanced:[{zoom:rec}]}).catch(()=>{}); }
+}
+$("partHeight").value=S.prefs.partH||""; $("partHeight").oninput=zoomTip; zoomTip();
+
+// Bohrungen: Löcher im Umriss als Kreise einpassen (Kasa-Fit), Lochabstände als Strecken
+function fitCircle(P){
+  let sx=0,sy=0; for (const p of P){ sx+=p[0]; sy+=p[1]; } const mx=sx/P.length, my=sy/P.length;
+  let suu=0,svv=0,suv=0,suuu=0,svvv=0,suvv=0,svuu=0;
+  for (const p of P){ const u=p[0]-mx, v=p[1]-my; suu+=u*u; svv+=v*v; suv+=u*v; suuu+=u*u*u; svvv+=v*v*v; suvv+=u*v*v; svuu+=v*u*u; }
+  const det=suu*svv-suv*suv; if (Math.abs(det)<1e-9) return null;
+  const b1=(suuu+suvv)/2, b2=(svvv+svuu)/2, uc=(b1*svv-b2*suv)/det, vc=(suu*b2-suv*b1)/det;
+  const r=Math.sqrt(uc*uc+vc*vc+(suu+svv)/P.length), c=[mx+uc,my+vc];
+  let e=0; for (const p of P) e+=(Math.hypot(p[0]-c[0],p[1]-c[1])-r)**2;
+  return {c, r, rms:Math.sqrt(e/P.length)};
+}
+function densify(pts, step){ const out=[]; for (let i=0;i<pts.length;i++){ const a=pts[i], b=pts[(i+1)%pts.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.ceil(L/step)); for (let k=0;k<n;k++) out.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n]); } return out; }
+function findHoles(){
+  if (!M.plate) return;
+  if (!M.outline) autoOutline();
+  if (!M.outline) return;
+  M.items=M.items.filter(it=>!it.auto);
+  const circ=[];
+  for (const hh of M.holes){
+    const P=densify(hh, M.scale*0.5); if (P.length<8) continue;
+    const c=fitCircle(P); if (!c) continue;
+    const r=c.r+0.5; // Randpixel liegen eine halbe Pixelbreite innen
+    if (c.rms/r>0.08 || r/M.scale<0.8) continue; // nicht rund oder zu klein
+    circ.push({c:c.c, r});
+  }
+  circ.sort((a,b)=>a.c[0]-b.c[0]||a.c[1]-b.c[1]);
+  for (const k of circ){ const pts=[0,2.094,4.189].map(a=>[k.c[0]+k.r*Math.cos(a), k.c[1]+k.r*Math.sin(a)]); M.items.push({type:"circle", pts, auto:true}); }
+  // Lochabstände: minimaler Spannbaum über die Mittelpunkte
+  if (circ.length>1){ const inT=[0], rest=circ.map((_,i)=>i).slice(1);
+    while (rest.length){ let best=null; for (const i of inT) for (const j of rest){ const d=Math.hypot(circ[i].c[0]-circ[j].c[0],circ[i].c[1]-circ[j].c[1]); if (!best||d<best.d) best={i,j,d}; }
+      M.items.push({type:"line", pts:[circ[best.i].c.slice(), circ[best.j].c.slice()], auto:true}); inT.push(best.j); rest.splice(rest.indexOf(best.j),1); } }
+  saveMeas(); drawM(); updMeasList();
+  toast(circ.length ? circ.length+" Bohrung"+(circ.length>1?"en":"")+" gefunden" : "Keine runden Löcher gefunden", 2500);
+}
+$("mHoles").onclick=()=>{ toast("Bohrungen werden gesucht …",1200); setTimeout(findHoles,50); };
+
+// Soll-Ist-Vergleich zweier Umrisse (beide in Platten-mm)
+function polyArea(P){ let a=0; for (let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length]; a+=p[0]*q[1]-q[0]*p[1]; } return a/2; }
+function polyCentroid(P){ let a=0,cx=0,cy=0; for (let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length], k=p[0]*q[1]-q[0]*p[1]; a+=k; cx+=(p[0]+q[0])*k; cy+=(p[1]+q[1])*k; } a/=2; return [cx/(6*a), cy/(6*a)]; }
+function segDist(p, P){ let md=1e9; for (let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy; let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0; t=Math.max(0,Math.min(1,t)); const d=Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy); if (d<md) md=d; } return md; }
+function inPoly(p,P){ let c=false; for (let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i], b=P[j]; if ((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; }
+function sample(P, n){ const D=densify(P, 0.25), k=Math.max(1,Math.floor(D.length/n)); return D.filter((_,i)=>i%k===0); }
+function compareOutlines(soll, ist){
+  // Ist auf Soll legen: Schwerpunkte übereinander, dann Drehung suchen, dann Verschiebung nachziehen
+  const cs=polyCentroid(soll), ci=polyCentroid(ist);
+  const S0=soll.map(p=>[p[0]-cs[0],p[1]-cs[1]]), I0=ist.map(p=>[p[0]-ci[0],p[1]-ci[1]]);
+  const Is=sample(I0,160), Ss=S0;
+  const tf=(p,a,t)=>{ const c=Math.cos(a), s=Math.sin(a); return [c*p[0]-s*p[1]+t[0], s*p[0]+c*p[1]+t[1]]; };
+  const cost=(a,t)=>{ let e=0; for (const p of Is) e+=segDist(tf(p,a,t),Ss); return e/Is.length; };
+  let best={a:0,e:1e9}, t=[0,0];
+  for (let a=0;a<2*Math.PI;a+=Math.PI/90){ const e=cost(a,t); if (e<best.e) best={a,e}; }
+  for (let step=Math.PI/180; step>0.0005; step/=2){ for (const da of [-step,step]){ const e=cost(best.a+da,t); if (e<best.e) best={a:best.a+da,e}; } }
+  for (let it=0; it<3; it++){ for (const st of [0.5,0.2,0.05]) for (const d of [[st,0],[-st,0],[0,st],[0,-st]]){ const tt=[t[0]+d[0],t[1]+d[1]], e=cost(best.a,tt); if (e<best.e){ best.e=e; t=tt; } } }
+  const IA=I0.map(p=>tf(p,best.a,t));
+  // Abweichung je Punkt: + = Ist größer (außerhalb Soll), − = kleiner
+  const dev=sample(IA,400).map(p=>{ const d=segDist(p,S0); return inPoly(p,S0)?-d:d; });
+  const bb=P=>{ const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]); return [Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys)]; };
+  const bs=bb(S0), bi=bb(IA), As=Math.abs(polyArea(soll)), Ai=Math.abs(polyArea(ist));
+  const mean=dev.reduce((a,b)=>a+b,0)/dev.length, maxAbs=dev.reduce((a,b)=>Math.max(a,Math.abs(b)),0);
+  // Soll in Ist-Koordinaten zurückrechnen (für die Anzeige)
+  const ia=-best.a, sollInIst=S0.map(p=>{ const q=[p[0]-t[0],p[1]-t[1]], c=Math.cos(ia), s=Math.sin(ia); return [c*q[0]-s*q[1]+ci[0], s*q[0]+c*q[1]+ci[1]]; });
+  return {bs, bi, As, Ai, scale:(Math.sqrt(Ai/As)-1)*100, mean, maxAbs, fit:best.e, rot:best.a*180/Math.PI, sollInIst};
+}
+function mmToBase(Q){ let P=Q; if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(Q[0]-M.nadir[0])/f, M.nadir[1]+(Q[1]-M.nadir[1])/f]; } return [(P[0]-M.x0)*M.scale, (P[1]-M.y0)*M.scale]; }
+$("mCmp").onclick=()=>{
+  if (!M.outline){ toast("Erst „Umriss auto“ für dieses Foto (Ist = Druck)",3000); return; }
+  const others=S.photos.filter(p=>p!==M.photo && p.meas && p.meas.outlineMM);
+  if (!others.length){ toast("Erst beim Original-Foto „Umriss auto“ machen, dann hier vergleichen",3500); return; }
+  const sel=$("cmpSel"); sel.innerHTML=""; others.forEach(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent=p.name.replace(/\.jpe?g$/i,""); sel.appendChild(o); });
+  $("cmpBar").hidden=false; requestAnimationFrame(()=>{ sizeM(); drawM(); });
+};
+$("cmpX").onclick=()=>{ $("cmpBar").hidden=true; M.cmp=null; requestAnimationFrame(()=>{ sizeM(); drawM(); updMeasList(); }); };
+$("cmpGo").onclick=()=>{
+  const p=S.photos.find(x=>String(x.id)===$("cmpSel").value); if (!p) return;
+  toast("Vergleiche …",1200);
+  setTimeout(()=>{
+    const r=compareOutlines(p.meas.outlineMM, M.outline.map(mm));
+    M.cmp={name:p.name.replace(/\.jpe?g$/i,""), ...r, pts:r.sollInIst.map(mmToBase)};
+    saveMeas(); drawM(); updMeasList();
+  },50);
+};
+function cmpRows(){
+  if (!M.cmp) return [];
+  const c=M.cmp, f=v=>v.toFixed(2).replace(".",","), sg=v=>(v>=0?"+":"")+f(v);
+  const dx=c.bi[0]-c.bs[0], dy=c.bi[1]-c.bs[1];
+  return [
+    "Soll-Ist gegen „"+c.name+"“",
+    "Breite: Soll "+fmt(c.bs[0])+" / Ist "+fmt(c.bi[0])+" mm → "+sg(dx)+" mm ("+sg(dx/c.bs[0]*100)+" %)",
+    "Höhe: Soll "+fmt(c.bs[1])+" / Ist "+fmt(c.bi[1])+" mm → "+sg(dy)+" mm ("+sg(dy/c.bs[1]*100)+" %)",
+    "Maßstab aus Fläche: "+sg(c.scale)+" % ("+(Math.abs(c.scale)<0.05?"praktisch gleich":c.scale<0?"Druck kleiner, Schrumpf":"Druck größer")+")",
+    "Kontur: im Mittel "+sg(c.mean)+" mm, größte Abweichung "+f(c.maxAbs)+" mm",
+    (c.fit>0.6?"Achtung: Umrisse passen schlecht aufeinander ("+f(c.fit)+" mm). Gleiche Seite fotografiert?":"Passgenauigkeit "+f(c.fit)+" mm")
+  ];
+}
+
+window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
 </html>
