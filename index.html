@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Messplatten-Kamera</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Messplatte">
+<meta name="theme-color" content="#0d1411">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+/* Kamera-Werkzeug: Vollbild-Sucher, Hinweise oben, Prüfpunkte und Auslöser unten. Fest dunkel wie eine Kamera-App. */
+:root{
+  --bg:#0d1411; --panel:rgba(13,20,17,.82); --fg:#eef3ef; --muted:#9fb2a7;
+  --ok:#2fd27a; --warn:#ffc53d; --bad:#ff5a4f; --accent:#1f9660; --line:rgba(255,255,255,.14);
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.35 var(--f);overflow:hidden;-webkit-user-select:none;user-select:none}
+button,select,input{font:inherit;color:inherit}
+#stage{position:fixed;inset:0;background:#000}
+video,#ov{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:contain}
+#ov{pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(var(--panel),rgba(13,20,17,0));display:flex;gap:10px;align-items:flex-start}
+#hint{flex:1;min-width:0}
+#hint b{display:block;font-size:20px;line-height:1.2;text-wrap:balance}
+#hint span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+#level{width:64px;height:64px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:rgba(0,0,0,.35);position:relative}
+#level::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:1.5px solid rgba(255,255,255,.5);border-radius:50%}
+#bubble{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--bad);transition:transform .08s linear}
+#lvtxt{position:absolute;left:0;right:0;bottom:-17px;text-align:center;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#bottom{position:absolute;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(13,20,17,0),var(--panel) 30%);display:flex;flex-direction:column;gap:10px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.chip.ok i{background:var(--ok)} .chip.warn i{background:var(--warn)} .chip.bad i{background:var(--bad)}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.side{flex:1;display:flex;gap:8px;align-items:center;min-width:0}
+.side.r{justify-content:flex-end}
+#shoot{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:transparent;position:relative;flex:none;padding:0}
+#shoot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;transition:background .15s}
+#shoot.ready::after{background:var(--ok)}
+#ring{position:absolute;inset:-4px;width:74px;height:74px;transform:rotate(-90deg);pointer-events:none}
+.btn{border:1px solid var(--line);background:rgba(0,0,0,.45);border-radius:12px;padding:9px 12px;min-height:44px}
+.btn.on{background:var(--accent);border-color:var(--accent)}
+#thumbbtn{width:48px;height:48px;border-radius:10px;padding:0;overflow:hidden;position:relative;border:1.5px solid var(--line);background:#111}
+#thumbbtn img{width:100%;height:100%;object-fit:cover;display:block}
+#thumbbtn em{position:absolute;right:2px;bottom:2px;background:var(--accent);font-style:normal;font-size:11px;border-radius:8px;padding:0 5px}
+#viewsel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#viewsel::-webkit-scrollbar{display:none}
+.vw{flex:none;border:1px solid var(--line);background:rgba(0,0,0,.45);border-radius:999px;padding:6px 11px;font-size:13px}
+.vw.cur{background:#fff;color:#000;border-color:#fff}
+.vw.done{border-color:var(--ok)}
+.vw.done::before{content:"✓ ";color:var(--ok)}
+.vw.cur.done::before{color:#0a7a45}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);padding:12px 16px;border-radius:14px;max-width:86%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;font-size:16px}
+#toast.show{opacity:1}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
+.sheet h2{margin:0;font-size:20px}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px}
+.ph{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:12px}
+.ph img{width:96px;height:128px;object-fit:cover;border-radius:8px;background:#111}
+.ph .t{font-weight:600}
+.ph ul{margin:4px 0 8px;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.ph li.bad{color:var(--bad)} .ph li.warn{color:var(--warn)} .ph li.ok{color:var(--ok)}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ph .acts .btn{min-height:36px;padding:6px 10px;font-size:13px}
+.verdict{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.verdict.ok{background:var(--ok);color:#062}
+.verdict.warn{background:var(--warn);color:#530}
+.verdict.bad{background:var(--bad);color:#fff}
+.foot{display:flex;gap:8px;padding-top:12px}
+.foot .btn{flex:1}
+.btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+label.row small{display:block;color:var(--muted);font-size:12.5px}
+label.row input[type=text],label.row select{background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:55%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+#start{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
+#start h1{margin:0;font-size:28px;line-height:1.15}
+#start p{margin:0;color:var(--muted);max-width:34em}
+#start ol{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+#start .btn{font-size:17px;padding:14px;font-weight:600}
+#err{color:var(--bad)}
+.plate{width:64px;height:64px;border-radius:6px;background:#f4f4f4;position:relative}
+.plate::before{content:"";position:absolute;inset:16% 4% 12% 8%;background:#1f9660}
+.plate i{position:absolute;width:12px;height:12px;background:#1a1a1a}
+@media (prefers-reduced-motion:reduce){#bubble,#flash,#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
+  <div id="flash"></div>
+  <div id="top">
+    <div id="hint"><b id="hintT">Kamera startet …</b><span id="hintS"></span></div>
+    <div id="level"><div id="bubble"></div><div id="lvtxt">–</div></div>
+  </div>
+  <div id="toast"></div>
+  <div id="bottom">
+    <div id="viewsel"></div>
+    <div id="chips"></div>
+    <div id="bar">
+      <div class="side">
+        <button id="thumbbtn" class="btn" aria-label="Fotos ansehen"><em id="cnt" hidden>0</em></button>
+        <button id="autobtn" class="btn on">Auto</button>
+      </div>
+      <button id="shoot" aria-label="Foto aufnehmen"><svg id="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="35" fill="none" stroke="#2fd27a" stroke-width="4" stroke-dasharray="220" stroke-dashoffset="220" id="ringc"/></svg></button>
+      <div class="side r">
+        <button id="setbtn" class="btn" aria-label="Einstellungen">⚙︎</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="gallery" class="sheet" hidden>
+  <header><h2>Fotos</h2><button class="btn" id="galClose">Zurück</button></header>
+  <div class="scroll" id="galList"></div>
+  <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
+</section>
+
+<section id="settings" class="sheet" hidden>
+  <header><h2>Einstellungen</h2><button class="btn" id="setClose">Fertig</button></header>
+  <div class="scroll">
+    <label class="row"><span>Teil-Name<small>steht im Dateinamen</small></span><input type="text" id="partName" placeholder="z. B. Halter" autocomplete="off"></label>
+    <label class="row"><span>Kamera<small>Normales Weitwinkel nehmen, kein Ultraweitwinkel</small></span><select id="camSel"></select></label>
+    <label class="row" id="zoomRow" hidden><span style="flex:1">Zoom <b id="zoomVal">2,0×</b><small>Anleitung: 2×, ca. 50–60 cm Abstand</small><input type="range" id="zoom" min="1" max="3" step="0.1" value="2"></span></label>
+    <label class="row"><span>Höhenklotz ist Pflicht<small>Auto-Auslöser wartet, bis der Klotz erkannt ist</small></span><input type="checkbox" id="klotzReq"></label>
+    <label class="row"><span>Wasserwaage ist Pflicht<small>Aus, wenn der Tisch selbst schief steht. Dann zählt nur der Winkel im Bild.</small></span><input type="checkbox" id="levelReq" checked></label>
+    <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher über „Alle sichern“ in Fotos oder Dateien speichern.</p>
+  </div>
+</section>
+
+<section id="start">
+  <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
+  <h1>Messplatten-Kamera</h1>
+  <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
+  <ol>
+    <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
+    <li>Höhenklotz in eine Ecke des grünen Felds.</li>
+    <li>iPhone hochkant, mit beiden Händen, Ellbogen abstützen.</li>
+  </ol>
+  <button class="btn primary" id="go">Kamera starten</button>
+  <p id="err"></p>
+</section>
+
+<canvas id="proc" hidden></canvas>
+<canvas id="grab" hidden></canvas>
+
+<script>
+"use strict";
+/* ---------- Platten-Daten (aus Messplatte_250.json / hoehenklotz.json) ---------- */
+const PLATE = 250;
+const MARK = {
+  10:[[6,6],[28,6],[28,28],[6,28]],
+  11:[[222,6],[244,6],[244,28],[222,28]],
+  12:[[222,222],[244,222],[244,244],[222,244]],
+  13:[[6,222],[28,222],[28,244],[6,244]]
+};
+const FELD = [20,32,242,218];
+const KLOTZ = 20;
+// ArUco DICT_4X4_50, innere 4x4-Bits zeilenweise, 1 = weiß
+const PAT = {10:"1111100110010001",11:"0001000110100111",12:"0000111010110111",13:"0010101000001111",20:"1000011010001011"};
+const PATB = {}; for (const k in PAT) PATB[k] = PAT[k].split("").map(Number);
+const VIEWS = [
+  {k:"oben", n:"Oben", tip:"Teil mittig aufs grüne Feld legen"},
+  {k:"unten", n:"Unterseite", tip:"Teil umdrehen"},
+  {k:"seite", n:"Lange Seite", tip:"Teil auf die lange Seite legen"},
+  {k:"enden", n:"Enden", tip:"Teil auf ein Ende stellen"},
+  {k:"hoehe-links", n:"Höhe links", tip:"Teil liegen lassen, Handy ca. 10 cm nach links"},
+  {k:"hoehe-rechts", n:"Höhe rechts", tip:"Handy ca. 10 cm nach rechts"},
+  {k:"detail", n:"Detail", tip:"Verdeckte Stellen: Rippen, Nuten, Rastnasen"}
+];
+
+/* ---------- Mathe ---------- */
+function solve(A, b) { // Gauß mit Pivot, A n×n
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+    if (Math.abs(A[p][i]) < 1e-12) return null;
+    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+    for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; if (!f) continue; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+  return x;
+}
+function mul3(A, B) { const C = [[0,0,0],[0,0,0],[0,0,0]]; for (let i=0;i<3;i++) for (let j=0;j<3;j++) for (let k=0;k<3;k++) C[i][j]+=A[i][k]*B[k][j]; return C; }
+function inv3(m) {
+  const [a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2];
+  const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g, det=a*A+b*B+c*C; if (Math.abs(det)<1e-15) return null;
+  return [[A/det,-(b*i-c*h)/det,(b*f-c*e)/det],[B/det,(a*i-c*g)/det,-(a*f-c*d)/det],[C/det,-(a*h-b*g)/det,(a*e-b*d)/det]];
+}
+function normT(pts) {
+  let mx=0,my=0; for (const p of pts){mx+=p[0];my+=p[1];} mx/=pts.length; my/=pts.length;
+  let d=0; for (const p of pts) d+=Math.hypot(p[0]-mx,p[1]-my); d/=pts.length; const s=Math.SQRT2/(d||1);
+  return [[s,0,-s*mx],[0,s,-s*my],[0,0,1]];
+}
+function ap(H, p) { const w=H[2][0]*p[0]+H[2][1]*p[1]+H[2][2]; return [(H[0][0]*p[0]+H[0][1]*p[1]+H[0][2])/w,(H[1][0]*p[0]+H[1][1]*p[1]+H[1][2])/w]; }
+function homog(src, dst) {
+  const Ts=normT(src), Td=normT(dst);
+  const A=Array.from({length:8},()=>new Array(8).fill(0)), b=new Array(8).fill(0);
+  for (let i=0;i<src.length;i++) {
+    const [sx,sy]=ap(Ts,src[i]), [dx,dy]=ap(Td,dst[i]);
+    const rows=[[sx,sy,1,0,0,0,-dx*sx,-dx*sy,dx],[0,0,0,sx,sy,1,-dy*sx,-dy*sy,dy]];
+    for (const r of rows) for (let j=0;j<8;j++){ b[j]+=r[j]*r[8]; for (let k=0;k<8;k++) A[j][k]+=r[j]*r[k]; }
+  }
+  const h=solve(A,b); if (!h) return null;
+  const Hn=[[h[0],h[1],h[2]],[h[3],h[4],h[5]],[h[6],h[7],1]];
+  const Tdi=inv3(Td); if (!Tdi) return null;
+  const H=mul3(mul3(Tdi,Hn),Ts); const s=H[2][2]; return H.map(r=>r.map(v=>v/s));
+}
+
+/* ---------- ArUco-Erkennung ---------- */
+let buf = {};
+function bufs(n) {
+  if (buf.n !== n) buf = {n, bin:new Uint8Array(n), lab:new Int32Array(n), q:new Int32Array(n), bx:new Int32Array(n), by:new Int32Array(n)};
+  return buf;
+}
+function sampleG(g, W, H, x, y) {
+  if (x < 0 || y < 0 || x >= W-1 || y >= H-1) return -1;
+  const x0=x|0, y0=y|0, fx=x-x0, fy=y-y0, i=y0*W+x0;
+  return (g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+W]*(1-fx)+g[i+W+1]*fx)*fy;
+}
+function fitLine(px, py) { // PCA -> Punkt + Richtung
+  const n=px.length; let mx=0,my=0; for (let i=0;i<n;i++){mx+=px[i];my+=py[i];} mx/=n; my/=n;
+  let sxx=0,syy=0,sxy=0; for (let i=0;i<n;i++){const dx=px[i]-mx,dy=py[i]-my; sxx+=dx*dx; syy+=dy*dy; sxy+=dx*dy;}
+  const th=0.5*Math.atan2(2*sxy,sxx-syy); return {x:mx,y:my,dx:Math.cos(th),dy:Math.sin(th)};
+}
+function crossL(a, b) {
+  const den=a.dx*b.dy-a.dy*b.dx; if (Math.abs(den)<1e-6) return null;
+  const t=((b.x-a.x)*b.dy-(b.y-a.y)*b.dx)/den; return [a.x+t*a.dx, a.y+t*a.dy];
+}
+function decodeQuad(g, W, H, q, tol) {
+  const Hq = homog([[0,0],[6,0],[6,6],[0,6]], q); if (!Hq) return null;
+  const v = new Array(36); let mn=255, mx=0;
+  for (let r=0;r<6;r++) for (let c=0;c<6;c++) {
+    let s=0, n=0;
+    for (const [ox,oy] of [[0,0],[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]]) {
+      const p=ap(Hq,[c+.5+ox,r+.5+oy]); const val=sampleG(g,W,H,p[0],p[1]); if (val<0) return null; s+=val; n++;
+    }
+    const m=s/n; v[r*6+c]=m; if (m<mn) mn=m; if (m>mx) mx=m;
+  }
+  if (mx - mn < 25) return null;
+  const t=(mn+mx)/2; let bw=0; const bits=[];
+  for (let r=0;r<6;r++) for (let c=0;c<6;c++) {
+    const w = v[r*6+c] > t ? 1 : 0;
+    if (r===0||r===5||c===0||c===5) bw+=w; else bits.push(w);
+  }
+  if (bw > 3) return null;
+  let best=null;
+  for (let k=0;k<4;k++) {
+    // Bits k-mal im Uhrzeigersinn drehen
+    const rb=new Array(16);
+    for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+      let rr=r, cc=c; for (let j=0;j<k;j++){ const nr=3-cc, nc=rr; rr=nr; cc=nc; }
+      rb[r*4+c]=bits[rr*4+cc];
+    }
+    for (const id in PATB) {
+      let d=0; const P=PATB[id]; for (let i=0;i<16;i++) if (P[i]!==rb[i]) d++;
+      const lim = (+id===KLOTZ) ? tol+1 : tol;
+      if (d<=lim && (!best || d<best.d)) best={id:+id,d,k};
+    }
+  }
+  if (!best) return null;
+  const k=best.k, c=[q[(4-k)%4],q[(5-k)%4],q[(6-k)%4],q[(7-k)%4]];
+  return {id:best.id, c, d:best.d};
+}
+function detect(g, W, H, opt) {
+  opt = opt || {};
+  const N=W*H, B=bufs(N), bin=B.bin, lab=B.lab, Q=B.q, BX=B.bx, BY=B.by;
+  // Integralbild + adaptiver Schwellwert
+  const I=new Float64Array((W+1)*(H+1));
+  for (let y=0;y<H;y++){ let s=0; const r=(y+1)*(W+1), pr=y*(W+1), o=y*W; for (let x=0;x<W;x++){ s+=g[o+x]; I[r+x+1]=I[pr+x+1]+s; } }
+  const R=Math.max(5, Math.round(Math.max(W,H)/60)), C=7;
+  for (let y=0;y<H;y++){
+    const y0=Math.max(0,y-R), y1=Math.min(H,y+R+1);
+    for (let x=0;x<W;x++){
+      const x0=Math.max(0,x-R), x1=Math.min(W,x+R+1);
+      const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];
+      bin[y*W+x] = g[y*W+x]*(x1-x0)*(y1-y0) < (s - C*(x1-x0)*(y1-y0)) ? 1 : 0;
+    }
+  }
+  lab.fill(0);
+  const minS = Math.max(8, Math.min(W,H)*0.02), maxS = Math.max(W,H)*0.45;
+  const found = {}; let L=0;
+  for (let st=0; st<N; st++) {
+    if (!bin[st] || lab[st]) continue;
+    L++; let qh=0, qt=0; Q[qt++]=st; lab[st]=L;
+    let cnt=0, nb=0, minx=W, maxx=0, miny=H, maxy=0, sx=0, sy=0, edge=false;
+    while (qh<qt) {
+      const p=Q[qh++], x=p%W, y=(p-x)/W; cnt++; sx+=x; sy+=y;
+      if (x<minx)minx=x; if (x>maxx)maxx=x; if (y<miny)miny=y; if (y>maxy)maxy=y;
+      let bd=false;
+      if (x===0||y===0||x===W-1||y===H-1) { edge=true; bd=true; }
+      else {
+        const n4=[p-1,p+1,p-W,p+W];
+        for (const nn of n4) { if (bin[nn]) { if (!lab[nn]) { lab[nn]=L; Q[qt++]=nn; } } else bd=true; }
+      }
+      if (bd && nb<N) { BX[nb]=x; BY[nb]=y; nb++; }
+    }
+    const w=maxx-minx+1, h=maxy-miny+1;
+    if (edge || w<minS || h<minS || w>maxS || h>maxS) continue;
+    if (w/h>3 || h/w>3 || cnt < 0.2*w*h || nb < 16) continue;
+    const cx=sx/cnt, cy=sy/cnt;
+    // Ecken: weitester Punkt, dann Gegenecke, dann Seiten
+    let i0=0, dm=-1; for (let i=0;i<nb;i++){ const d=(BX[i]-cx)**2+(BY[i]-cy)**2; if (d>dm){dm=d;i0=i;} }
+    let i2=0; dm=-1; for (let i=0;i<nb;i++){ const d=(BX[i]-BX[i0])**2+(BY[i]-BY[i0])**2; if (d>dm){dm=d;i2=i;} }
+    const ax=BX[i0], ay=BY[i0], ex=BX[i2]-ax, ey=BY[i2]-ay;
+    let i1=0,i3=0,cmax=-Infinity,cmin=Infinity;
+    for (let i=0;i<nb;i++){ const cr=ex*(BY[i]-ay)-ey*(BX[i]-ax); if (cr>cmax){cmax=cr;i1=i;} if (cr<cmin){cmin=cr;i3=i;} }
+    const diag=Math.sqrt(ex*ex+ey*ey); if (cmax/diag < diag*0.2 || -cmin/diag < diag*0.2) continue;
+    let q=[[BX[i0],BY[i0]],[BX[i1],BY[i1]],[BX[i2],BY[i2]],[BX[i3],BY[i3]]];
+    q.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+    // Flächenprüfung
+    let area=0; for (let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4]; area+=a[0]*b[1]-b[0]*a[1]; } area=Math.abs(area)/2;
+    if (cnt/area < 0.4 || cnt/area > 1.25) continue;
+    // Kanten verfeinern (Geraden durch Randpunkte)
+    const lines=[]; let okL=true;
+    for (let e=0;e<4;e++){
+      const a=q[e], b=q[(e+1)%4], dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy), ux=dx/len, uy=dy/len;
+      const tolD=Math.max(1.5, len*0.05), px=[], py=[];
+      for (let i=0;i<nb;i++){ const rx=BX[i]-a[0], ry=BY[i]-a[1], t=(rx*ux+ry*uy)/len, d=Math.abs(rx*uy-ry*ux); if (t>0.12&&t<0.88&&d<tolD){px.push(BX[i]);py.push(BY[i]);} }
+      if (px.length<5){okL=false;break;}
+      lines.push(fitLine(px,py));
+    }
+    if (okL) {
+      const r=[]; for (let e=0;e<4;e++){ const p=crossL(lines[(e+3)%4],lines[e]); if(!p){okL=false;break;} r.push(p); }
+      if (okL && r.every((p,i)=>Math.hypot(p[0]-q[i][0],p[1]-q[i][1]) < diag*0.15)) q=r;
+    }
+    let m = decodeQuad(g,W,H,q,opt.tol||1);
+    if (!m) { // Höhenklotz: Marker kann im schwarzen Klotz-Rand sitzen -> nach innen schrumpfen
+      for (const f of [0.733,0.70,0.77]) {
+        const qq=q.map(p=>[cx+(p[0]-cx)*f, cy+(p[1]-cy)*f]);
+        const mm=decodeQuad(g,W,H,qq,opt.tol||1); if (mm && mm.id===KLOTZ){ m=mm; break; }
+      }
+    }
+    if (m && (!found[m.id] || found[m.id].d > m.d)) found[m.id]=m;
+  }
+  return Object.values(found);
+}
+
+/* ---------- Bildanalyse ---------- */
+function toGray(ctx, W, H) {
+  const d=ctx.getImageData(0,0,W,H).data, g=new Uint8Array(W*H);
+  for (let i=0,j=0;i<g.length;i++,j+=4) g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+  return g;
+}
+function plateFit(markers) {
+  const src=[], dst=[], ids=[];
+  for (const m of markers) if (MARK[m.id]) { ids.push(m.id); for (let i=0;i<4;i++){ src.push(MARK[m.id][i]); dst.push(m.c[i]); } }
+  if (ids.length<3) return null;
+  let H=homog(src,dst); if (!H) return null;
+  let Hi=inv3(H);
+  const per = ids.map((id,j)=>{ let s=0; for (let i=0;i<4;i++){ const p=ap(Hi,dst[j*4+i]); s+=Math.hypot(p[0]-src[j*4+i][0],p[1]-src[j*4+i][1]); } return s/4; });
+  let dropped=null;
+  if (ids.length===4) {
+    const worst=per.indexOf(Math.max(...per)), others=per.filter((_,i)=>i!==worst);
+    if (per[worst] > 0.6 && per[worst] > 3*Math.max(...others)) {
+      dropped=ids[worst];
+      const s2=[], d2=[]; for (let j=0;j<4;j++) if (j!==worst) for (let i=0;i<4;i++){ s2.push(src[j*4+i]); d2.push(dst[j*4+i]); }
+      const H2=homog(s2,d2); if (H2) { H=H2; Hi=inv3(H); }
+    }
+  }
+  let ss=0,n=0; for (let j=0;j<ids.length;j++){ if (ids[j]===dropped) continue; for (let i=0;i<4;i++){ const p=ap(Hi,dst[j*4+i]); ss+=(p[0]-src[j*4+i][0])**2+(p[1]-src[j*4+i][1])**2; n++; } }
+  return {H, Hi, ids, rms:Math.sqrt(ss/n), dropped, per};
+}
+function localScale(H, P) {
+  const a=ap(H,P), b=ap(H,[P[0]+1,P[1]]), c=ap(H,[P[0],P[1]+1]);
+  return Math.sqrt(Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])));
+}
+function analyze(g, W, H, opt) {
+  const markers=detect(g,W,H,opt), r={W,H,markers,klotz:markers.some(m=>m.id===KLOTZ)};
+  const fit=plateFit(markers); r.fit=fit; if (!fit) return r;
+  const corners=[[0,0],[PLATE,0],[PLATE,PLATE],[0,PLATE]].map(p=>ap(fit.H,p)); r.corners=corners;
+  const xs=corners.map(p=>p[0]), ys=corners.map(p=>p[1]);
+  const bx0=Math.min(...xs), bx1=Math.max(...xs), by0=Math.min(...ys), by1=Math.max(...ys);
+  r.fill=Math.max((bx1-bx0)/W,(by1-by0)/H);
+  r.inside=bx0>W*0.015&&by0>H*0.015&&bx1<W*0.985&&by1<H*0.985;
+  const ctr=ap(fit.H,[PLATE/2,PLATE/2]); r.off=[(ctr[0]-W/2)/W,(ctr[1]-H/2)/H]; r.ctr=ctr;
+  // Neigung aus dem Bild: lokaler Maßstab oben/unten, links/rechts
+  const bw=bx1-bx0, bh=by1-by0, sc=(ix,iy)=>localScale(fit.H, ap(fit.Hi,[ix,iy]));
+  const sT=sc(ctr[0],ctr[1]-bh*.35), sB=sc(ctr[0],ctr[1]+bh*.35), sL=sc(ctr[0]-bw*.35,ctr[1]), sR=sc(ctr[0]+bw*.35,ctr[1]);
+  r.dv=(sT-sB)/((sT+sB)/2); r.dh=(sR-sL)/((sR+sL)/2);
+  r.pxmm=(sT+sB+sL+sR)/4;
+  // Drehung der Platte im Bild
+  r.rot=Math.atan2(corners[1][1]-corners[0][1],corners[1][0]-corners[0][0])*180/Math.PI;
+  // Schärfe (Laplace-Varianz) und Licht im Plattenbereich
+  const x0=Math.max(1,bx0|0), x1=Math.min(W-2,bx1|0), y0=Math.max(1,by0|0), y1=Math.min(H-2,by1|0);
+  const step=Math.max(1,Math.round(Math.sqrt((x1-x0)*(y1-y0)/60000)));
+  let n=0,s=0,s2=0,sum=0,sat=0;
+  for (let y=y0;y<y1;y+=step) for (let x=x0;x<x1;x+=step){ const i=y*W+x, v=g[i]; const l=4*v-g[i-1]-g[i+1]-g[i-W]-g[i+W]; s+=l; s2+=l*l; sum+=v; if (v>=250) sat++; n++; }
+  if (n) { r.sharp=s2/n-(s/n)**2; r.bright=sum/n; r.glare=sat/n; }
+  // Ausleuchtung: Rand des grünen Felds in 4 Vierteln
+  const q=[0,0,0,0], qn=[0,0,0,0], [fx0,fy0,fx1,fy1]=FELD;
+  for (let t=0;t<=1.0001;t+=0.05) for (const d of [8,18]) {
+    const pts=[[fx0+(fx1-fx0)*t,fy0+d],[fx0+(fx1-fx0)*t,fy1-d],[fx0+d,fy0+(fy1-fy0)*t],[fx1-d,fy0+(fy1-fy0)*t]];
+    for (const P of pts){ const p=ap(fit.H,P), v=sampleG(g,W,H,p[0],p[1]); if (v<0) continue; const k=(P[0]>PLATE/2?1:0)+(P[1]>PLATE/2?2:0); q[k]+=v; qn[k]++; }
+  }
+  const qm=q.map((v,i)=>qn[i]?v/qn[i]:null).filter(v=>v!==null);
+  if (qm.length===4) r.shade=Math.max(...qm)/Math.max(1,Math.min(...qm));
+  return r;
+}
+
+/* ---------- App-Zustand ---------- */
+const $=id=>document.getElementById(id);
+const vid=$("vid"), ov=$("ov"), octx=ov.getContext("2d"), proc=$("proc"), pctx=proc.getContext("2d",{willReadFrequently:true});
+const S = {
+  stream:null, track:null, beta:null, gamma:null, rot:[], sharpHist:[], lastCtr:null, motion:0,
+  okSince:0, auto:true, armed:true, lastShot:0, photos:[], view:0, busy:false, res:null, audio:null,
+  prefs:{part:"", klotzReq:false, levelReq:true, beep:true, zoom:2, cam:""}
+};
+try { Object.assign(S.prefs, JSON.parse(localStorage.getItem("mpk-prefs")||"{}")); } catch(e) {}
+function savePrefs(){ try { localStorage.setItem("mpk-prefs", JSON.stringify(S.prefs)); } catch(e) {} }
+
+function toast(t, ms){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"), ms||2200); }
+
+/* ---------- Sensoren ---------- */
+function onOrient(e){ if (e.beta==null) return; S.beta=e.beta; S.gamma=e.gamma; }
+function onMotion(e){ const r=e.rotationRate; if (!r) return; const m=Math.hypot(r.alpha||0,r.beta||0,r.gamma||0); S.rot.push([performance.now(),m]); }
+async function startSensors(){
+  try { if (typeof DeviceOrientationEvent!=="undefined" && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch(e) {}
+  try { if (typeof DeviceMotionEvent!=="undefined" && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch(e) {}
+  addEventListener("deviceorientation", onOrient); addEventListener("devicemotion", onMotion);
+}
+
+/* ---------- Kamera ---------- */
+const BAD_CAM=/ultra|dual|triple|dreifach|tele|front|vorder/i;
+async function listCams(){
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+  const sel=$("camSel"); sel.innerHTML="";
+  for (const d of devs){ const o=document.createElement("option"); o.value=d.deviceId; o.textContent=d.label||"Kamera"; sel.appendChild(o); }
+  return devs;
+}
+async function openCam(deviceId){
+  if (S.stream) S.stream.getTracks().forEach(t=>t.stop());
+  const base={width:{ideal:4032},height:{ideal:3024},aspectRatio:{ideal:4/3},frameRate:{ideal:30}};
+  const c = deviceId ? {video:{...base,deviceId:{exact:deviceId}},audio:false} : {video:{...base,facingMode:{ideal:"environment"}},audio:false};
+  S.stream=await navigator.mediaDevices.getUserMedia(c);
+  S.track=S.stream.getVideoTracks()[0];
+  vid.srcObject=S.stream; await vid.play().catch(()=>{});
+  const devs=await listCams();
+  if (!deviceId) { // normales Weitwinkel bevorzugen
+    const cur=S.track.getSettings().deviceId, curDev=devs.find(d=>d.deviceId===cur);
+    const pref=devs.find(d=>d.deviceId===S.prefs.cam) || devs.find(d=>/back|rück/i.test(d.label)&&!BAD_CAM.test(d.label));
+    if (pref && pref.deviceId!==cur && (S.prefs.cam || (curDev && BAD_CAM.test(curDev.label)))) return openCam(pref.deviceId);
+  }
+  $("camSel").value=S.track.getSettings().deviceId||"";
+  applyZoom();
+}
+function applyZoom(){
+  const cap=S.track && S.track.getCapabilities ? S.track.getCapabilities() : {};
+  if (cap.zoom) {
+    $("zoomRow").hidden=false; const z=$("zoom"); z.min=cap.zoom.min; z.max=Math.min(cap.zoom.max,5); z.step=0.1;
+    const v=Math.min(Math.max(S.prefs.zoom,cap.zoom.min),Math.min(cap.zoom.max,5)); z.value=v;
+    $("zoomVal").textContent=(+v).toFixed(1).replace(".",",")+"×";
+    S.track.applyConstraints({advanced:[{zoom:+v}]}).catch(()=>{});
+  } else $("zoomRow").hidden=true;
+}
+
+/* ---------- Bewertung ---------- */
+function steadyNow(t){
+  S.rot=S.rot.filter(r=>t-r[0]<500);
+  const rr = S.rot.length ? S.rot.reduce((a,r)=>a+r[1],0)/S.rot.length : null;
+  return {rr, img:S.motion};
+}
+function evaluate(r, t){
+  const P=S.prefs, chips=[], hints=[];
+  const add=(k,label,st,hint,sub)=>{ chips.push({k,label,st}); if (st!=="ok" && hint) hints.push({st,hint,sub,k}); };
+  const nm = r ? r.markers.filter(m=>MARK[m.id]).length : 0;
+  if (!r || !r.fit) {
+    add("mk","Marker "+nm+"/4","bad", nm===0?"Platte ins Bild bringen":"Alle 4 Eck-Marker ins Bild", nm===0?"Die vier schwarzen Ecken müssen sichtbar sein":"Mindestens 3 von 4 Ecken müssen erkannt werden");
+  } else {
+    add("mk","Marker "+nm+"/4", nm===4?"ok":"warn", null);
+    // Abstand
+    let st="ok", h=null, sub=null;
+    if (!r.inside) { st="bad"; h="Zu nah – etwas höher gehen"; sub="Die Platte ist am Rand abgeschnitten"; }
+    else if (r.fill<0.72) { st="bad"; h="Zu weit – näher ran"; sub="Platte soll fast das ganze Bild füllen"; }
+    else if (r.fill<0.78) { st="warn"; h="Etwas näher ran"; }
+    else if (r.fill>0.96) { st="bad"; h="Zu nah – etwas höher gehen"; }
+    add("ab","Abstand "+Math.round(r.fill*100)+" %",st,h,sub);
+    // Mitte
+    const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
+    let mh=null; if (om>0.05) mh = Math.abs(ox)>Math.abs(oy) ? (ox<0?"Handy etwas nach links":"Handy etwas nach rechts") : (oy<0?"Handy etwas nach oben schieben":"Handy etwas nach unten schieben");
+    add("mi","Mitte",om>0.08?"bad":om>0.05?"warn":"ok",mh,"Platte mittig ins Bild");
+    // Winkel aus dem Bild
+    const dv=r.dv, dh=r.dh, dm=Math.max(Math.abs(dv),Math.abs(dh));
+    let wh=null; if (dm>0.015) wh = Math.abs(dv)>Math.abs(dh) ? (dv>0?"Handy oben etwas absenken":"Handy oben etwas anheben") : (dh>0?"Handy rechts etwas absenken":"Handy rechts etwas anheben");
+    add("wi","Winkel Bild",dm>0.025?"bad":dm>0.015?"warn":"ok",wh,"Platte erscheint schief, sie soll ein sauberes Quadrat sein");
+    // Licht
+    if (r.bright!=null) {
+      let ls="ok", lh=null, lsub=null;
+      if (r.glare>0.01) { ls="bad"; lh="Spiegelung auf der Platte"; lsub="Licht anders stellen oder Handy leicht verschieben"; }
+      else if (r.bright<70) { ls="bad"; lh="Zu dunkel – mehr Licht"; }
+      else if (r.bright>215) { ls="warn"; lh="Sehr hell – Licht etwas weg"; }
+      add("li","Licht",ls,lh,lsub);
+    }
+    if (r.shade!=null) add("sc","Schatten", r.shade>1.45?"warn":"ok", r.shade>1.45?"Ungleichmäßiges Licht oder Schatten":null, "Nicht mit dem Rücken zum Licht stehen");
+    // Schärfe relativ zur besten der letzten 3 s
+    if (r.sharp!=null) {
+      S.sharpHist.push([t,r.sharp]); S.sharpHist=S.sharpHist.filter(x=>t-x[0]<3000);
+      const best=Math.max(...S.sharpHist.map(x=>x[1]));
+      const ss = r.sharp<25 ? "bad" : r.sharp<0.7*best ? "warn" : "ok";
+      add("sh","Schärfe",ss,ss!=="ok"?"Unscharf – kurz ruhig halten":null,"Auf die Platte tippen stellt scharf");
+    }
+  }
+  // Wasserwaage
+  if (S.beta!=null) {
+    const tilt=Math.hypot(S.beta,S.gamma);
+    const st=tilt>4?(P.levelReq?"bad":"warn"):tilt>2.5?"warn":"ok";
+    let h=null; if (st!=="ok") h=Math.abs(S.beta)>Math.abs(S.gamma)?(S.beta>0?"Handy oben etwas absenken":"Handy oben etwas anheben"):(S.gamma>0?"Handy rechts etwas anheben":"Handy rechts etwas absenken");
+    add("wa","Waage "+tilt.toFixed(1).replace(".",",")+"°",st,h,"Handy waagerecht halten");
+  }
+  // Ruhe
+  const sd=steadyNow(t); const moving=(sd.rr!=null&&sd.rr>6)||sd.img>0.006;
+  add("ru","Ruhig",moving?"bad":"ok",moving?"Ruhig halten":null,"Ellbogen abstützen");
+  // Höhenklotz
+  if (r) add("kl","Klotz", r.klotz?"ok":(P.klotzReq?"bad":"warn"), r.klotz?null:"Höhenklotz nicht erkannt", "Klotz mit Marker nach oben ins grüne Feld stellen");
+  const blocking=chips.some(c=>c.st==="bad");
+  const order={bad:0,warn:1};
+  hints.sort((a,b)=>order[a.st]-order[b.st]);
+  return {chips, hints, ok:!blocking};
+}
+
+/* ---------- Anzeige ---------- */
+function layoutRect(){
+  const w=ov.clientWidth, h=ov.clientHeight, vw=vid.videoWidth||1, vh=vid.videoHeight||1, s=Math.min(w/vw,h/vh);
+  return {s, ox:(w-vw*s)/2, oy:(h-vh*s)/2, w, h, vw, vh};
+}
+function draw(r, ev){
+  const dpr=devicePixelRatio||1, L=layoutRect();
+  if (ov.width!==Math.round(L.w*dpr)) { ov.width=Math.round(L.w*dpr); ov.height=Math.round(L.h*dpr); }
+  octx.setTransform(dpr,0,0,dpr,0,0); octx.clearRect(0,0,L.w,L.h);
+  if (!r) return;
+  const k=L.vw/r.W*L.s, P=p=>[L.ox+p[0]*k, L.oy+p[1]*k];
+  // Ziel-Rahmen
+  const tw=L.vw*L.s*0.86, th=tw; octx.setLineDash([6,6]); octx.strokeStyle="rgba(255,255,255,.35)"; octx.lineWidth=1.5;
+  octx.strokeRect(L.ox+(L.vw*L.s-tw)/2, L.oy+(L.vh*L.s-th)/2, tw, th); octx.setLineDash([]);
+  for (const m of r.markers) {
+    octx.beginPath(); m.c.forEach((p,i)=>{ const q=P(p); i?octx.lineTo(q[0],q[1]):octx.moveTo(q[0],q[1]); }); octx.closePath();
+    const bad = r.fit && r.fit.dropped===m.id;
+    octx.strokeStyle = m.id===KLOTZ ? "#5ec8ff" : bad ? "#ffc53d" : "#2fd27a"; octx.lineWidth=2.5; octx.stroke();
+  }
+  if (r.corners) {
+    octx.beginPath(); r.corners.forEach((p,i)=>{ const q=P(p); i?octx.lineTo(q[0],q[1]):octx.moveTo(q[0],q[1]); }); octx.closePath();
+    octx.strokeStyle = ev.ok ? "#2fd27a" : "#ff5a4f"; octx.lineWidth=3; octx.stroke();
+    const c=P(r.ctr); octx.strokeStyle="rgba(255,255,255,.7)"; octx.lineWidth=1.5;
+    octx.beginPath(); octx.moveTo(c[0]-10,c[1]); octx.lineTo(c[0]+10,c[1]); octx.moveTo(c[0],c[1]-10); octx.lineTo(c[0],c[1]+10); octx.stroke();
+  }
+}
+function renderUI(ev){
+  const chips=$("chips"); chips.innerHTML="";
+  for (const c of ev.chips){ const s=document.createElement("span"); s.className="chip "+c.st; s.innerHTML="<i></i>"; s.appendChild(document.createTextNode(c.label)); chips.appendChild(s); }
+  const h=ev.hints[0];
+  if (ev.ok) { $("hintT").textContent = S.auto ? (S.armed ? "Passt – ruhig halten" : "Passt – auslösen mit dem Knopf") : "Passt – jetzt auslösen"; $("hintS").textContent = h ? h.hint : VIEWS[S.view].n+": "+VIEWS[S.view].tip; }
+  else { $("hintT").textContent=h.hint; $("hintS").textContent=h.sub||""; }
+  $("shoot").classList.toggle("ready", ev.ok);
+  // Wasserwaage
+  if (S.beta!=null) {
+    const k=2.2, x=Math.max(-25,Math.min(25,-S.gamma*k)), y=Math.max(-25,Math.min(25,-S.beta*k));
+    $("bubble").style.transform=`translate(${x}px,${y}px)`;
+    const tilt=Math.hypot(S.beta,S.gamma); $("bubble").style.background = tilt<=2.5?"var(--ok)":tilt<=4?"var(--warn)":"var(--bad)";
+    $("lvtxt").textContent=tilt.toFixed(1).replace(".",",")+"°";
+  }
+}
+function setRing(f){ $("ringc").setAttribute("stroke-dashoffset", String(220*(1-f))); }
+
+/* ---------- Schleife ---------- */
+let lastProc=0;
+function loop(){
+  requestAnimationFrame(loop);
+  const t=performance.now();
+  if (!vid.videoWidth || S.busy || t-lastProc<110 || document.hidden) return;
+  lastProc=t;
+  const vw=vid.videoWidth, vh=vid.videoHeight, k=800/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k);
+  if (proc.width!==W) { proc.width=W; proc.height=H; }
+  pctx.drawImage(vid,0,0,W,H);
+  const r=analyze(toGray(pctx,W,H),W,H);
+  if (r.ctr && S.lastCtr) S.motion=Math.hypot(r.ctr[0]-S.lastCtr[0],r.ctr[1]-S.lastCtr[1])/W; else S.motion=r.ctr?0:S.motion;
+  S.lastCtr=r.ctr||null; S.res=r;
+  const ev=evaluate(r,t); draw(r,ev); renderUI(ev);
+  if (!ev.ok) { S.okSince=0; if (t-S.lastShot>1500) S.armed=true; setRing(0); return; }
+  if (!S.auto || !S.armed) { setRing(0); return; }
+  if (!S.okSince) S.okSince=t;
+  const f=Math.min(1,(t-S.okSince)/900); setRing(f);
+  if (f>=1) shoot(true);
+}
+
+/* ---------- Aufnahme + Schnellcheck ---------- */
+function beep(){
+  if (!S.prefs.beep || !S.audio) return;
+  try { const a=S.audio, o=a.createOscillator(), g=a.createGain(); o.frequency.value=1320; g.gain.value=0.12; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+0.07); } catch(e) {}
+}
+async function shoot(auto){
+  if (S.busy || !vid.videoWidth) return;
+  S.busy=true; S.okSince=0; S.armed=false; S.lastShot=performance.now(); setRing(0);
+  try {
+    const vw=vid.videoWidth, vh=vid.videoHeight, c=$("grab"); c.width=vw; c.height=vh;
+    const cx=c.getContext("2d",{willReadFrequently:true});
+    // 3 Bilder kurz hintereinander, das schärfste behalten
+    let best=null;
+    for (let i=0;i<3;i++){
+      if (i) await new Promise(r=>setTimeout(r,90));
+      cx.drawImage(vid,0,0,vw,vh);
+      const k=1000/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k), pc=document.createElement("canvas"); pc.width=W; pc.height=H;
+      const p2=pc.getContext("2d",{willReadFrequently:true}); p2.drawImage(c,0,0,W,H);
+      const g=toGray(p2,W,H); let s=0,s2=0,n=0;
+      for (let y=1;y<H-1;y+=2) for (let x=1;x<W-1;x+=2){ const j=y*W+x, l=4*g[j]-g[j-1]-g[j+1]-g[j-W]-g[j+W]; s+=l; s2+=l*l; n++; }
+      const sh=s2/n-(s/n)**2;
+      if (!best || sh>best.sh) { best={sh, blob:await new Promise(res=>c.toBlob(res,"image/jpeg",0.95))}; }
+    }
+    $("flash").style.opacity=.8; setTimeout(()=>$("flash").style.opacity=0,90); beep();
+    const v=VIEWS[S.view], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
+    const nSame=S.photos.filter(p=>p.view===v.k).length+1;
+    const ts=new Date(), stamp=ts.toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+    const photo={id:Date.now(), blob:best.blob, url:URL.createObjectURL(best.blob), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.jpg`, check:null, w:vw, h:vh};
+    S.photos.push(photo); updThumb();
+    quickCheck(photo).then(()=>{ if (S.photos.includes(photo)) announce(photo); });
+    // nächste Ansicht
+    if (S.view<VIEWS.length-1 && v.k!=="detail") { S.view++; renderViews(); }
+  } finally { S.busy=false; }
+}
+async function quickCheck(photo){
+  const img=await createImageBitmap(photo.blob);
+  const k=1600/Math.max(img.width,img.height), W=Math.round(img.width*k), H=Math.round(img.height*k);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,W,H);
+  const r=analyze(toGray(x,W,H),W,H,{tol:1});
+  const items=[]; let verdict="ok";
+  const worse=s=>{ if (s==="bad"||(s==="warn"&&verdict==="ok")) verdict=s; };
+  if (!r.fit) { items.push(["bad","Platte nicht erkannt ("+r.markers.filter(m=>MARK[m.id]).length+"/4 Marker)"]); worse("bad"); }
+  else {
+    const nm=r.fit.ids.length;
+    items.push([nm===4?"ok":"warn", nm+"/4 Eck-Marker erkannt"]); if (nm<4) worse("warn");
+    if (r.fit.dropped) { items.push(["warn","Marker "+r.fit.dropped+" ungenau, wird beim Auswerten weggelassen"]); }
+    const e=r.fit.rms; const es=e<0.5?"ok":e<1.0?"warn":"bad"; items.push([es,"Restfehler Marker "+e.toFixed(2).replace(".",",")+" mm"]); worse(es);
+    const res=r.pxmm*(photo.w/W); items.push([res>=8?"ok":res>=5?"warn":"bad","Auflösung "+res.toFixed(1).replace(".",",")+" Pixel/mm"]); worse(res>=8?"ok":res>=5?"warn":"bad");
+    const dm=Math.max(Math.abs(r.dv),Math.abs(r.dh)); const ws=dm<0.015?"ok":dm<0.03?"warn":"bad"; items.push([ws,"Schräglage "+(dm*100).toFixed(1).replace(".",",")+" %"]); worse(ws);
+    if (!r.inside) { items.push(["bad","Platte am Rand abgeschnitten"]); worse("bad"); }
+    if (r.glare>0.01) { items.push(["warn","Spiegelung im Bild"]); worse("warn"); }
+  }
+  items.push([r.klotz?"ok":(S.prefs.klotzReq?"bad":"warn"), r.klotz?"Höhenklotz erkannt":"Höhenklotz nicht erkannt"]); worse(r.klotz?"ok":(S.prefs.klotzReq?"bad":"warn"));
+  photo.check={verdict, items, rms:r.fit?r.fit.rms:null};
+  if (!$("gallery").hidden) renderGallery();
+}
+function announce(p){
+  const c=p.check; if (!c) return;
+  const v={ok:"Foto gut",warn:"Foto brauchbar",bad:"Foto wiederholen"}[c.verdict];
+  const bad=c.items.find(i=>i[0]===c.verdict && c.verdict!=="ok");
+  const nxt = VIEWS[S.view];
+  toast(v+(bad?": "+bad[1]:"")+(c.verdict!=="bad"?" · Weiter: "+nxt.n+" – "+nxt.tip:""), 3200);
+  if (c.verdict==="bad") { const i=VIEWS.findIndex(x=>x.k===p.view); if (i>=0){ S.view=i; renderViews(); } }
+}
+
+/* ---------- Ansichten, Galerie ---------- */
+function renderViews(){
+  const el=$("viewsel"); el.innerHTML="";
+  VIEWS.forEach((v,i)=>{ const b=document.createElement("button"); b.className="vw"+(i===S.view?" cur":"")+(S.photos.some(p=>p.view===v.k&&p.check&&p.check.verdict!=="bad")?" done":""); b.textContent=v.n; b.onclick=()=>{S.view=i; S.armed=true; renderViews(); toast(v.n+": "+v.tip);}; el.appendChild(b); });
+  const cur=el.children[S.view]; if (cur) cur.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+}
+function updThumb(){
+  const b=$("thumbbtn"), last=S.photos[S.photos.length-1];
+  b.querySelectorAll("img").forEach(i=>i.remove());
+  if (last){ const i=document.createElement("img"); i.src=last.url; i.alt=""; b.prepend(i); }
+  $("cnt").hidden=!S.photos.length; $("cnt").textContent=S.photos.length; renderViews();
+}
+function renderGallery(){
+  const L=$("galList"); L.innerHTML="";
+  if (!S.photos.length){ const p=document.createElement("p"); p.style.color="var(--muted)"; p.textContent="Noch keine Fotos. Wenn alles grün ist, löst die App selbst aus."; L.appendChild(p); }
+  for (const p of [...S.photos].reverse()){
+    const d=document.createElement("div"); d.className="ph";
+    const img=document.createElement("img"); img.src=p.url; img.alt=p.viewN; d.appendChild(img);
+    const r=document.createElement("div"); const t=document.createElement("div"); t.className="t"; t.textContent=p.viewN;
+    if (p.check){ const v=document.createElement("span"); v.className="verdict "+p.check.verdict; v.textContent={ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]; t.appendChild(v); }
+    r.appendChild(t);
+    const ul=document.createElement("ul");
+    if (p.check) for (const [s,txt] of p.check.items){ const li=document.createElement("li"); li.className=s; li.textContent=txt; ul.appendChild(li); }
+    else { const li=document.createElement("li"); li.textContent="Prüfe …"; ul.appendChild(li); }
+    r.appendChild(ul);
+    const a=document.createElement("div"); a.className="acts";
+    const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=()=>sharePhotos([p]);
+    const rp=document.createElement("button"); rp.className="btn"; rp.textContent="Nochmal"; rp.onclick=()=>{ delPhoto(p); S.view=Math.max(0,VIEWS.findIndex(x=>x.k===p.view)); S.armed=true; $("gallery").hidden=true; renderViews(); toast(p.viewN+" nochmal aufnehmen"); };
+    const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ delPhoto(p); renderGallery(); };
+    a.append(sh,rp,dl); r.appendChild(a);
+    const nm=document.createElement("div"); nm.style.cssText="font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all"; nm.textContent=p.name; r.appendChild(nm);
+    d.appendChild(r); L.appendChild(d);
+  }
+}
+function delPhoto(p){ URL.revokeObjectURL(p.url); S.photos=S.photos.filter(x=>x!==p); updThumb(); }
+async function sharePhotos(list){
+  if (!list.length) return;
+  const files=list.map(p=>new File([p.blob],p.name,{type:"image/jpeg"}));
+  if (navigator.canShare && navigator.canShare({files})) {
+    try { await navigator.share({files}); toast("Gesichert"); } catch(e) { if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); }
+  } else {
+    for (const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
+  }
+}
+
+/* ---------- Bedienung ---------- */
+$("go").onclick=async()=>{
+  $("err").textContent="";
+  try { S.audio=new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
+  await startSensors();
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Kamera geht nur über eine https-Adresse in Safari.");
+    await openCam(S.prefs.cam||null);
+  } catch(e) { $("err").textContent="Kamera nicht verfügbar: "+(e.message||e.name)+". In Einstellungen → Safari → Kamera auf „Erlauben“ stellen."; return; }
+  $("start").hidden=true;
+  try { if (navigator.wakeLock) { S.wl=await navigator.wakeLock.request("screen"); } } catch(e) {}
+  renderViews(); toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); requestAnimationFrame(loop);
+};
+document.addEventListener("visibilitychange",async()=>{ if (!document.hidden && navigator.wakeLock && S.stream) { try { S.wl=await navigator.wakeLock.request("screen"); } catch(e) {} } });
+$("shoot").onclick=()=>shoot(false);
+$("autobtn").onclick=()=>{ S.auto=!S.auto; $("autobtn").classList.toggle("on",S.auto); toast(S.auto?"Auto-Auslöser an":"Auto-Auslöser aus"); };
+$("thumbbtn").onclick=()=>{ renderGallery(); $("gallery").hidden=false; };
+$("galClose").onclick=()=>{ $("gallery").hidden=true; };
+$("galShare").onclick=()=>sharePhotos(S.photos);
+$("galClear").onclick=()=>{
+  const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
+  S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
+};
+$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("settings").hidden=false; };
+$("setClose").onclick=()=>{ $("settings").hidden=true; };
+$("partName").oninput=e=>{ S.prefs.part=e.target.value; savePrefs(); };
+$("klotzReq").onchange=e=>{ S.prefs.klotzReq=e.target.checked; savePrefs(); };
+$("levelReq").onchange=e=>{ S.prefs.levelReq=e.target.checked; savePrefs(); };
+$("beep").onchange=e=>{ S.prefs.beep=e.target.checked; savePrefs(); };
+$("zoom").oninput=e=>{ S.prefs.zoom=+e.target.value; savePrefs(); $("zoomVal").textContent=(+e.target.value).toFixed(1).replace(".",",")+"×"; if (S.track) S.track.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{}); };
+$("camSel").onchange=async e=>{ S.prefs.cam=e.target.value; savePrefs(); try { await openCam(e.target.value); } catch(er) { toast("Kamera ging nicht: "+er.message); } };
+// Tippen: Fokus auf Punkt (wo unterstützt)
+$("stage").addEventListener("click",e=>{
+  if (e.target!==ov && e.target!==vid) return;
+  const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
+  if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
+});
+if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+// Testzugang
+window.__mpk={analyze,detect,toGray};
+</script>
+</body>
+</html>
