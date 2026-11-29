@@ -154,6 +154,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.4</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -161,6 +162,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
+  <small id="verStart" style="color:var(--muted)">Version 1.4</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -497,38 +499,64 @@ async function listCams(){
   for (const d of devs){ const o=document.createElement("option"); o.value=d.deviceId; o.textContent=d.label||"Kamera"; sel.appendChild(o); }
   return devs;
 }
-async function openCam(deviceId){
+async function getStream(deviceId){
+  // Rückfall-Kette: wenn iOS eine Einstellung ablehnt, die nächste, einfachere probieren
+  const res={width:{ideal:4032},height:{ideal:3024}}, env={facingMode:{ideal:"environment"}};
+  const tries=[];
+  if (deviceId) tries.push({...res,deviceId:{exact:deviceId}}, {deviceId:{exact:deviceId}});
+  tries.push({...res,...env}, {...env}, true);
+  let last;
+  for (const v of tries){
+    try { return await navigator.mediaDevices.getUserMedia({video:v,audio:false}); }
+    catch(e){ last=e; if (e && e.name==="NotAllowedError") throw e; }
+  }
+  throw last||new Error("Keine Kamera");
+}
+function waitFrames(ms){
+  return new Promise(r=>{ const t0=performance.now(); (function chk(){ if (vid.videoWidth>0 && vid.readyState>=2) return r(true); if (performance.now()-t0>ms) return r(false); setTimeout(chk,100); })(); });
+}
+async function openCam(deviceId, depth){
+  depth=depth||0;
   if (S.stream) S.stream.getTracks().forEach(t=>t.stop());
-  const base={width:{ideal:4032},height:{ideal:3024}};
-  const c = deviceId ? {video:{...base,deviceId:{exact:deviceId}},audio:false} : {video:{...base,facingMode:{ideal:"environment"}},audio:false};
-  S.stream=await navigator.mediaDevices.getUserMedia(c);
+  S.stream=await getStream(deviceId);
   S.track=S.stream.getVideoTracks()[0];
   vid.srcObject=S.stream; await vid.play().catch(()=>{});
-  const devs=await listCams();
-  if (!deviceId) { // normales Weitwinkel bevorzugen
+  if (!await waitFrames(3000) && deviceId && depth<2){ S.prefs.cam=""; savePrefs(); return openCam(null, depth+1); }
+  let devs=[]; try { devs=await listCams(); } catch(e){}
+  if (!deviceId && depth<1) { // normales Weitwinkel bevorzugen
     const cur=S.track.getSettings().deviceId, curDev=devs.find(d=>d.deviceId===cur);
     const pref=devs.find(d=>d.deviceId===S.prefs.cam) || devs.find(d=>/back|rück/i.test(d.label)&&!BAD_CAM.test(d.label));
-    if (pref && pref.deviceId!==cur && (S.prefs.cam || (curDev && BAD_CAM.test(curDev.label)))) return openCam(pref.deviceId);
+    if (pref && pref.deviceId!==cur && (S.prefs.cam || (curDev && BAD_CAM.test(curDev.label)))) return openCam(pref.deviceId, depth+1);
   }
-  $("camSel").value=S.track.getSettings().deviceId||"";
-  await upgradeRes();
+  try { $("camSel").value=S.track.getSettings().deviceId||""; } catch(e){}
+  try { await upgradeRes(); } catch(e){}
   applyZoom();
 }
-// Höchste Auflösung erzwingen: Safari wählt sonst oft nur 2016×1512
+// Höhere Auflösung versuchen. Wenn danach kein Bild mehr kommt, zurück auf die Ausgangs-Einstellung.
 const RES=[[4032,3024],[3840,2160],[3264,2448],[2592,1944],[1920,1440]];
 async function upgradeRes(){
+  const show=()=>{ const s=S.track.getSettings(); S.res_=[s.width,s.height]; $("resVal").textContent=(vid.videoWidth||s.width)+" × "+(vid.videoHeight||s.height); };
+  let noUp=false; try { noUp=localStorage.getItem("mpk-noup")==="1"; } catch(e){}
+  if (noUp || !S.track.applyConstraints) { show(); return; }
   const cap=S.track.getCapabilities?S.track.getCapabilities():{};
   const maxW=cap.width&&cap.width.max||99999, maxH=cap.height&&cap.height.max||99999;
+  const s0=S.track.getSettings(), orig={width:s0.width,height:s0.height};
   const cur=()=>{const s=S.track.getSettings(); return Math.max(s.width||0,s.height||0);};
+  const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
   for (const [w,h] of RES){
     if (Math.max(w,h)<=cur()) break;
     if (Math.max(w,h)>Math.max(maxW,maxH)) continue;
-    try { await S.track.applyConstraints({width:{exact:w},height:{exact:h}}); } catch(e){ continue; }
+    try { await withTimeout(S.track.applyConstraints({width:{ideal:w},height:{ideal:h}}),2500); } catch(e){ continue; }
     if (cur()>=Math.max(w,h)) break;
   }
-  await new Promise(r=>setTimeout(r,400));
-  const s=S.track.getSettings(); S.res_=[s.width,s.height];
-  $("resVal").textContent=(vid.videoWidth||s.width)+" × "+(vid.videoHeight||s.height);
+  await new Promise(r=>setTimeout(r,500));
+  const alive=S.track.readyState==="live" && await waitFrames(2000);
+  if (!alive){
+    try { localStorage.setItem("mpk-noup","1"); } catch(e){}
+    try { await S.track.applyConstraints(orig.width?{width:orig.width,height:orig.height}:{}); } catch(e){}
+    if (!await waitFrames(1500)){ const id=S.track.getSettings().deviceId; S.stream.getTracks().forEach(t=>t.stop()); S.stream=await getStream(id); S.track=S.stream.getVideoTracks()[0]; vid.srcObject=S.stream; await vid.play().catch(()=>{}); await waitFrames(3000); }
+  }
+  show();
 }
 function applyZoom(){
   const cap=S.track && S.track.getCapabilities ? S.track.getCapabilities() : {};
@@ -943,7 +971,20 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+const APP_VER="1.4";
+if ("serviceWorker" in navigator && location.protocol==="https:") {
+  navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if (reloaded || S.stream) return; reloaded=true; location.reload(); });
+}
+// Neue Version auf dem Server? Dann neu laden (nur auf dem Startbildschirm, nie während der Aufnahme)
+async function checkVer(){
+  if (location.protocol!=="https:" || S.stream) return;
+  try { const t=await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text(); const v=t.trim();
+    if (v && v!==APP_VER){ let n=0; try{ n=+sessionStorage.getItem("mpk-vr")||0; }catch(e){} if (n<2){ try{ sessionStorage.setItem("mpk-vr",n+1); }catch(e){} location.reload(); } }
+  } catch(e){}
+}
+checkVer(); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) checkVer(); });
 // Testzugang
 window.__mpk={analyze,detect,toGray};
 </script>
