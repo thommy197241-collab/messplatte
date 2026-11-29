@@ -96,6 +96,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #start .btn{font-size:17px;padding:14px;font-weight:600}
 #err{color:var(--bad)}
 #start{overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.arow{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.arow img,.vrow img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#111}
+.arow b{display:block;font-size:15px} .arow small,.vrow small{color:var(--muted);font-size:12.5px;display:block}
+.vrow{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.vrow .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px} .vrow .acts .btn{min-height:34px;padding:5px 10px;font-size:13px}
+#archSearch{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;width:100%;box-sizing:border-box}
 .hrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .hrow b{color:var(--fg);font-size:15px}
 .gl{padding-left:20px;display:flex;flex-direction:column;gap:10px;margin:0}
@@ -175,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.0</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.1</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -183,7 +189,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.0</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.1</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -197,6 +203,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
+  <button class="btn" id="archStart">Teile-Archiv</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px">Letzte Teile</h3><div id="hist"></div></div>
@@ -236,7 +243,45 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
   <div id="mwrap"><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
   <div id="mList"></div>
-  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mPkg">Paket</button></div>
+  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button></div>
+</section>
+
+<section id="arch" class="sheet" hidden style="z-index:36">
+  <header><h2>Teile-Archiv <small id="archCount" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="archClose">Zurück</button></header>
+  <input type="search" id="archSearch" placeholder="Suchen: Name, Ort, Material, Notiz" autocomplete="off">
+  <div class="scroll" id="archList" style="margin-top:8px"></div>
+  <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Das Archiv liegt nur auf diesem iPhone, nichts geht ins Internet. Ab und zu „Sichern“ und die Datei in den Ordner „Scanner“ legen.</p>
+  <div class="foot"><button class="btn" id="archLoad">Laden</button><button class="btn primary" id="archBackup">Sichern</button></div>
+  <input type="file" id="archFile" accept=".zip,application/zip" hidden>
+</section>
+
+<section id="archTeil" class="sheet" hidden style="z-index:37">
+  <header><h2 id="atTitle">Teil</h2><button class="btn primary" id="atClose">Fertig</button></header>
+  <div class="scroll">
+    <label class="row"><span>Name</span><input type="text" id="atName" autocomplete="off"></label>
+    <label class="row"><span>Ort in der Firma<small>z. B. Halle 2, Linie 4, Station 3</small></span><input type="text" id="atOrt" autocomplete="off"></label>
+    <label class="row"><span>Material</span><input type="text" id="atMat" list="matList" autocomplete="off"></label>
+    <label class="row"><span>Druckzeit</span><input type="text" id="atZeit" placeholder="z. B. 2h 15min" autocomplete="off"></label>
+    <label class="row"><span>Notiz</span><input type="text" id="atNotiz" autocomplete="off"></label>
+    <h3 style="margin:8px 0 0;font-size:15px">Versionen</h3>
+    <div id="atVers"></div>
+    <button class="btn" id="atDel" style="margin-top:8px;color:var(--bad)">Teil löschen</button>
+  </div>
+  <datalist id="matList"><option value="PETG"><option value="PLA"><option value="PETG-CF"><option value="ASA"><option value="ABS"><option value="TPU"><option value="PA-CF"></datalist>
+</section>
+
+<section id="archSave" class="sheet" hidden style="z-index:38">
+  <header><h2>Ins Archiv</h2><button class="btn" id="asCancel">Abbrechen</button></header>
+  <div class="scroll">
+    <label class="row"><span>Speichern als</span><select id="asSel"></select></label>
+    <label class="row"><span>Name</span><input type="text" id="asName" autocomplete="off"></label>
+    <label class="row"><span>Ort in der Firma</span><input type="text" id="asOrt" autocomplete="off"></label>
+    <label class="row"><span>Material</span><input type="text" id="asMat" list="matList" value="PETG" autocomplete="off"></label>
+    <label class="row"><span>Druckzeit</span><input type="text" id="asZeit" placeholder="z. B. 2h 15min" autocomplete="off"></label>
+    <label class="row"><span>Notiz zur Version</span><input type="text" id="asNotiz" autocomplete="off"></label>
+    <p id="asInfo" style="color:var(--muted);font-size:13px;margin:0"></p>
+  </div>
+  <div class="foot"><button class="btn primary" id="asOk">Speichern</button></div>
 </section>
 <input type="file" id="refFile" accept="image/*" hidden>
 <input type="file" id="impFile" accept="image/*" multiple hidden>
@@ -1020,7 +1065,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.0";
+const APP_VER="2.1";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1508,6 +1553,10 @@ async function exportCAD(){
 }
 async function exportPackage(){
   toast("Paket wird gepackt …",1500);
+  const pk=await buildPackage();
+  await shareFiles([new File([pk.zip],pk.fileName,{type:"application/zip"})],"Paket");
+}
+async function buildPackage(){
   const files=[], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
   for (const p of S.photos){
     files.push({name:"fotos/"+p.name, data:p.blob});
@@ -1520,7 +1569,7 @@ async function exportPackage(){
     const b=p.name.replace(/\.[^.]+$/,""), sh=shapesMM();
     files.push({name:"messung/"+b+"_messwerte.csv", data:measCSV()});
     if (sh.length){ files.push({name:"messung/"+b+".dxf", data:toDXF(sh)}); files.push({name:"messung/"+b+".svg", data:toSVG(sh)}); }
-    const parts=allParts(), hs=sideHeight(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, teile:[]};
+    const parts=allParts(), hs=sideHeight(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, dxf_gesamt:sh.length?"messung/"+b+".dxf":null, teile:[]};
     parts.forEach((pp,k)=>{ const ps=partShapes(pp,0), bb=bboxOf(ps), nm="messung/"+b+"_teil"+(k+1)+".dxf"; files.push({name:nm, data:toDXF(ps)}); fj.teile.push({name:part+(parts.length>1?"_"+(k+1):""), dxf:nm, breite_mm:+(bb[2]-bb[0]).toFixed(2), tiefe_mm:+(bb[3]-bb[1]).toFixed(2), loecher:(pp.holes||[]).length}); });
     if (parts.length) files.push({name:"fusion.json", data:JSON.stringify(fj,null,1)});
     const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
@@ -1529,8 +1578,133 @@ async function exportPackage(){
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   const zip=await makeZip(files);
-  await shareFiles([new File([zip],part+"_paket_"+stamp+".zip",{type:"application/zip"})],"Paket");
+  return {zip, fileName:part+"_paket_"+stamp+".zip", part};
 }
+
+/* ---- Teile-Archiv: nur lokal (IndexedDB auf dem iPhone), nichts geht ins Netz ---- */
+const ARCH={db:null, cur:null};
+function archDB(){
+  if (ARCH.db) return Promise.resolve(ARCH.db);
+  return new Promise((res,rej)=>{ const r=indexedDB.open("mpk-archiv",1);
+    r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore("teile",{keyPath:"id"}); d.createObjectStore("dateien",{keyPath:"id"}); };
+    r.onsuccess=()=>{ ARCH.db=r.result; try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} res(ARCH.db); };
+    r.onerror=()=>rej(r.error); });
+}
+async function aTx(store, mode, fn){ const d=await archDB(); return new Promise((res,rej)=>{ const t=d.transaction(store,mode), st=t.objectStore(store); let out; const rq=fn(st); if (rq) rq.onsuccess=()=>{ out=rq.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); }
+const aAll=()=>aTx("teile","readonly",st=>st.getAll());
+const aGet=id=>aTx("teile","readonly",st=>st.get(id));
+const aPut=t=>aTx("teile","readwrite",st=>st.put(t));
+const aDel=id=>aTx("teile","readwrite",st=>st.delete(id));
+const fPut=(id,blob)=>aTx("dateien","readwrite",st=>st.put({id,blob}));
+const fGet=id=>aTx("dateien","readonly",st=>st.get(id)).then(r=>r&&r.blob);
+const fDel=id=>aTx("dateien","readwrite",st=>st.delete(id));
+const escH=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dDE=iso=>new Date(iso).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+async function archThumb(){
+  try {
+    let src=M.base;
+    if (!src && M.photo){ const bm=await createImageBitmap(M.photo.blob); src=bm; }
+    if (!src) return "";
+    const W=src.width, H=src.height, k=200/Math.max(W,H), c=document.createElement("canvas"); c.width=Math.round(W*k); c.height=Math.round(H*k);
+    c.getContext("2d").drawImage(src,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.7);
+  } catch(e){ return ""; }
+}
+function archMasse(){
+  const parts=allParts(), out=[];
+  parts.forEach((p,k)=>{ const bb=bboxOf(partShapes(p,0)); out.push((parts.length>1?"Teil "+(k+1)+": ":"")+fmt(bb[2]-bb[0])+" × "+fmt(bb[3]-bb[1])+" mm"+((p.holes||[]).length?", "+p.holes.length+" Loch":"")); });
+  const hs=sideHeight(); if (hs) out.push("Höhe "+fmt(hs.h)+" mm");
+  if (!out.length && M.items.length) out.push(M.items.length+" Messung(en)");
+  return out.join(" · ");
+}
+async function openArchSave(){
+  if (!M.photo){ toast("Erst ein Foto messen"); return; }
+  const all=(await aAll()).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  const part=(S.prefs.part||$("partStart").value||"Teil").trim(), sel=$("asSel");
+  sel.innerHTML='<option value="">Neues Teil</option>'+all.map(t=>'<option value="'+escH(t.id)+'">'+escH(t.name)+' (neue Version '+(t.versionen.length+1)+')</option>').join("");
+  const hit=all.find(t=>t.name.toLowerCase()===part.toLowerCase()); sel.value=hit?hit.id:"";
+  const fill=()=>{ const t=all.find(x=>x.id===sel.value); $("asName").value=t?t.name:part; $("asOrt").value=t?t.ort||"":""; $("asMat").value=t?t.material||"PETG":"PETG"; $("asZeit").value=t?t.druckzeit||"":""; $("asName").disabled=!!t; };
+  sel.onchange=fill; fill(); $("asNotiz").value="";
+  $("asInfo").textContent=archMasse()||"Noch keine Maße – es werden nur die Fotos gespeichert.";
+  $("archSave").hidden=false;
+}
+async function saveToArch(){
+  const btn=$("asOk"); btn.disabled=true;
+  try {
+    toast("Wird ins Archiv gelegt …",1500);
+    const pk=await buildPackage(), now=new Date().toISOString(), id0=$("asSel").value;
+    let t=id0?await aGet(id0):null;
+    if (!t) t={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:($("asName").value||"Teil").trim(), erstellt:now, versionen:[]};
+    t.ort=$("asOrt").value.trim(); t.material=$("asMat").value.trim(); t.druckzeit=$("asZeit").value.trim(); t.geaendert=now;
+    const zid="z"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await fPut(zid, pk.zip);
+    t.versionen.push({nr:t.versionen.length?Math.max(...t.versionen.map(v=>v.nr))+1:1, datum:now, zipId:zid, datei:pk.fileName, groesse:pk.zip.size, thumb:await archThumb(), masse:archMasse(), notiz:$("asNotiz").value.trim()});
+    await aPut(t);
+    $("archSave").hidden=true; toast(t.name+" · Version "+t.versionen[t.versionen.length-1].nr+" gespeichert");
+  } catch(e){ toast("Archiv: "+e.message,4000); }
+  btn.disabled=false;
+}
+async function renderArch(){
+  const q=$("archSearch").value.trim().toLowerCase(), all=await aAll();
+  all.sort((a,b)=>(b.geaendert||"").localeCompare(a.geaendert||""));
+  const hits=all.filter(t=>!q || [t.name,t.ort,t.material,t.druckzeit,t.notiz,...t.versionen.map(v=>v.notiz+" "+v.masse)].join(" ").toLowerCase().includes(q));
+  $("archCount").textContent=all.length?"("+(q?hits.length+" von ":"")+all.length+")":"";
+  $("archList").innerHTML=hits.length?hits.map(t=>{ const v=t.versionen[t.versionen.length-1]||{};
+    return '<div class="arow" data-id="'+escH(t.id)+'"><img alt="" src="'+(v.thumb||"")+'"><div><b>'+escH(t.name)+'</b><small>'+escH([t.ort,t.material,t.druckzeit].filter(Boolean).join(" · ")||"–")+'</small><small>'+t.versionen.length+' Version'+(t.versionen.length===1?"":"en")+' · zuletzt '+(t.geaendert?dDE(t.geaendert):"–")+'</small><small>'+escH(v.masse||"")+'</small></div></div>'; }).join("")
+    : '<p style="color:var(--muted)">'+(all.length?"Nichts gefunden.":"Noch leer. Beim Messen unten „Ins Archiv“ tippen.")+'</p>';
+  $("archList").querySelectorAll(".arow").forEach(el=>el.onclick=()=>openArchTeil(el.dataset.id));
+}
+async function openArchTeil(id){
+  const t=await aGet(id); if (!t) return; ARCH.cur=t;
+  $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||"";
+  $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.nr+'">Löschen</button></div></div></div>').join("");
+  $("atVers").querySelectorAll("[data-z]").forEach(b=>b.onclick=async()=>{ const v=t.versionen.find(x=>x.zipId===b.dataset.z), blob=await fGet(v.zipId); if (!blob){ toast("Datei fehlt"); return; } await shareFiles([new File([blob],v.datei||"paket.zip",{type:"application/zip"})],"Paket"); });
+  $("atVers").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{ const nr=+b.dataset.d; if (!confirm("Version "+nr+" von „"+t.name+"“ löschen?")) return; const v=t.versionen.find(x=>x.nr===nr); t.versionen=t.versionen.filter(x=>x.nr!==nr); await fDel(v.zipId); if (!t.versionen.length){ await aDel(t.id); $("archTeil").hidden=true; renderArch(); return; } t.geaendert=new Date().toISOString(); await aPut(t); openArchTeil(t.id); });
+  $("archTeil").hidden=false;
+}
+async function closeArchTeil(){
+  const t=ARCH.cur; if (t){ t.name=$("atName").value.trim()||t.name; t.ort=$("atOrt").value.trim(); t.material=$("atMat").value.trim(); t.druckzeit=$("atZeit").value.trim(); t.notiz=$("atNotiz").value.trim(); await aPut(t); }
+  $("archTeil").hidden=true; ARCH.cur=null; renderArch();
+}
+async function archBackup(){
+  const all=await aAll(); if (!all.length){ toast("Archiv ist leer"); return; }
+  toast("Sicherung wird gepackt …",2000);
+  const files=[{name:"archiv.json", data:JSON.stringify({app:APP_VER, datum:new Date().toISOString(), teile:all},null,1)}];
+  for (const t of all) for (const v of t.versionen){ const b=await fGet(v.zipId); if (b) files.push({name:"dateien/"+v.zipId+".zip", data:b}); }
+  const stamp=new Date().toISOString().slice(0,10);
+  await shareFiles([new File([await makeZip(files)],"Teile-Archiv_"+stamp+".zip",{type:"application/zip"})],"Archiv");
+}
+async function unzipStore(blob){ // liest ZIP ohne Kompression (so schreibt die App)
+  const u=new Uint8Array(await blob.arrayBuffer()), dv=new DataView(u.buffer), dec=new TextDecoder(), out={}; let i=0;
+  while (i+30<=u.length && dv.getUint32(i,true)===0x04034b50){ const meth=dv.getUint16(i+8,true), sz=dv.getUint32(i+18,true), nl=dv.getUint16(i+26,true), xl=dv.getUint16(i+28,true);
+    const nm=dec.decode(u.subarray(i+30,i+30+nl)), st=i+30+nl+xl; if (meth!==0) throw new Error("Datei ist komprimiert – bitte die Original-Sicherung nehmen");
+    out[nm]=u.subarray(st,st+sz); i=st+sz; }
+  return out;
+}
+async function archRestore(f){
+  try {
+    const z=await unzipStore(f); if (!z["archiv.json"]) throw new Error("Keine Archiv-Sicherung");
+    const data=JSON.parse(new TextDecoder().decode(z["archiv.json"])), have=new Map((await aAll()).map(t=>[t.id,t]));
+    let neu=0, vers=0;
+    for (const t of data.teile){
+      const old=have.get(t.id), known=new Set(old?old.versionen.map(v=>v.zipId):[]), tgt=old||Object.assign({},t,{versionen:[]});
+      if (!old) neu++;
+      for (const v of t.versionen){ if (known.has(v.zipId)) continue; const b=z["dateien/"+v.zipId+".zip"]; if (!b) continue; await fPut(v.zipId,new Blob([b],{type:"application/zip"})); tgt.versionen.push(v); vers++; }
+      tgt.versionen.sort((a,b)=>a.nr-b.nr); await aPut(tgt);
+    }
+    toast("Geladen: "+neu+" neue Teile, "+vers+" Versionen",3500); renderArch();
+  } catch(e){ toast("Laden ging nicht: "+e.message,4000); }
+}
+$("archStart").onclick=()=>{ $("archSearch").value=""; renderArch(); $("arch").hidden=false; };
+$("archClose").onclick=()=>{ $("arch").hidden=true; };
+$("archSearch").oninput=()=>renderArch();
+$("atClose").onclick=closeArchTeil;
+$("atDel").onclick=async()=>{ const t=ARCH.cur; if (!t || !confirm("„"+t.name+"“ mit allen "+t.versionen.length+" Versionen löschen?")) return; for (const v of t.versionen) await fDel(v.zipId); await aDel(t.id); ARCH.cur=null; $("archTeil").hidden=true; renderArch(); };
+$("mArch").onclick=openArchSave;
+$("asCancel").onclick=()=>{ $("archSave").hidden=true; };
+$("asOk").onclick=saveToArch;
+$("archBackup").onclick=archBackup;
+$("archLoad").onclick=()=>$("archFile").click();
+$("archFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) archRestore(f); };
 
 /* ---- Bedienung Messansicht ---- */
 ["line","circle","poly"].forEach(k=>$("mt_"+k).onclick=()=>setTool(k));
