@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.8</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.9</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -183,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 1.8</small>
+  <small id="verStart" style="color:var(--muted)">Version 1.9</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1020,7 +1020,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="1.8";
+const APP_VER="1.9";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1291,8 +1291,12 @@ function autoOutline(){
       return md>eps ? [...dp(a,mi).slice(0,-1), ...dp(mi,b)] : [A,B]; };
     return dp(0,pts.length-1); };
   let st=-1; for (let i=0;i<w*h;i++) if (part[i]){ st=i; break; }
-  const eps=0.15*s;
-  M.outline=simplify(trace(part,st),eps);
+  // Glätten: gleitender Mittelwert gegen Pixel-Treppen, dann eine halbe Pixelbreite nach außen (Randpixel-Mitte → echte Kante)
+  const smoothC=(P,k)=>{ const n=P.length; if (n<3*k+3) return P; const Q=[]; for (let i=0;i<n;i++){ let x=0,y=0; for (let j=-k;j<=k;j++){ const q=P[(i+j+n)%n]; x+=q[0]; y+=q[1]; } Q.push([x/(2*k+1), y/(2*k+1)]); }
+    let A=0; for (let i=0;i<n;i++){ const a=Q[i], b=Q[(i+1)%n]; A+=a[0]*b[1]-b[0]*a[1]; } const sg=A>0?1:-1;
+    return Q.map((p,i)=>{ const a=Q[(i-1+n)%n], b=Q[(i+1)%n], tx=b[0]-a[0], ty=b[1]-a[1], L=Math.hypot(tx,ty)||1; return [p[0]+sg*ty/L*0.5, p[1]-sg*tx/L*0.5]; }); };
+  const kS=Math.max(2,Math.round(0.3*s)), eps=0.1*s;
+  M.outline=simplify(smoothC(trace(part,st),kS),eps);
   // Löcher: Hintergrund im Teil, der nicht mit dem Rand verbunden ist
   const bg=new Uint8Array(w*h); qh: { let qh=0,qt=0;
     for (let x=0;x<w;x++){ for (const y of [0,h-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
@@ -1301,7 +1305,7 @@ function autoOutline(){
   const hl=new Int32Array(w*h); let HL=0; M.holes=[];
   for (let i=0;i<w*h;i++){ if (part[i]||bg[i]||hl[i]) continue; HL++; let qh=0,qt=0,n=0; Q[qt++]=i; hl[i]=HL;
     while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]&&!hl[nn]){ hl[nn]=HL; Q[qt++]=nn; } }
-    if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; M.holes.push(simplify(trace(hm,i),eps)); } }
+    if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; M.holes.push(simplify(smoothC(trace(hm,i),kS),eps)); } }
   saveMeas(); drawM(); updMeasList();
   toast("Umriss erkannt"+(M.holes.length?" mit "+M.holes.length+" Loch/Löchern":""),2200);
 }
@@ -1328,12 +1332,12 @@ function toDXF(sh){
   }
   L.push("0","ENDSEC","0","EOF"); return L.join("\r\n")+"\r\n";
 }
-function toSVG(sh){
-  const [x0,y0,x1,y1]=bboxOf(sh), pad=2, w=x1-x0+2*pad, h=y1-y0+2*pad, col={UMRISS:"#000",LOECHER:"#000",MESSUNG:"#d33",FLAECHE:"#06c",KREIS:"#06c"};
-  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(2)}mm" height="${h.toFixed(2)}mm" viewBox="${(x0-pad).toFixed(2)} ${(y0-pad).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}">\n`;
+function toSVG(sh){ // gleicher Nullpunkt und gleiche Größe wie die DXF: linke obere Ecke der Zeichnung = 0/0
+  const [x0,y0,x1,y1]=bboxOf(sh), w=x1-x0, h=y1-y0, X=x=>(x-x0).toFixed(3), Y=y=>(y-y0).toFixed(3), col={UMRISS:"#000",LOECHER:"#000",MESSUNG:"#d33",FLAECHE:"#06c",KREIS:"#06c"};
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(3)}mm" height="${h.toFixed(3)}mm" viewBox="0 0 ${w.toFixed(3)} ${h.toFixed(3)}" overflow="visible">\n`;
   for (const q of sh){
-    if (q.circle) s+=`<circle cx="${q.circle.c[0].toFixed(3)}" cy="${q.circle.c[1].toFixed(3)}" r="${q.circle.r.toFixed(3)}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
-    else s+=`<path d="M${q.pts.map(p=>p[0].toFixed(3)+" "+p[1].toFixed(3)).join(" L")}${q.closed?" Z":""}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
+    if (q.circle) s+=`<circle cx="${X(q.circle.c[0])}" cy="${Y(q.circle.c[1])}" r="${q.circle.r.toFixed(3)}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
+    else s+=`<path d="M${q.pts.map(p=>X(p[0])+" "+Y(p[1])).join(" L")}${q.closed?" Z":""}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
   }
   return s+"</svg>\n";
 }
@@ -1483,7 +1487,7 @@ function findHoles(){
   for (const hh of M.holes){
     const P=densify(hh, M.scale*0.5); if (P.length<8) continue;
     const c=fitCircle(P); if (!c) continue;
-    const r=c.r+0.5; // Randpixel liegen eine halbe Pixelbreite innen
+    const r=c.r; // Kontur ist schon auf die echte Kante verschoben
     if (c.rms/r>0.08 || r/M.scale<0.8) continue; // nicht rund oder zu klein
     circ.push({c:c.c, r});
   }
