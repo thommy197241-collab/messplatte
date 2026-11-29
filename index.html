@@ -104,6 +104,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .plate::before{content:"";position:absolute;inset:16% 4% 12% 8%;background:#1f9660}
 .plate i{position:absolute;width:12px;height:12px;background:#1a1a1a}
 @media (prefers-reduced-motion:reduce){#bubble,#flash,#toast{transition:none}}
+#meas{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+#meas header{margin-bottom:8px}
+.mbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.mbar .btn{min-height:38px;padding:6px 10px;font-size:14px}
+.mbar select,.mbar input{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:38px}
+.mbar input[type=number]{width:74px}
+#mRefHint{flex-basis:100%;color:var(--muted);font-size:13px}
+#mwrap{flex:1;position:relative;min-height:200px;border-radius:10px;overflow:hidden;background:#000}
+#mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff;pointer-events:none;left:10px;top:10px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+#mList{max-height:24vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+#mList .mi{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+#mList .mi b{font-variant-numeric:tabular-nums}
+#mList button{min-height:30px;padding:2px 8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -137,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="gallery" class="sheet" hidden>
   <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
   <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-  <button class="btn" id="impGal" style="margin-bottom:12px">Foto aus Kamera-App prüfen</button>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button></div>
   <div class="scroll" id="galList"></div>
   <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
 </section>
@@ -154,7 +168,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.4</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.5</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -162,7 +176,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 1.4</small>
+  <small id="verStart" style="color:var(--muted)">Version 1.5</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -173,6 +187,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <input type="text" id="partStart" placeholder="z. B. Halter_V2" autocomplete="off" style="background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px"></label>
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
+  <button class="btn" id="refStart">Ohne Platte messen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px">Letzte Teile</h3><div id="hist"></div></div>
   <p id="endnote" hidden>Kamera ist aus. Zum ganz Schließen vom unteren Rand nach oben wischen.</p>
@@ -194,6 +209,24 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="foot"><button class="btn primary" id="guideOk">Verstanden</button></div>
 </section>
+<section id="meas" class="sheet" hidden>
+  <header><h2 id="measTitle">Messen</h2><button class="btn primary" id="measDone">Fertig</button></header>
+  <div class="mbar" id="mRefBar" hidden>
+    <select id="refSel"><option value="karte">Bankkarte 85,6 × 54</option><option value="a4">A4-Blatt 297 × 210</option><option value="muenze">2-€-Münze Ø 25,75</option><option value="eigen">Eigenes Rechteck</option></select>
+    <span id="refEigen" hidden><input type="number" id="refW" value="100" step="0.1" inputmode="decimal"> × <input type="number" id="refH" value="50" step="0.1" inputmode="decimal"> mm</span>
+    <button class="btn primary" id="mRefOk" disabled>Übernehmen</button><button class="btn" id="mRefReset">Neu</button>
+    <span id="mRefHint"></span>
+  </div>
+  <div class="mbar" id="mToolBar">
+    <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button>
+    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mFit">Ganz</button>
+  </div>
+  <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
+  <div id="mwrap"><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
+  <div id="mList"></div>
+  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mPkg">Paket</button></div>
+</section>
+<input type="file" id="refFile" accept="image/*" hidden>
 <input type="file" id="impFile" accept="image/*" multiple hidden>
 <canvas id="proc" hidden></canvas>
 <canvas id="grab" hidden></canvas>
@@ -851,7 +884,8 @@ function renderGallery(){
     const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=()=>sharePhotos([p]);
     const rp=document.createElement("button"); rp.className="btn"; rp.textContent="Nochmal"; rp.onclick=()=>{ delPhoto(p); S.view=Math.max(0,VIEWS.findIndex(x=>x.k===p.view)); S.armed=true; $("gallery").hidden=true; renderViews(); toast(p.viewN+" nochmal aufnehmen"); };
     const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ delPhoto(p); renderGallery(); };
-    a.append(sh,rp,dl); r.appendChild(a);
+    const ms=document.createElement("button"); ms.className="btn"; ms.textContent="Messen"; ms.onclick=()=>{ p.ref ? openMeasureRef(p) : openMeasurePlate(p); };
+    a.append(ms,sh,rp,dl); r.appendChild(a);
     const nm=document.createElement("div"); nm.style.cssText="font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all"; nm.textContent=p.name; r.appendChild(nm);
     d.appendChild(r); L.appendChild(d);
   }
@@ -971,7 +1005,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="1.4";
+const APP_VER="1.5";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -986,7 +1020,388 @@ async function checkVer(){
 }
 checkVer(); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) checkVer(); });
 // Testzugang
-window.__mpk={analyze,detect,toGray};
+/* ========== Messen, Umriss, Export, Modus „Ohne Platte“ ========== */
+const REFS = {
+  karte:{n:"Bankkarte", w:85.6, h:54, pts:4},
+  a4:{n:"A4-Blatt", w:297, h:210, pts:4},
+  muenze:{n:"2-€-Münze", d:25.75, pts:2},
+  eigen:{n:"Eigenes Rechteck", w:100, h:50, pts:4}
+};
+const M = { photo:null, phase:"measure", base:null, baseCtx:null, scale:1, x0:0, y0:0, f:1, camH:null, nadir:null,
+  zoom:1, panX:0, panY:0, items:[], pending:[], tool:"line", h:0, outline:null, holes:[], src:null, Hsrc:null, ref:"karte", plate:false, hint:"" };
+const mcv=$("mcv"), mctx=mcv.getContext("2d"), lp=$("loupe"), lctx=lp.getContext("2d");
+
+function loadSource(blob, maxSide){
+  return createImageBitmap(blob).then(img=>{
+    const k=Math.min(1,maxSide/Math.max(img.width,img.height)), W=Math.round(img.width*k), H=Math.round(img.height*k);
+    const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,W,H);
+    return {c, x, W, H, data:x.getImageData(0,0,W,H).data, origW:img.width, origH:img.height};
+  });
+}
+function rectify(src, Hmm2img, bx0, by0, bx1, by1, scale){
+  const W=Math.max(1,Math.round((bx1-bx0)*scale)), Hh=Math.max(1,Math.round((by1-by0)*scale));
+  const c=document.createElement("canvas"); c.width=W; c.height=Hh; const x=c.getContext("2d",{willReadFrequently:true});
+  const out=x.createImageData(W,Hh), o=out.data, d=src.data, sw=src.W, sh=src.H, h=Hmm2img;
+  for (let j=0;j<Hh;j++){
+    const my=by0+(j+0.5)/scale;
+    for (let i=0;i<W;i++){
+      const mx=bx0+(i+0.5)/scale;
+      const w=h[2][0]*mx+h[2][1]*my+h[2][2], px=(h[0][0]*mx+h[0][1]*my+h[0][2])/w, py=(h[1][0]*mx+h[1][1]*my+h[1][2])/w;
+      const k=(j*W+i)*4;
+      if (w<=0 || px<0 || py<0 || px>=sw-1 || py>=sh-1){ o[k]=30;o[k+1]=30;o[k+2]=30;o[k+3]=255; continue; }
+      const x0=px|0, y0=py|0, fx=px-x0, fy=py-y0, a=(y0*sw+x0)*4, b=a+4, c2=a+sw*4, e=c2+4;
+      for (let ch=0;ch<3;ch++) o[k+ch]=(d[a+ch]*(1-fx)+d[b+ch]*fx)*(1-fy)+(d[c2+ch]*(1-fx)+d[e+ch]*fx)*fy;
+      o[k+3]=255;
+    }
+  }
+  x.putImageData(out,0,0); return c;
+}
+
+/* ---- Öffnen: Foto mit Platte ---- */
+async function openMeasurePlate(photo){
+  toast("Draufsicht wird berechnet …",1500);
+  const src=await loadSource(photo.blob,3200);
+  const k=Math.min(1,2000/Math.max(src.W,src.H)), W=Math.round(src.W*k), H=Math.round(src.H*k);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(src.c,0,0,W,H);
+  const r=analyze(toGray(x,W,H),W,H,{tol:1});
+  if (!r.fit){ toast("Platte nicht erkannt – Messen geht hier nicht",3000); return; }
+  const f=src.W/W, S=[[f,0,0],[0,f,0],[0,0,1]], Hs=mul3(S,r.fit.H);
+  // Kamerahöhe aus dem Höhenklotz (40 mm hoch, Marker 22 mm)
+  let camH=null; const km=r.markers.find(m=>m.id===KLOTZ);
+  if (km){ const q=km.c.map(p=>ap(r.fit.Hi,p)); let s=0; for (let i=0;i<4;i++) s+=Math.hypot(q[(i+1)%4][0]-q[i][0],q[(i+1)%4][1]-q[i][1]); const kk=(s/4)/22; if (kk>1.005) camH=40*kk/(kk-1); }
+  const nadir=ap(r.fit.Hi,[W/2,H/2]);
+  const scale=Math.min(6, Math.max(3, r.pxmm*0.9));
+  const base=rectify(src,Hs,0,0,PLATE,PLATE,scale);
+  Object.assign(M,{photo, plate:true, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
+  if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; }
+  showMeasure();
+}
+/* ---- Öffnen: Foto ohne Platte (Referenzobjekt) ---- */
+async function openMeasureRef(photo){
+  const src=await loadSource(photo.blob,3200);
+  Object.assign(M,{photo, plate:false, phase:"ref", src, base:src.c, scale:1, x0:0, y0:0, camH:null, nadir:null, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], h:0});
+  showMeasure();
+}
+function finishRef(){
+  const R=REFS[M.ref], P=M.pending.slice(); let Hm;
+  if (R.pts===2){
+    const dpx=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]), s=dpx/R.d; // Pixel pro mm
+    Hm=[[s,0,P[0][0]],[0,s,P[0][1]],[0,0,1]];
+  } else {
+    const cx=P.reduce((a,p)=>a+p[0],0)/4, cy=P.reduce((a,p)=>a+p[1],0)/4;
+    P.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+    let st=0, best=1e18; P.forEach((p,i)=>{ if (p[0]+p[1]<best){best=p[0]+p[1]; st=i;} });
+    const Q=[0,1,2,3].map(i=>P[(st+i)%4]);
+    const s01=Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1])+Math.hypot(Q[2][0]-Q[3][0],Q[2][1]-Q[3][1]);
+    const s12=Math.hypot(Q[2][0]-Q[1][0],Q[2][1]-Q[1][1])+Math.hypot(Q[3][0]-Q[0][0],Q[3][1]-Q[0][1]);
+    let w=R.w, h=R.h; if (M.ref==="eigen"){ w=+$("refW").value||100; h=+$("refH").value||50; }
+    const L=Math.max(w,h), Sm=Math.min(w,h), ww = s01>=s12 ? L : Sm, hh = s01>=s12 ? Sm : L;
+    Hm=homog([[0,0],[ww,0],[ww,hh],[0,hh]],Q);
+  }
+  if (!Hm){ toast("Referenz ungültig, bitte neu markieren"); M.pending=[]; drawM(); return; }
+  const Hi=inv3(Hm), sw=M.src.W, sh=M.src.H;
+  const cs=[[0,0],[sw,0],[sw,sh],[0,sh]].map(p=>ap(Hi,p));
+  const ref0=ap(Hi,M.pending[0]);
+  let bx0=Math.min(...cs.map(p=>p[0])), bx1=Math.max(...cs.map(p=>p[0])), by0=Math.min(...cs.map(p=>p[1])), by1=Math.max(...cs.map(p=>p[1]));
+  const LIM=600; bx0=Math.max(bx0,ref0[0]-LIM); by0=Math.max(by0,ref0[1]-LIM); bx1=Math.min(bx1,ref0[0]+LIM); by1=Math.min(by1,ref0[1]+LIM);
+  const scale=Math.min(6, 2400/Math.max(bx1-bx0,by1-by0));
+  const base=rectify(M.src,Hm,bx0,by0,bx1,by1,scale);
+  Object.assign(M,{phase:"measure", base, scale, x0:bx0, y0:by0, pending:[], Href:Hm, refPts:M.pending.slice()});
+  fitView(); setTool("line"); drawM(); updMeasList();
+  toast("Referenz gesetzt. Jetzt Punkte antippen.",2500);
+}
+
+/* ---- Umrechnung ---- */
+function px2mm(p){ return [M.x0+p[0]/M.scale, M.y0+p[1]/M.scale]; }
+function corrMM(P){
+  if (!M.camH || !M.h || !M.nadir) return P;
+  const f=(M.camH-M.h)/M.camH; return [M.nadir[0]+(P[0]-M.nadir[0])*f, M.nadir[1]+(P[1]-M.nadir[1])*f];
+}
+const mm=p=>corrMM(px2mm(p));
+const fmt=v=>v.toFixed(1).replace(".",",");
+function circle3(a,b,c){
+  const d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1])); if (Math.abs(d)<1e-9) return null;
+  const a2=a[0]**2+a[1]**2, b2=b[0]**2+b[1]**2, c2=c[0]**2+c[1]**2;
+  const x=(a2*(b[1]-c[1])+b2*(c[1]-a[1])+c2*(a[1]-b[1]))/d, y=(a2*(c[0]-b[0])+b2*(a[0]-c[0])+c2*(b[0]-a[0]))/d;
+  return {c:[x,y], r:Math.hypot(a[0]-x,a[1]-y)};
+}
+function itemValue(it){
+  const P=it.pts.map(mm);
+  if (it.type==="line") return {txt:fmt(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]))+" mm", lab:"Strecke"};
+  if (it.type==="circle"){ const c=circle3(...P); return c?{txt:"Ø "+fmt(2*c.r)+" mm", lab:"Kreis", c}:{txt:"–",lab:"Kreis"}; }
+  if (it.type==="poly"){ let a=0,u=0; for (let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length]; a+=p[0]*q[1]-q[0]*p[1]; u+=Math.hypot(q[0]-p[0],q[1]-p[1]); }
+    const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
+    return {txt:fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm, Fläche "+fmt(Math.abs(a)/2/100)+" cm²", lab:"Fläche"}; }
+}
+
+/* ---- Anzeige ---- */
+function showMeasure(){
+  $("meas").hidden=false; $("gallery").hidden=true;
+  $("mRefBar").hidden=M.phase!=="ref"; $("mToolBar").hidden=M.phase==="ref";
+  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate;
+  $("mH").value=M.h||0; $("mCamH").textContent=M.camH?("Kamerahöhe "+Math.round(M.camH)+" mm (aus Höhenklotz)"):(M.plate?"Höhenklotz nicht erkannt – Höhenkorrektur aus":"");
+  $("measTitle").textContent=M.phase==="ref"?"Referenz markieren":"Messen";
+  requestAnimationFrame(()=>{ sizeM(); fitView(); if (M.phase==="ref") setRefHint(); else setTool(M.tool); drawM(); updMeasList(); });
+}
+function sizeM(){ const r=$("mwrap").getBoundingClientRect(), d=devicePixelRatio||1; mcv.width=r.width*d; mcv.height=r.height*d; mcv.style.width=r.width+"px"; mcv.style.height=r.height+"px"; }
+function fitView(){ const r=$("mwrap").getBoundingClientRect(); M.zoom=Math.min(r.width/M.base.width, r.height/M.base.height); M.panX=(r.width-M.base.width*M.zoom)/2; M.panY=(r.height-M.base.height*M.zoom)/2; }
+const toScr=p=>[p[0]*M.zoom+M.panX, p[1]*M.zoom+M.panY];
+const toBase=(x,y)=>[(x-M.panX)/M.zoom, (y-M.panY)/M.zoom];
+function drawM(){
+  const d=devicePixelRatio||1; mctx.setTransform(d,0,0,d,0,0);
+  const w=mcv.width/d, h=mcv.height/d; mctx.fillStyle="#111"; mctx.fillRect(0,0,w,h);
+  mctx.imageSmoothingEnabled=M.zoom<2;
+  mctx.drawImage(M.base, M.panX, M.panY, M.base.width*M.zoom, M.base.height*M.zoom);
+  const col="#ffd23f", col2="#2fd27a";
+  const dot=(p,c)=>{ const s=toScr(p); mctx.beginPath(); mctx.arc(s[0],s[1],7,0,7); mctx.fillStyle="rgba(0,0,0,.5)"; mctx.fill(); mctx.lineWidth=2.5; mctx.strokeStyle=c; mctx.stroke(); mctx.beginPath(); mctx.arc(s[0],s[1],1.5,0,7); mctx.fillStyle=c; mctx.fill(); };
+  const label=(s,t)=>{ mctx.font="600 14px -apple-system,sans-serif"; const tw=mctx.measureText(t).width; mctx.fillStyle="rgba(0,0,0,.75)"; mctx.fillRect(s[0]-tw/2-6,s[1]-24,tw+12,20); mctx.fillStyle="#fff"; mctx.textAlign="center"; mctx.fillText(t,s[0],s[1]-9); mctx.textAlign="start"; };
+  // Umriss
+  const path=(pts,c,wid)=>{ if(!pts||pts.length<2) return; mctx.beginPath(); pts.forEach((p,i)=>{ const s=toScr(p); i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1]); }); mctx.closePath(); mctx.strokeStyle=c; mctx.lineWidth=wid; mctx.stroke(); };
+  if (M.outline){ path(M.outline,"#ff4fd8",2.5); M.holes.forEach(hh=>path(hh,"#ff4fd8",2)); }
+  for (const it of M.items){
+    if (it.type==="line"){ const a=toScr(it.pts[0]), b=toScr(it.pts[1]); mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); }
+    if (it.type==="circle"){ const c=circle3(...it.pts); if (c){ const s=toScr(c.c); mctx.beginPath(); mctx.arc(s[0],s[1],c.r*M.zoom,0,7); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); } }
+    if (it.type==="poly") path(it.pts,col,2);
+    it.pts.forEach(p=>dot(p,col));
+    const v=itemValue(it), cp=it.pts.reduce((a,p)=>[a[0]+p[0]/it.pts.length,a[1]+p[1]/it.pts.length],[0,0]);
+    label(toScr(it.type==="circle"&&v.c? [ (v.c.c[0]-M.x0)*0+cp[0], cp[1]] : cp), v.txt.split(",")[0]===v.txt?v.txt:v.txt.split(", Fläche")[0]);
+  }
+  if (M.pending.length){
+    if (M.tool==="poly"||M.phase==="ref") path(M.pending,col2,2);
+    M.pending.forEach(p=>dot(p,col2));
+  }
+  if (M.phase==="ref" && M.refPts===undefined){}
+}
+function updMeasList(){
+  const L=$("mList"); L.innerHTML="";
+  if (M.phase==="ref"){ return; }
+  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
+  if (M.outline){ const xs=M.outline.map(p=>mm(p)[0]), ys=M.outline.map(p=>mm(p)[1]); const r=document.createElement("div"); r.className="mrow"; r.textContent="Umriss: "+fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"+(M.holes.length?", "+M.holes.length+" Loch/Löcher":""); L.appendChild(r); }
+  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t,b); L.appendChild(r); });
+}
+function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate}; }
+function setTool(t){ M.tool=t; M.pending=[]; ["line","circle","poly"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
+function setRefHint(){ const R=REFS[M.ref]; $("mRefHint").textContent = R.pts===2 ? "Zwei Punkte gegenüber am Münzrand antippen (Durchmesser)." : "Die 4 Ecken von „"+R.n+"“ antippen."; $("refEigen").hidden=M.ref!=="eigen"; }
+
+/* ---- Gesten ---- */
+const PT=new Map(); let G=null;
+function hitHandle(x,y){
+  const lists=[...M.items.map(it=>it.pts), M.pending];
+  for (const pts of lists) for (let i=0;i<pts.length;i++){ const s=toScr(pts[i]); if (Math.hypot(s[0]-x,s[1]-y)<24) return {pts,i}; }
+  return null;
+}
+function drawLoupe(p, sx, sy){
+  const S=140, z=Math.max(4, M.zoom*4); lp.hidden=false; const d=devicePixelRatio||1; lp.width=S*d; lp.height=S*d; lp.style.width=S+"px"; lp.style.height=S+"px";
+  lp.style.left=(sx<170? (mcv.clientWidth-S-10) : 10)+"px"; lp.style.top="10px";
+  lctx.setTransform(d,0,0,d,0,0); lctx.fillStyle="#111"; lctx.fillRect(0,0,S,S); lctx.imageSmoothingEnabled=false;
+  lctx.drawImage(M.base, p[0]-S/2/z, p[1]-S/2/z, S/z, S/z, 0,0,S,S);
+  lctx.strokeStyle="#ff2a2a"; lctx.lineWidth=1; lctx.beginPath(); lctx.moveTo(S/2,0); lctx.lineTo(S/2,S); lctx.moveTo(0,S/2); lctx.lineTo(S,S/2); lctx.stroke();
+}
+mcv.addEventListener("pointerdown",e=>{
+  mcv.setPointerCapture(e.pointerId); const r=mcv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  PT.set(e.pointerId,{x,y});
+  if (PT.size===2){ const [a,b]=[...PT.values()]; G={type:"pinch", d:Math.hypot(a.x-b.x,a.y-b.y), z:M.zoom, mx:(a.x+b.x)/2, my:(a.y+b.y)/2, px:M.panX, py:M.panY}; lp.hidden=true; return; }
+  const h=hitHandle(x,y);
+  G = h ? {type:"drag", h, sx:x, sy:y} : {type:"pan", sx:x, sy:y, px:M.panX, py:M.panY, t:performance.now(), moved:false};
+  if (h) drawLoupe(h.pts[h.i], x, y);
+});
+mcv.addEventListener("pointermove",e=>{
+  if (!PT.has(e.pointerId)||!G) return; const r=mcv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; PT.set(e.pointerId,{x,y});
+  if (G.type==="pinch" && PT.size===2){ const [a,b]=[...PT.values()], d=Math.hypot(a.x-b.x,a.y-b.y), z=Math.min(40,Math.max(0.05,G.z*d/G.d));
+    const bx=(G.mx-G.px)/G.z, by=(G.my-G.py)/G.z, mx=(a.x+b.x)/2, my=(a.y+b.y)/2; M.zoom=z; M.panX=mx-bx*z; M.panY=my-by*z; drawM(); return; }
+  if (G.type==="drag"){ const p=toBase(x,y); G.h.pts[G.h.i]=p; drawM(); drawLoupe(p,x,y); updMeasList(); return; }
+  if (G.type==="pan"){ if (Math.hypot(x-G.sx,y-G.sy)>8) G.moved=true; if (G.moved){ M.panX=G.px+x-G.sx; M.panY=G.py+y-G.sy; drawM(); } }
+});
+function endPtr(e){
+  if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId);
+  if (!G) return;
+  if (G.type==="drag"){ lp.hidden=true; saveMeas(); updMeasList(); G=null; return; }
+  if (G.type==="pinch"){ if (PT.size===0) G=null; return; }
+  if (G.type==="pan" && !G.moved && performance.now()-G.t<500){ addPoint(toBase(G.sx,G.sy)); }
+  G=null;
+}
+mcv.addEventListener("pointerup",endPtr); mcv.addEventListener("pointercancel",endPtr);
+function addPoint(p){
+  if (p[0]<0||p[1]<0||p[0]>M.base.width||p[1]>M.base.height) return;
+  M.pending.push(p);
+  if (M.phase==="ref"){ const need=REFS[M.ref].pts; $("mRefOk").disabled=M.pending.length!==need; if (M.pending.length>need) M.pending.shift(); drawM(); return; }
+  if (M.tool==="line" && M.pending.length===2){ M.items.push({type:"line",pts:M.pending}); M.pending=[]; saveMeas(); }
+  if (M.tool==="circle" && M.pending.length===3){ M.items.push({type:"circle",pts:M.pending}); M.pending=[]; saveMeas(); }
+  drawM(); updMeasList();
+}
+
+/* ---- Automatischer Umriss (nur mit grüner Platte) ---- */
+function autoOutline(){
+  const W=M.base.width, H=M.base.height, s=M.scale, d=M.base.getContext("2d").getImageData(0,0,W,H).data;
+  const [fx0,fy0,fx1,fy1]=FELD, X0=Math.ceil((fx0+1.5)*s), Y0=Math.ceil((fy0+1.5)*s), X1=Math.floor((fx1-1.5)*s), Y1=Math.floor((fy1-1.5)*s);
+  const w=X1-X0, h=Y1-Y0, m=new Uint8Array(w*h);
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++){ const k=((y+Y0)*W+x+X0)*4, R=d[k], Gg=d[k+1], B=d[k+2], sum=R+Gg+B; const green = sum>30 && Gg/sum>0.40 && Gg>R*1.1 && Gg>B*0.95; m[y*w+x]=green?0:1; }
+  // Öffnen (Punkte entfernen): Radius ~1,2 mm
+  const rad=Math.max(2,Math.round(1.2*s));
+  const morph=(src,isMin)=>{ const t=new Uint8Array(w*h), o=new Uint8Array(w*h);
+    for (let y=0;y<h;y++){ let row=y*w; for (let x=0;x<w;x++){ let v=isMin?1:0; for (let k=-rad;k<=rad;k++){ const xx=x+k; const q=(xx<0||xx>=w)?(isMin?0:0):src[row+xx]; if (isMin){ if(!q){v=0;break;} } else if(q){v=1;break;} } t[row+x]=v; } }
+    for (let x=0;x<w;x++) for (let y=0;y<h;y++){ let v=isMin?1:0; for (let k=-rad;k<=rad;k++){ const yy=y+k; const q=(yy<0||yy>=h)?0:t[yy*w+x]; if (isMin){ if(!q){v=0;break;} } else if(q){v=1;break;} } o[y*w+x]=v; }
+    return o; };
+  let mk=morph(morph(m,true),false);
+  // größte Komponente (ohne Höhenklotz)
+  const lab=new Int32Array(w*h), Q=new Int32Array(w*h); let best=null, L=0;
+  const kx = M.klotzMM ? Math.round(M.klotzMM[0]*s)-X0 : -9999, ky = M.klotzMM ? Math.round(M.klotzMM[1]*s)-Y0 : -9999;
+  for (let i=0;i<w*h;i++){ if (!mk[i]||lab[i]) continue; L++; let qh=0,qt=0; Q[qt++]=i; lab[i]=L; let n=0,minx=w,maxx=0,miny=h,maxy=0;
+    while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; if(x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;
+      for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0 && mk[nn] && !lab[nn]){ lab[nn]=L; Q[qt++]=nn; } }
+    const isKlotz = kx>=minx-3*s && kx<=maxx+3*s && ky>=miny-3*s && ky<=maxy+3*s && (maxx-minx)<45*s;
+    if (!isKlotz && (!best || n>best.n)) best={L,n,minx,maxx,miny,maxy};
+  }
+  if (!best || best.n<(5*s)**2){ toast("Kein Teil auf dem grünen Feld gefunden",2500); return; }
+  const part=new Uint8Array(w*h); for (let i=0;i<w*h;i++) part[i]=lab[i]===best.L?1:0;
+  const trace=(msk,start)=>{ // Moore-Nachbarschaft, gibt Punkte in Basis-Pixeln zurück
+    const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]], pts=[]; let cx=start%w, cy=(start-cx)/w, dir=6, guard=0;
+    const sx=cx, sy=cy;
+    do { pts.push([cx+X0+0.5,cy+Y0+0.5]); let found=false;
+      for (let k=0;k<8;k++){ const nd=(dir+6+k)%8, nx=cx+dirs[nd][0], ny=cy+dirs[nd][1]; if (nx>=0&&ny>=0&&nx<w&&ny<h&&msk[ny*w+nx]){ cx=nx; cy=ny; dir=nd; found=true; break; } }
+      if (!found) break; } while ((cx!==sx||cy!==sy) && ++guard<w*h);
+    return pts; };
+  const simplify=(pts,eps)=>{ if (pts.length<3) return pts; const dp=(a,b)=>{ let md=0,mi=-1; const A=pts[a],B=pts[b],dx=B[0]-A[0],dy=B[1]-A[1],L2=Math.hypot(dx,dy)||1;
+      for (let i=a+1;i<b;i++){ const dd=Math.abs(dy*(pts[i][0]-A[0])-dx*(pts[i][1]-A[1]))/L2; if (dd>md){md=dd;mi=i;} }
+      return md>eps ? [...dp(a,mi).slice(0,-1), ...dp(mi,b)] : [A,B]; };
+    return dp(0,pts.length-1); };
+  let st=-1; for (let i=0;i<w*h;i++) if (part[i]){ st=i; break; }
+  const eps=0.15*s;
+  M.outline=simplify(trace(part,st),eps);
+  // Löcher: Hintergrund im Teil, der nicht mit dem Rand verbunden ist
+  const bg=new Uint8Array(w*h); qh: { let qh=0,qt=0;
+    for (let x=0;x<w;x++){ for (const y of [0,h-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
+    for (let y=0;y<h;y++){ for (const x of [0,w-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
+    while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]){ bg[nn]=1; Q[qt++]=nn; } } }
+  const hl=new Int32Array(w*h); let HL=0; M.holes=[];
+  for (let i=0;i<w*h;i++){ if (part[i]||bg[i]||hl[i]) continue; HL++; let qh=0,qt=0,n=0; Q[qt++]=i; hl[i]=HL;
+    while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]&&!hl[nn]){ hl[nn]=HL; Q[qt++]=nn; } }
+    if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; M.holes.push(simplify(trace(hm,i),eps)); } }
+  saveMeas(); drawM(); updMeasList();
+  toast("Umriss erkannt"+(M.holes.length?" mit "+M.holes.length+" Loch/Löchern":""),2200);
+}
+
+/* ---- Export: DXF, SVG, CSV, ZIP ---- */
+function shapesMM(){
+  const out=[]; if (M.outline) out.push({layer:"UMRISS", pts:M.outline.map(mm), closed:true});
+  M.holes.forEach(hh=>out.push({layer:"LOECHER", pts:hh.map(mm), closed:true}));
+  for (const it of M.items){
+    if (it.type==="line") out.push({layer:"MESSUNG", pts:it.pts.map(mm), closed:false});
+    if (it.type==="poly") out.push({layer:"FLAECHE", pts:it.pts.map(mm), closed:true});
+    if (it.type==="circle"){ const c=circle3(...it.pts.map(mm)); if (c) out.push({layer:"KREIS", circle:c}); }
+  }
+  return out;
+}
+function bboxOf(sh){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; const add=p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);};
+  sh.forEach(s=>{ if (s.circle){ add([s.circle.c[0]-s.circle.r,s.circle.c[1]-s.circle.r]); add([s.circle.c[0]+s.circle.r,s.circle.c[1]+s.circle.r]); } else s.pts.forEach(add); }); return [x0,y0,x1,y1]; }
+function toDXF(sh){
+  const [x0,y0,x1,y1]=bboxOf(sh), Y=y=>(y1-y).toFixed(3), X=x=>(x-x0).toFixed(3); const L=["0","SECTION","2","ENTITIES"];
+  for (const s of sh){
+    if (s.circle){ L.push("0","CIRCLE","8",s.layer,"10",X(s.circle.c[0]),"20",Y(s.circle.c[1]),"30","0","40",s.circle.r.toFixed(3)); continue; }
+    const n=s.pts.length, segs=s.closed?n:n-1;
+    for (let i=0;i<segs;i++){ const a=s.pts[i], b=s.pts[(i+1)%n]; L.push("0","LINE","8",s.layer,"10",X(a[0]),"20",Y(a[1]),"30","0","11",X(b[0]),"21",Y(b[1]),"31","0"); }
+  }
+  L.push("0","ENDSEC","0","EOF"); return L.join("\r\n")+"\r\n";
+}
+function toSVG(sh){
+  const [x0,y0,x1,y1]=bboxOf(sh), pad=2, w=x1-x0+2*pad, h=y1-y0+2*pad, col={UMRISS:"#000",LOECHER:"#000",MESSUNG:"#d33",FLAECHE:"#06c",KREIS:"#06c"};
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(2)}mm" height="${h.toFixed(2)}mm" viewBox="${(x0-pad).toFixed(2)} ${(y0-pad).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}">\n`;
+  for (const q of sh){
+    if (q.circle) s+=`<circle cx="${q.circle.c[0].toFixed(3)}" cy="${q.circle.c[1].toFixed(3)}" r="${q.circle.r.toFixed(3)}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
+    else s+=`<path d="M${q.pts.map(p=>p[0].toFixed(3)+" "+p[1].toFixed(3)).join(" L")}${q.closed?" Z":""}" fill="none" stroke="${col[q.layer]}" stroke-width="0.2"/>\n`;
+  }
+  return s+"</svg>\n";
+}
+function measCSV(){
+  const rows=[["Nr","Art","Wert"]];
+  if (M.outline){ const xs=M.outline.map(p=>mm(p)[0]), ys=M.outline.map(p=>mm(p)[1]); rows.push(["U","Umriss",fmt(Math.max(...xs)-Math.min(...xs))+" x "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"]); }
+  M.items.forEach((it,i)=>{ const v=itemValue(it); rows.push([i+1,v.lab,v.txt]); });
+  rows.push([],["Höhe Messebene (mm)",M.h||0],["Kamerahöhe (mm)",M.camH?Math.round(M.camH):"unbekannt"],["Quelle",M.plate?"Messplatte 250":"Referenz: "+REFS[M.ref].n]);
+  return "﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+}
+const CRC=(()=>{ const t=new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u){ let c=0xFFFFFFFF; for (let i=0;i<u.length;i++) c=CRC[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function makeZip(files){ // [{name, data:Uint8Array|Blob|string}]
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const dt=new Date(), dtime=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1), ddate=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+  for (const f of files){
+    const data = typeof f.data==="string" ? enc.encode(f.data) : f.data instanceof Blob ? new Uint8Array(await f.data.arrayBuffer()) : f.data;
+    const nm=enc.encode(f.name), crc=crc32(data), h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,dtime,true); h.setUint16(12,ddate,true);
+    h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,data);
+    const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+    c.setUint16(12,dtime,true); c.setUint16(14,ddate,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,nm.length,true);
+    c.setUint32(42,off,true); cen.push(c.buffer,nm);
+    off+=30+nm.length+data.length;
+  }
+  const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:"application/zip"});
+}
+async function shareFiles(files, label){
+  if (navigator.canShare && navigator.canShare({files})) {
+    try { await navigator.share({files}); toast(label+" gesichert"); return true; } catch(e){ if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); return false; }
+  }
+  for (const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
+  return true;
+}
+const baseName=()=>M.photo.name.replace(/\.[^.]+$/,"");
+async function exportCAD(){
+  const sh=shapesMM(); if (!sh.length){ toast("Erst messen oder Umriss erkennen"); return; }
+  const b=baseName();
+  await shareFiles([new File([toDXF(sh)],b+".dxf",{type:"application/dxf"}), new File([toSVG(sh)],b+".svg",{type:"image/svg+xml"})],"DXF und SVG");
+}
+async function exportPackage(){
+  toast("Paket wird gepackt …",1500);
+  const files=[], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
+  for (const p of S.photos){
+    files.push({name:"fotos/"+p.name, data:p.blob});
+    if (p.check) files.push({name:"pruefung/"+p.name.replace(/\.[^.]+$/,"")+".txt", data:p.check.items.map(i=>({ok:"OK  ",warn:"WARN",bad:"FEHL"}[i[0]]+" "+i[1])).join("\r\n")});
+  }
+  // Messungen je Foto (aktuell geöffnetes Foto mit Draufsicht)
+  const cur=M.photo;
+  for (const p of S.photos.filter(p=>p.meas && (p.meas.items.length || p.meas.outlineRaw))){
+    if (p!==M.photo || !M.base){ continue; }
+    const b=p.name.replace(/\.[^.]+$/,""), sh=shapesMM();
+    files.push({name:"messung/"+b+"_messwerte.csv", data:measCSV()});
+    if (sh.length){ files.push({name:"messung/"+b+".dxf", data:toDXF(sh)}); files.push({name:"messung/"+b+".svg", data:toSVG(sh)}); }
+    const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
+  }
+  const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
+  files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+  const zip=await makeZip(files);
+  await shareFiles([new File([zip],part+"_paket_"+stamp+".zip",{type:"application/zip"})],"Paket");
+}
+
+/* ---- Bedienung Messansicht ---- */
+["line","circle","poly"].forEach(k=>$("mt_"+k).onclick=()=>setTool(k));
+$("mClose").onclick=()=>{ if (M.pending.length>=3){ M.items.push({type:"poly",pts:M.pending}); M.pending=[]; saveMeas(); drawM(); updMeasList(); } else toast("Mindestens 3 Ecken"); };
+$("mUndo").onclick=()=>{ if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; } saveMeas(); drawM(); updMeasList(); };
+$("mOutline").onclick=()=>{ toast("Umriss wird gesucht …",1200); setTimeout(autoOutline,50); };
+$("mFit").onclick=()=>{ fitView(); drawM(); };
+$("mH").oninput=e=>{ M.h=Math.max(0,+e.target.value||0); saveMeas(); drawM(); updMeasList(); };
+$("mCAD").onclick=exportCAD;
+$("mPkg").onclick=exportPackage;
+$("measDone").onclick=()=>{ $("meas").hidden=true; lp.hidden=true; if (S.photos.length){ renderGallery(); $("gallery").hidden=false; } };
+$("refSel").onchange=e=>{ M.ref=e.target.value; M.pending=[]; $("mRefOk").disabled=true; setRefHint(); drawM(); };
+$("mRefOk").onclick=finishRef;
+$("mRefReset").onclick=()=>{ M.pending=[]; $("mRefOk").disabled=true; drawM(); };
+addEventListener("resize",()=>{ if (!$("meas").hidden){ sizeM(); drawM(); } });
+// Ohne Platte: Foto wählen
+$("refStart").onclick=$("refGal").onclick=()=>$("refFile").click();
+$("refFile").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if (!f) return;
+  const part=(($("partStart").value||S.prefs.part||"Teil").trim()).replace(/[^\wäöüÄÖÜß-]+/g,"_");
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+  const ext=(f.name.split(".").pop()||"jpg").toLowerCase();
+  const photo={id:Date.now()+Math.random(), blob:f, url:URL.createObjectURL(f), view:"ohne-platte", viewN:"Ohne Platte", name:`${part}_ohne-platte_${stamp}.${ext}`, check:{verdict:"warn",items:[["warn","Ohne Messplatte: Maße über Referenzobjekt, Genauigkeit ca. 1–2 %"]]}, w:0, h:0, ref:true};
+  S.photos.push(photo); updThumb();
+  await openMeasureRef(photo);
+};
+
+window.__mpk={analyze,detect,toGray,M,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
 </html>
