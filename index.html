@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.7</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 1.8</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -183,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 1.7</small>
+  <small id="verStart" style="color:var(--muted)">Version 1.8</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -197,6 +197,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
+  <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px">Letzte Teile</h3><div id="hist"></div></div>
   <p id="endnote" hidden>Kamera ist aus. Zum ganz Schließen vom unteren Rand nach oben wischen.</p>
@@ -954,6 +955,7 @@ $("galClear").onclick=()=>{
 };
 $("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("readyTone").checked=S.prefs.readyTone; $("settings").hidden=false; };
 $("setClose").onclick=()=>{ $("settings").hidden=true; };
+$("setStart").onclick=()=>$("setbtn").onclick();
 $("partName").oninput=e=>{ S.prefs.part=e.target.value; $("partStart").value=e.target.value; S.session=null; savePrefs(); };
 $("partStart").value=S.prefs.part||"";
 /* ---------- Foto aus der Kamera-App prüfen ---------- */
@@ -1018,7 +1020,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="1.7";
+const APP_VER="1.8";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
