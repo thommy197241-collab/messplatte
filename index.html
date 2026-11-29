@@ -27,6 +27,9 @@ button,select,input{font:inherit;color:inherit}
 video,#ov{position:absolute;inset:0;width:100%;height:100%}
 video{object-fit:contain}
 #ov{pointer-events:none}
+#stage::after{content:"";position:absolute;inset:0;border:6px solid var(--ok);opacity:0;pointer-events:none}
+#stage.go::after{animation:go .6s ease-out}
+@keyframes go{0%{opacity:1}100%{opacity:0}}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 #top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(var(--panel),rgba(13,20,17,0));display:flex;gap:10px;align-items:flex-start}
 #hint{flex:1;min-width:0}
@@ -63,7 +66,7 @@ video{object-fit:contain}
 .vw.cur.done::before{color:#0a7a45}
 #toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);padding:12px 16px;border-radius:14px;max-width:86%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;font-size:16px}
 #toast.show{opacity:1}
-.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:35;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
 .sheet h2{margin:0;font-size:20px}
 .sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px}
@@ -92,6 +95,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #start ol{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 #start .btn{font-size:17px;padding:14px;font-weight:600}
 #err{color:var(--bad)}
+#start{overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.hrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.hrow b{color:var(--fg);font-size:15px}
+.gl{padding-left:20px;display:flex;flex-direction:column;gap:10px;margin:0}
+.gl b{color:var(--fg)}
 .plate{width:64px;height:64px;border-radius:6px;background:#f4f4f4;position:relative}
 .plate::before{content:"";position:absolute;inset:16% 4% 12% 8%;background:#1f9660}
 .plate i{position:absolute;width:12px;height:12px;background:#1a1a1a}
@@ -127,7 +135,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 
 <section id="gallery" class="sheet" hidden>
-  <header><h2>Fotos</h2><button class="btn" id="galClose">Zurück</button></header>
+  <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
+  <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+  <button class="btn" id="impGal" style="margin-bottom:12px">Foto aus Kamera-App prüfen</button>
   <div class="scroll" id="galList"></div>
   <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
 </section>
@@ -142,6 +152,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Höhenklotz ist Pflicht<small>Auto-Auslöser wartet, bis der Klotz erkannt ist</small></span><input type="checkbox" id="klotzReq"></label>
     <label class="row"><span>Wasserwaage ist Pflicht<small>Aus, wenn der Tisch selbst schief steht. Dann zählt nur der Winkel im Bild.</small></span><input type="checkbox" id="levelReq" checked></label>
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
+    <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
+    <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -155,11 +167,32 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <li>Höhenklotz in eine Ecke des grünen Felds.</li>
     <li>iPhone hochkant, mit beiden Händen, Ellbogen abstützen.</li>
   </ol>
+  <label for="partStart" style="display:flex;flex-direction:column;gap:6px">Teil-Name <small style="color:var(--muted)">Alle Fotos heißen danach, z. B. Halter_V2_oben.jpg</small>
+    <input type="text" id="partStart" placeholder="z. B. Halter_V2" autocomplete="off" style="background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px"></label>
   <button class="btn primary" id="go">Kamera starten</button>
+  <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <p id="err"></p>
+  <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px">Letzte Teile</h3><div id="hist"></div></div>
   <p id="endnote" hidden>Kamera ist aus. Zum ganz Schließen vom unteren Rand nach oben wischen.</p>
 </section>
 
+<section id="guide" class="sheet" hidden style="z-index:40">
+  <header><h2>So klappt das Foto</h2></header>
+  <div class="scroll">
+    <ol class="gl">
+      <li><b>Platte flach hinlegen.</b> Auf einen ebenen Tisch, nicht auf ein Tuch. Die vier schwarzen Ecken müssen frei sein.</li>
+      <li><b>Licht von oben.</b> Deckenlicht oder eine Lampe direkt über der Platte. Nicht mit dem Rücken zum Fenster stehen, sonst liegt dein Schatten auf der Platte.</li>
+      <li><b>Keine Spiegelung.</b> Glänzt die Platte weiß auf, Lampe oder Handy etwas verschieben. Die App meldet „Spiegelung“.</li>
+      <li><b>Höhenklotz</b> mit Marker nach oben in eine Ecke des grünen Felds, weit weg vom Teil.</li>
+      <li><b>iPhone hochkant</b> mit beiden Händen halten, Ellbogen abstützen, etwa 50–60 cm über der Platte.</li>
+      <li><b>Auf die Hinweise oben hören.</b> Wenn alles grün ist, blinkt der Rand und die App löst selbst aus.</li>
+      <li><b>Sichern</b> tippen, „In Dateien sichern“ und den Ordner „Scanner“ wählen.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:13px">Für die beste Genauigkeit kannst du auch mit der normalen Kamera-App fotografieren und das Bild über „Foto aus Kamera-App prüfen“ laden.</p>
+  </div>
+  <div class="foot"><button class="btn primary" id="guideOk">Verstanden</button></div>
+</section>
+<input type="file" id="impFile" accept="image/*" multiple hidden>
 <canvas id="proc" hidden></canvas>
 <canvas id="grab" hidden></canvas>
 
@@ -358,7 +391,7 @@ function detect(g, W, H, opt) {
 
 /* ---------- Bildanalyse ---------- */
 function toGray(ctx, W, H) {
-  const d=ctx.getImageData(0,0,W,H).data, g=new Uint8Array(W*H);
+  const d=ctx.getImageData(0,0,W,H).data, g=new Uint8Array(W*H); toGray.rgba=d;
   for (let i=0,j=0;i<g.length;i++,j+=4) g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
   return g;
 }
@@ -415,6 +448,22 @@ function analyze(g, W, H, opt) {
   }
   const qm=q.map((v,i)=>qn[i]?v/qn[i]:null).filter(v=>v!==null);
   if (qm.length===4) r.shade=Math.max(...qm)/Math.max(1,Math.min(...qm));
+  // Harter Schatten: dunkle, aber grüne Stellen im Feld (Teil selbst ist nicht grün)
+  const rgba=opt&&opt.rgba;
+  if (rgba) {
+    const gv=[]; let pts=0;
+    for (let mx=fx0+5; mx<fx1; mx+=5) for (let my=fy0+5; my<fy1; my+=5) {
+      if (mx%10===0 && my%10===0) continue;
+      const p=ap(fit.H,[mx+2.5,my+2.5]), xi=p[0]|0, yi=p[1]|0; if (xi<0||yi<0||xi>=W||yi>=H) continue;
+      const j=(yi*W+xi)*4, R=rgba[j], G=rgba[j+1], B=rgba[j+2], sum=R+G+B; pts++;
+      if (sum>30 && G/sum>0.42 && G>R*1.15) gv.push(G);
+    }
+    if (gv.length>40) {
+      gv.sort((a,b)=>a-b); const med=gv[gv.length>>1];
+      const dark=gv.filter(v=>v<0.55*med).length;
+      r.hardShadow=dark/gv.length;
+    }
+  }
   return r;
 }
 
@@ -424,7 +473,7 @@ const vid=$("vid"), ov=$("ov"), octx=ov.getContext("2d"), proc=$("proc"), pctx=p
 const S = {
   stream:null, track:null, beta:null, gamma:null, rot:[], sharpHist:[], lastCtr:null, motion:0,
   okSince:0, auto:true, armed:true, lastShot:0, photos:[], view:0, busy:false, res:null, audio:null,
-  prefs:{part:"", klotzReq:false, levelReq:true, beep:true, zoom:2, cam:""}
+  prefs:{part:"", klotzReq:false, levelReq:true, beep:true, readyTone:true, zoom:2, cam:""}
 };
 try { Object.assign(S.prefs, JSON.parse(localStorage.getItem("mpk-prefs")||"{}")); } catch(e) {}
 function savePrefs(){ try { localStorage.setItem("mpk-prefs", JSON.stringify(S.prefs)); } catch(e) {} }
@@ -509,7 +558,7 @@ function evaluate(r, t){
     let st="ok", h=null, sub=null;
     if (!r.inside) { st="bad"; h="Zu nah – etwas höher gehen"; sub="Die Platte ist am Rand abgeschnitten"; }
     else if (r.fill<0.72) { st="bad"; h="Zu weit – näher ran"; sub="Platte soll fast das ganze Bild füllen"; }
-    else if (r.fill<0.78) { st="warn"; h="Etwas näher ran"; }
+    else if (r.fill<0.80) { st="warn"; h="Etwas näher ran"; }
     else if (r.fill>0.96) { st="bad"; h="Zu nah – etwas höher gehen"; }
     add("ab","Abstand "+Math.round(r.fill*100)+" %",st,h,sub);
     // Mitte
@@ -528,7 +577,12 @@ function evaluate(r, t){
       else if (r.bright>215) { ls="warn"; lh="Sehr hell – Licht etwas weg"; }
       add("li","Licht",ls,lh,lsub);
     }
-    if (r.shade!=null) add("sc","Schatten", r.shade>1.45?"warn":"ok", r.shade>1.45?"Ungleichmäßiges Licht oder Schatten":null, "Nicht mit dem Rücken zum Licht stehen");
+    if (r.shade!=null || r.hardShadow!=null) {
+      const hs=r.hardShadow||0, sh=r.shade||1;
+      const st = hs>0.10 ? "bad" : (hs>0.04 || sh>1.45) ? "warn" : "ok";
+      const hh = hs>0.04 ? "Harter Schatten auf der Platte" : sh>1.45 ? "Ungleichmäßiges Licht" : null;
+      add("sc","Schatten",st,hh, hs>0.04 ? "Licht von oben oder weicher machen, Lampe nicht schräg" : "Nicht mit dem Rücken zum Licht stehen");
+    }
     // Schärfe relativ zur besten der letzten 3 s
     if (r.sharp!=null) {
       S.sharpHist.push([t,r.sharp]); S.sharpHist=S.sharpHist.filter(x=>t-x[0]<3000);
@@ -568,7 +622,7 @@ function smoothRes(r,t){
   const a=0.3, v=SM.v;
   const ema=(k,x)=>{ if (x==null||isNaN(x)) return x; v[k]=v[k]==null?x:v[k]+a*(x-v[k]); return v[k]; };
   r.fill=ema("fill",r.fill); r.off=[ema("ox",r.off[0]),ema("oy",r.off[1])];
-  r.dv=ema("dv",r.dv); r.dh=ema("dh",r.dh); r.bright=ema("br",r.bright); r.shade=ema("sh",r.shade); r.glare=ema("gl",r.glare);
+  r.dv=ema("dv",r.dv); r.dh=ema("dh",r.dh); r.bright=ema("br",r.bright); r.shade=ema("sh",r.shade); r.hardShadow=ema("hs",r.hardShadow); r.glare=ema("gl",r.glare);
   SM.last=r; SM.lastT=t; return r;
 }
 function stabilize(ev,t){
@@ -642,19 +696,24 @@ function loop(){
   const vw=vid.videoWidth, vh=vid.videoHeight, k=800/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k);
   if (proc.width!==W) { proc.width=W; proc.height=H; }
   pctx.drawImage(vid,0,0,W,H);
-  let r=analyze(toGray(pctx,W,H),W,H);
+  const g0=toGray(pctx,W,H); let r=analyze(g0,W,H,{rgba:toGray.rgba});
   if (r.ctr && S.lastCtr) S.motion=Math.hypot(r.ctr[0]-S.lastCtr[0],r.ctr[1]-S.lastCtr[1])/W; else S.motion=r.ctr?0:S.motion;
   S.lastCtr=r.ctr||null;
   r=smoothRes(r,t); S.res=r;
   const ev=stabilize(evaluate(r,t),t); draw(r,ev); renderUI(ev);
   if (!ev.ok) { S.okSince=0; if (t-S.lastShot>1500) S.armed=true; setRing(0); return; }
   if (!S.auto || !S.armed) { setRing(0); return; }
-  if (!S.okSince) S.okSince=t;
+  if (!S.okSince) { S.okSince=t; readySignal(); }
   const f=Math.min(1,(t-S.okSince)/900); setRing(f);
   if (f>=1) shoot(true);
 }
 
 /* ---------- Aufnahme + Schnellcheck ---------- */
+function readySignal(){
+  if (S.prefs.readyTone && S.audio) { try { const a=S.audio, o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; g.gain.value=0.08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+0.05); } catch(e) {} }
+  try { navigator.vibrate && navigator.vibrate(40); } catch(e) {}
+  const st=$("stage"); st.classList.remove("go"); void st.offsetWidth; st.classList.add("go");
+}
 function beep(){
   if (!S.prefs.beep || !S.audio) return;
   try { const a=S.audio, o=a.createOscillator(), g=a.createGain(); o.frequency.value=1320; g.gain.value=0.12; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+0.07); } catch(e) {}
@@ -690,9 +749,10 @@ async function shoot(auto){
 }
 async function quickCheck(photo){
   const img=await createImageBitmap(photo.blob);
-  const k=1600/Math.max(img.width,img.height), W=Math.round(img.width*k), H=Math.round(img.height*k);
+  const k=Math.min(1,2000/Math.max(img.width,img.height)), W=Math.round(img.width*k), H=Math.round(img.height*k);
+  photo.w=img.width; photo.h=img.height;
   const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,W,H);
-  const r=analyze(toGray(x,W,H),W,H,{tol:1});
+  const g1=toGray(x,W,H); const r=analyze(g1,W,H,{tol:1,rgba:toGray.rgba});
   const items=[]; let verdict="ok";
   const worse=s=>{ if (s==="bad"||(s==="warn"&&verdict==="ok")) verdict=s; };
   if (!r.fit) { items.push(["bad","Platte nicht erkannt ("+r.markers.filter(m=>MARK[m.id]).length+"/4 Marker)"]); worse("bad"); }
@@ -701,13 +761,15 @@ async function quickCheck(photo){
     items.push([nm===4?"ok":"warn", nm+"/4 Eck-Marker erkannt"]); if (nm<4) worse("warn");
     if (r.fit.dropped) { items.push(["warn","Marker "+r.fit.dropped+" ungenau, wird beim Auswerten weggelassen"]); }
     const e=r.fit.rms; const es=e<0.5?"ok":e<1.0?"warn":"bad"; items.push([es,"Restfehler Marker "+e.toFixed(2).replace(".",",")+" mm"]); worse(es);
-    const res=r.pxmm*(photo.w/W); items.push([res>=8?"ok":res>=5?"warn":"bad","Auflösung "+res.toFixed(1).replace(".",",")+" Pixel/mm"]); worse(res>=8?"ok":res>=5?"warn":"bad");
+    const res=r.pxmm*(photo.w/W); const rs=res>=7?"ok":res>=5?"warn":"bad"; items.push([rs,"Auflösung "+res.toFixed(1).replace(".",",")+" Pixel/mm ("+photo.w+"×"+photo.h+")"]); worse(rs);
+    if (r.hardShadow>0.04) { items.push([r.hardShadow>0.10?"bad":"warn","Harter Schatten im grünen Feld"]); worse(r.hardShadow>0.10?"bad":"warn"); }
     const dm=Math.max(Math.abs(r.dv),Math.abs(r.dh)); const ws=dm<0.015?"ok":dm<0.03?"warn":"bad"; items.push([ws,"Schräglage "+(dm*100).toFixed(1).replace(".",",")+" %"]); worse(ws);
     if (!r.inside) { items.push(["bad","Platte am Rand abgeschnitten"]); worse("bad"); }
     if (r.glare>0.01) { items.push(["warn","Spiegelung im Bild"]); worse("warn"); }
   }
   items.push([r.klotz?"ok":(S.prefs.klotzReq?"bad":"warn"), r.klotz?"Höhenklotz erkannt":"Höhenklotz nicht erkannt"]); worse(r.klotz?"ok":(S.prefs.klotzReq?"bad":"warn"));
   photo.check={verdict, items, rms:r.fit?r.fit.rms:null};
+  logHistory();
   if (!$("gallery").hidden) renderGallery();
 }
 function announce(p){
@@ -733,7 +795,17 @@ function updThumb(){
   const un=S.photos.filter(p=>!p.saved).length, sb=$("savebtn");
   sb.hidden=!un; sb.textContent="Sichern "+un; sb.classList.toggle("on",un>0);
 }
+function renderChecklist(){
+  const el=$("galChecklist"); el.innerHTML=""; let n=0;
+  for (const v of VIEWS){
+    const ph=S.photos.filter(p=>p.view===v.k&&p.check), good=ph.some(p=>p.check.verdict!=="bad");
+    if (good) n++;
+    const c=document.createElement("span"); c.className="chip "+(good?"ok":ph.length?"bad":""); c.innerHTML="<i></i>"; c.appendChild(document.createTextNode(v.n)); el.appendChild(c);
+  }
+  $("galProg").textContent=n+" von "+VIEWS.length+" Ansichten";
+}
 function renderGallery(){
+  renderChecklist();
   const L=$("galList"); L.innerHTML="";
   if (!S.photos.length){ const p=document.createElement("p"); p.style.color="var(--muted)"; p.textContent="Noch keine Fotos. Wenn alles grün ist, löst die App selbst aus."; L.appendChild(p); }
   for (const p of [...S.photos].reverse()){
@@ -772,6 +844,7 @@ async function sharePhotos(list){
 /* ---------- Bedienung ---------- */
 $("go").onclick=async()=>{
   $("err").textContent="";
+  { const v=$("partStart").value.trim(); if (v!==S.prefs.part){ S.prefs.part=v; savePrefs(); S.session=null; } }
   try { S.audio=new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
   await startSensors();
   try {
@@ -802,14 +875,66 @@ $("galShare").onclick=()=>sharePhotos(S.photos);
 $("savebtn").onclick=()=>{ const un=S.photos.filter(p=>!p.saved); sharePhotos(un.length?un:S.photos); };
 $("galClear").onclick=()=>{
   const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
-  S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
+  S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
 };
-$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("settings").hidden=false; };
+$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("readyTone").checked=S.prefs.readyTone; $("settings").hidden=false; };
 $("setClose").onclick=()=>{ $("settings").hidden=true; };
-$("partName").oninput=e=>{ S.prefs.part=e.target.value; savePrefs(); };
+$("partName").oninput=e=>{ S.prefs.part=e.target.value; $("partStart").value=e.target.value; S.session=null; savePrefs(); };
+$("partStart").value=S.prefs.part||"";
+/* ---------- Foto aus der Kamera-App prüfen ---------- */
+$("impStart").onclick=$("impGal").onclick=()=>$("impFile").click();
+$("impFile").onchange=async e=>{
+  const files=[...e.target.files]; e.target.value="";
+  { const v=$("partStart").value.trim(); if (!$("start").hidden && v!==S.prefs.part){ S.prefs.part=v; savePrefs(); S.session=null; } }
+  for (const f of files){
+    const v=VIEWS[S.view], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
+    const nSame=S.photos.filter(p=>p.view===v.k).length+1;
+    const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+    const ext=(f.name.split(".").pop()||"jpg").toLowerCase();
+    const photo={id:Date.now()+Math.random(), blob:f, url:URL.createObjectURL(f), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.${ext}`, check:null, w:0, h:0, imported:true};
+    S.photos.push(photo); updThumb();
+    try { await quickCheck(photo); } catch(err) { photo.check={verdict:"bad",items:[["bad","Bild konnte nicht gelesen werden: "+err.message]]}; }
+    if (photo.check.verdict!=="bad" && S.view<VIEWS.length-1 && v.k!=="detail") S.view++;
+  }
+  updThumb(); renderGallery(); $("gallery").hidden=false;
+};
+/* ---------- Verlauf der letzten Teile ---------- */
+function loadHist(){ try { return JSON.parse(localStorage.getItem("mpk-hist")||"[]"); } catch(e){ return []; } }
+function logHistory(){
+  if (!S.session) S.session={id:Date.now(), part:S.prefs.part||"Teil", date:new Date().toISOString()};
+  S.photos.forEach(p=>{ if (p.partSession===undefined) p.partSession=S.session.id; });
+  const ph=S.photos.filter(p=>p.partSession===S.session.id && p.check);
+  const views=VIEWS.filter(v=>ph.some(p=>p.view===v.k&&p.check.verdict!=="bad")).length;
+  const cnt={ok:0,warn:0,bad:0}; ph.forEach(p=>cnt[p.check.verdict]++);
+  const rms=ph.map(p=>p.check.rms).filter(x=>x!=null);
+  const entry={...S.session, views, total:VIEWS.length, n:ph.length, ok:cnt.ok, warn:cnt.warn, bad:cnt.bad, rms:rms.length?rms.reduce((a,b)=>a+b,0)/rms.length:null};
+  let h=loadHist().filter(x=>x.id!==entry.id); h.unshift(entry); h=h.slice(0,20);
+  try { localStorage.setItem("mpk-hist",JSON.stringify(h)); } catch(e) {}
+  renderHist();
+}
+function renderHist(){
+  const h=loadHist(), el=$("hist"); el.innerHTML="";
+  $("histWrap").hidden=!h.length;
+  for (const e of h.slice(0,8)){
+    const row=document.createElement("div"); row.className="hrow";
+    const d=new Date(e.date), ds=d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+    const verdict = e.views>=Math.min(4,e.total) && e.bad===0 ? "ok" : e.views>=2 ? "warn" : "bad";
+    const a=document.createElement("b"); a.textContent=e.part;
+    const b=document.createElement("span"); b.textContent=ds+" · "+e.views+"/"+e.total+" Ansichten · "+e.n+" Fotos"+(e.rms!=null?" · Ø "+e.rms.toFixed(2).replace(".",",")+" mm":"");
+    const v=document.createElement("span"); v.className="verdict "+verdict; v.textContent={ok:"vollständig",warn:"teilweise",bad:"lückenhaft"}[verdict];
+    a.appendChild(v); row.append(a,b); el.appendChild(row);
+  }
+}
+renderHist();
+/* ---------- Anleitung beim ersten Start ---------- */
+function showGuide(){ $("guide").hidden=false; }
+$("guideOk").onclick=()=>{ $("guide").hidden=true; try { localStorage.setItem("mpk-guide","1"); } catch(e) {} };
+$("guideBtn").onclick=()=>{ $("settings").hidden=true; showGuide(); };
+try { if (!localStorage.getItem("mpk-guide")) showGuide(); } catch(e) { showGuide(); }
 $("klotzReq").onchange=e=>{ S.prefs.klotzReq=e.target.checked; savePrefs(); };
 $("levelReq").onchange=e=>{ S.prefs.levelReq=e.target.checked; savePrefs(); };
 $("beep").onchange=e=>{ S.prefs.beep=e.target.checked; savePrefs(); };
+$("readyTone").onchange=e=>{ S.prefs.readyTone=e.target.checked; savePrefs(); };
 $("zoom").oninput=e=>{ S.prefs.zoom=+e.target.value; savePrefs(); $("zoomVal").textContent=(+e.target.value).toFixed(1).replace(".",",")+"×"; if (S.track) S.track.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{}); };
 $("camSel").onchange=async e=>{ S.prefs.cam=e.target.value; savePrefs(); try { await openCam(e.target.value); } catch(er) { toast("Kamera ging nicht: "+er.message); } };
 // Tippen: Fokus auf Punkt (wo unterstützt)
