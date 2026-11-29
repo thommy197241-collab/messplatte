@@ -134,6 +134,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="scroll">
     <label class="row"><span>Teil-Name<small>steht im Dateinamen</small></span><input type="text" id="partName" placeholder="z. B. Halter" autocomplete="off"></label>
     <label class="row"><span>Kamera<small>Normales Weitwinkel nehmen, kein Ultraweitwinkel</small></span><select id="camSel"></select></label>
+    <label class="row"><span>Bildgröße<small>Mindestens 3000 Pixel lange Seite für genaue Maße</small></span><b id="resVal">–</b></label>
     <label class="row" id="zoomRow" hidden><span style="flex:1">Zoom <b id="zoomVal">2,0×</b><small>Anleitung: 2×, ca. 50–60 cm Abstand</small><input type="range" id="zoom" min="1" max="3" step="0.1" value="2"></span></label>
     <label class="row"><span>Höhenklotz ist Pflicht<small>Auto-Auslöser wartet, bis der Klotz erkannt ist</small></span><input type="checkbox" id="klotzReq"></label>
     <label class="row"><span>Wasserwaage ist Pflicht<small>Aus, wenn der Tisch selbst schief steht. Dann zählt nur der Winkel im Bild.</small></span><input type="checkbox" id="levelReq" checked></label>
@@ -445,7 +446,7 @@ async function listCams(){
 }
 async function openCam(deviceId){
   if (S.stream) S.stream.getTracks().forEach(t=>t.stop());
-  const base={width:{ideal:4032},height:{ideal:3024},aspectRatio:{ideal:4/3},frameRate:{ideal:30}};
+  const base={width:{ideal:4032},height:{ideal:3024}};
   const c = deviceId ? {video:{...base,deviceId:{exact:deviceId}},audio:false} : {video:{...base,facingMode:{ideal:"environment"}},audio:false};
   S.stream=await navigator.mediaDevices.getUserMedia(c);
   S.track=S.stream.getVideoTracks()[0];
@@ -457,7 +458,24 @@ async function openCam(deviceId){
     if (pref && pref.deviceId!==cur && (S.prefs.cam || (curDev && BAD_CAM.test(curDev.label)))) return openCam(pref.deviceId);
   }
   $("camSel").value=S.track.getSettings().deviceId||"";
+  await upgradeRes();
   applyZoom();
+}
+// Höchste Auflösung erzwingen: Safari wählt sonst oft nur 2016×1512
+const RES=[[4032,3024],[3840,2160],[3264,2448],[2592,1944],[1920,1440]];
+async function upgradeRes(){
+  const cap=S.track.getCapabilities?S.track.getCapabilities():{};
+  const maxW=cap.width&&cap.width.max||99999, maxH=cap.height&&cap.height.max||99999;
+  const cur=()=>{const s=S.track.getSettings(); return Math.max(s.width||0,s.height||0);};
+  for (const [w,h] of RES){
+    if (Math.max(w,h)<=cur()) break;
+    if (Math.max(w,h)>Math.max(maxW,maxH)) continue;
+    try { await S.track.applyConstraints({width:{exact:w},height:{exact:h}}); } catch(e){ continue; }
+    if (cur()>=Math.max(w,h)) break;
+  }
+  await new Promise(r=>setTimeout(r,400));
+  const s=S.track.getSettings(); S.res_=[s.width,s.height];
+  $("resVal").textContent=(vid.videoWidth||s.width)+" × "+(vid.videoHeight||s.height);
 }
 function applyZoom(){
   const cap=S.track && S.track.getCapabilities ? S.track.getCapabilities() : {};
@@ -522,6 +540,9 @@ function evaluate(r, t){
     let h=null; if (st!=="ok") h=Math.abs(S.beta)>Math.abs(S.gamma)?(S.beta>0?"Handy oben etwas absenken":"Handy oben etwas anheben"):(S.gamma>0?"Handy rechts etwas anheben":"Handy rechts etwas absenken");
     add("wa","Waage "+tilt.toFixed(1).replace(".",",")+"°",st,h,"Handy waagerecht halten");
   }
+  // Auflösung der Kamera
+  const lng=Math.max(vid.videoWidth,vid.videoHeight);
+  if (lng && lng<3000) add("rs","Nur "+vid.videoWidth+"×"+vid.videoHeight,"warn",null);
   // Ruhe
   const sd=steadyNow(t); const moving=(sd.rr!=null&&sd.rr>6)||sd.img>0.006;
   add("ru","Ruhig",moving?"bad":"ok",moving?"Ruhig halten":null,"Ellbogen abstützen");
