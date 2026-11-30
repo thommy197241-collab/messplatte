@@ -84,9 +84,9 @@ video{object-fit:contain}
 .foot{display:flex;gap:8px;padding-top:12px}
 .foot .btn{flex:1}
 .btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
-label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-label.row small{display:block;color:var(--muted);font-size:12.5px}
-label.row input[type=text],label.row input[type=number],label.row select{background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:55%}
+label.row,div.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+label.row small,div.row small{display:block;color:var(--muted);font-size:12.5px}
+label.row input[type=text],label.row input[type=number],div.row input[type=number],label.row select{background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:55%}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 #start{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
@@ -123,6 +123,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #mList{max-height:24vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
 #mList .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 #mList .mrow.cmp{color:#5ee8ff}
+#mList .mrow.avg{color:#b9f27c}
 #mList .mnote{color:var(--muted);margin:0}
 #cmpBar select{flex:1;min-width:0}
 #zoomTip{color:var(--muted);font-size:13px;margin:-4px 0 0}
@@ -180,9 +181,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
+    <div class="row"><span>Kalibrierung<small id="kalInfo">nicht kalibriert</small><small>Messkarte flach in die Mitte der Platte legen (Höhenklotz mit ins Bild), Foto von oben machen, dann „Kalibrieren“ und das Foto wählen. Kartendicke:</small><span style="white-space:nowrap"><input type="number" id="setMkD" step="0.05" inputmode="decimal" style="width:64px"> mm</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" id="kalGo">Kalibrieren</button><button class="btn" id="kalReset">Zurücksetzen</button></span></div>
+    <label class="row"><span>Fusion-Vorgabe<small>Steht im Paket. Das Fusion-Skript stellt den Dialog damit schon ein.</small></span><select id="setFm"><option value="">in Fusion wählen</option><option>Nur Teil</option><option>Teil + Aufnahme</option><option>Nur Aufnahme</option><option value="Schattenbrett (alle Teile in einer Platte)">Schattenbrett</option><option>Köcher</option><option>Wandhalter</option><option>Clip</option></select></label>
+    <label class="row"><span>Spiel je Seite (Fusion)<small>Luft zwischen Teil und Aufnahme/Halter</small></span><span style="white-space:nowrap"><input type="number" id="setFs" step="0.05" inputmode="decimal" style="width:70px"> mm</span></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.2</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.3</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -190,7 +194,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.2</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.3</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -238,7 +242,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="mbar" id="mToolBar">
     <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button>
-    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
+    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mSnap">Einrasten</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
   </div>
   <div class="mbar" id="cmpBar" hidden><span>Soll (Original):</span><select id="cmpSel"></select><button class="btn primary" id="cmpGo">Vergleichen</button><button class="btn" id="cmpX">✕</button></div>
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
@@ -286,6 +290,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 <input type="file" id="refFile" accept="image/*" hidden>
 <input type="file" id="impFile" accept="image/*" multiple hidden>
+<input type="file" id="kalFile" accept="image/*" hidden>
 <canvas id="proc" hidden></canvas>
 <canvas id="grab" hidden></canvas>
 
@@ -999,7 +1004,9 @@ $("galClear").onclick=()=>{
   const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
   S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
 };
-$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("readyTone").checked=S.prefs.readyTone; $("settings").hidden=false; };
+$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("setFm").value=S.prefs.fModus||""; $("setFs").value=+(S.prefs.fSpiel??0.3); $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("readyTone").checked=S.prefs.readyTone; $("settings").hidden=false; };
+$("setFm").onchange=()=>{ S.prefs.fModus=$("setFm").value; savePrefs(); };
+$("setFs").onchange=()=>{ const v=+$("setFs").value; if (v>=0&&v<=3){ S.prefs.fSpiel=v; savePrefs(); } $("setFs").value=+(S.prefs.fSpiel??0.3); };
 $("setClose").onclick=()=>{ $("settings").hidden=true; };
 $("setStart").onclick=()=>$("setbtn").onclick();
 $("partName").oninput=e=>{ S.prefs.part=e.target.value; $("partStart").value=e.target.value; S.session=null; savePrefs(); };
@@ -1066,7 +1073,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.2";
+const APP_VER="2.3";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1183,9 +1190,10 @@ function applyRefH(Hm, refImg){
 
 /* ---- Umrechnung ---- */
 function px2mm(p){ return [M.x0+p[0]/M.scale, M.y0+p[1]/M.scale]; }
+function kalF(){ return M.plate && !S.kalOff ? (+S.prefs.kal||1) : 1; }
 function corrMM(P){
-  if (!M.camH || !M.h || !M.nadir) return P;
-  const f=(M.camH-M.h)/M.camH; return [M.nadir[0]+(P[0]-M.nadir[0])*f, M.nadir[1]+(P[1]-M.nadir[1])*f];
+  if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(P[0]-M.nadir[0])*f, M.nadir[1]+(P[1]-M.nadir[1])*f]; }
+  const k=kalF(), c=PLATE/2; return k===1?P:[c+(P[0]-c)*k, c+(P[1]-c)*k];
 }
 const mm=p=>corrMM(px2mm(p));
 const fmt=v=>v.toFixed(1).replace(".",",");
@@ -1228,7 +1236,9 @@ function drawM(){
   // Umriss
   const path=(pts,c,wid)=>{ if(!pts||pts.length<2) return; mctx.beginPath(); pts.forEach((p,i)=>{ const s=toScr(p); i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1]); }); mctx.closePath(); mctx.strokeStyle=c; mctx.lineWidth=wid; mctx.stroke(); };
   if (M.cmp && M.cmp.pts){ mctx.setLineDash([6,4]); path(M.cmp.pts,"#5ee8ff",2.5); mctx.setLineDash([]); }
-  if (M.outline){ path(M.outline,"#ff4fd8",2.5); M.holes.forEach(hh=>path(hh,"#ff4fd8",2)); }
+  const heatOn=M.cmp && M.cmp.hpts;
+  if (M.outline){ path(M.outline,heatOn?"rgba(255,79,216,.35)":"#ff4fd8",2.5); M.holes.forEach(hh=>path(hh,"#ff4fd8",2)); }
+  if (heatOn) M.cmp.hpts.forEach(h=>{ const s=toScr(h), d=h[2]; mctx.beginPath(); mctx.arc(s[0],s[1],3.5,0,7); mctx.fillStyle=heatCol(d); mctx.fill(); });
   if (M.parts) M.parts.slice(1).forEach((p,k)=>{ path(p.outline,"#ffa53d",2.5); p.holes.forEach(hh=>path(hh,"#ffa53d",2)); const c=p.outline.reduce((a,q)=>[a[0]+q[0]/p.outline.length,a[1]+q[1]/p.outline.length],[0,0]); label(toScr(c),"Teil "+(k+2)); });
   for (const it of M.items){
     if (it.type==="line"){ const a=toScr(it.pts[0]), b=toScr(it.pts[1]); mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); }
@@ -1248,14 +1258,37 @@ function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
   if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
-  allParts().forEach((p,k)=>{ const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); const r=document.createElement("div"); r.className="mrow";
+  const PD=partDims();
+  allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
+    const r=document.createElement("div"); r.className="mrow";
     const nl=p.cad?p.cad.outer.filter(q=>q.t==="L").length:0, na=p.cad?p.cad.outer.filter(q=>q.t!=="L").length:0;
-    r.textContent=(allParts().length>1?"Teil "+(k+1):"Umriss")+": "+fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"+(p.holes.length?", "+p.holes.length+" Loch/Löcher":"")+(p.cad?" · "+nl+" Kanten, "+na+" Bögen":""); L.appendChild(r); });
+    const dl=PD[k].d.map(d=>"Ø"+fmt(d));
+    r.textContent=(allParts().length>1?"Teil "+(k+1):"Umriss")+": "+fmt(bw)+" × "+fmt(bh)+" mm"+(p.holes.length?", "+p.holes.length+" Loch"+(dl.length?" ("+dl.join(", ")+")":""):"")+(p.cad?" · "+nl+" Kanten, "+na+" Bögen":"")+(p.cadRaw?" · eingerastet":""); L.appendChild(r); });
+  avgRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow avg"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   { const sh=sideHeight(); if (sh && M.photo && M.photo.view!=="seite"){ const r=document.createElement("div"); r.className="mrow"; r.textContent="Teilhöhe aus Foto „"+sh.src+"“: "+fmt(sh.h)+" mm"; L.appendChild(r); } }
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t,b); L.appendChild(r); });
 }
-function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, parts:M.parts||null}; }
+function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
+// Maße je Teil (mm): Außenbox und Kreisloch-Durchmesser
+function partDims(){ return allParts().map(p=>{ let b, h; if (p.cad){ const bb=bboxOf(partShapes(p,0)); b=bb[2]-bb[0]; h=bb[3]-bb[1]; } else { const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); b=Math.max(...xs)-Math.min(...xs); h=Math.max(...ys)-Math.min(...ys); }
+  const d=p.cad?p.cad.holes.filter(x=>x.length===1&&x[0].t==="C").map(x=>{ const c=mm(x[0].c), e=mm([x[0].c[0]+x[0].r,x[0].c[1]]); return 2*Math.hypot(e[0]-c[0],e[1]-c[1]); }):[];
+  return {b,h,d}; }); }
+// Mittelwert über mehrere Fotos derselben Ansicht (gleiche Teilezahl)
+function avgData(){
+  if (!M.photo || !M.plate || !M.outline) return null;
+  const cur=partDims(), set=[cur];
+  S.photos.forEach(p=>{ if (p===M.photo || p.view!==M.photo.view || !p.meas || !p.meas.dims || p.meas.dims.length!==cur.length) return; set.push(p.meas.dims); });
+  if (set.length<2) return null;
+  const st=a=>{ const m=a.reduce((x,y)=>x+y,0)/a.length; return {m, s:(Math.max(...a)-Math.min(...a))/2}; };
+  return {n:set.length, parts:cur.map((_,k)=>({b:st(set.map(D=>D[k].b)), h:st(set.map(D=>D[k].h)), d:cur[k].d.map((_,j)=>set.every(D=>D[k].d.length===cur[k].d.length)?st(set.map(D=>D[k].d[j])):null).filter(Boolean)}))};
+}
+function avgRows(){
+  const A=avgData(); if (!A) return [];
+  const f2=v=>v.toFixed(2).replace(".",","), pm=v=>" ±"+f2(v.s);
+  return ["Mittelwert aus "+A.n+" Fotos ("+(VIEWS.find(v=>v.k===M.photo.view)||{n:M.photo.view}).n+")"].concat(A.parts.map((P,k)=>(A.parts.length>1?"Teil "+(k+1):"Umriss")+": "+f2(P.b.m)+pm(P.b)+" × "+f2(P.h.m)+pm(P.h)+" mm"+(P.d.length?", "+P.d.map(d=>"Ø"+f2(d.m)+pm(d)).join(", "):"")),
+    A.parts.some(P=>P.b.s>0.3||P.h.s>0.3)?"Streuung über 0,3 mm: Fotos prüfen (Höhe der Messebene, Teil verrutscht?)":"Streuung klein, Messung ist stabil");
+}
 function setTool(t){ M.tool=t; M.pending=[]; ["line","circle","poly"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
 function setRefHint(){ const R=REFS[M.ref]; $("mRefHint").textContent = R.pts===2 ? "Zwei Punkte gegenüber am Münzrand antippen (Durchmesser)." : "Die 4 Ecken von „"+R.n+"“ antippen."; $("refEigen").hidden=M.ref!=="eigen"; $("mkEigen").hidden=M.ref!=="mkarte"; $("mkW").value=mkDim()[0]; $("mkH").value=mkDim()[1]; }
 
@@ -1348,10 +1381,26 @@ function autoOutline(){
     let A=0; for (let i=0;i<n;i++){ const a=R[i], b=R[(i+1)%n]; A+=a[0]*b[1]-b[0]*a[1]; } const sg=A>0?1:-1;
     return R.map((p,i)=>{ const a=R[(i-1+n)%n], b=R[(i+1)%n], tx=b[0]-a[0], ty=b[1]-a[1], Ln=Math.hypot(tx,ty)||1; return [p[0]+sg*ty/Ln*0.5, p[1]-sg*tx/Ln*0.5]; }); };
   const kS=Math.max(2,Math.round(0.3*s));
+  // Subpixel: jeden Konturpunkt entlang der Normalen auf die halbe Höhe des Grün-Übergangs schieben
+  const cAt=(X,Y)=>{ const x=X-X0-0.5, y=Y-Y0-0.5, x0=Math.floor(x), y0=Math.floor(y); if (x0<0||y0<0||x0>=w-1||y0>=h-1) return null;
+    const fx=x-x0, fy=y-y0, i=y0*w+x0; return (chroma[i]*(1-fx)+chroma[i+1]*fx)*(1-fy)+(chroma[i+w]*(1-fx)+chroma[i+w+1]*fx)*fy; };
+  const refine=P=>{ const n=P.length; if (n<8) return P; const R=4, st=0.25, out=new Array(n); let moved=0;
+    for (let i=0;i<n;i++){ const a=P[(i-2+n)%n], b=P[(i+2)%n], p=P[i]; let tx=b[0]-a[0], ty=b[1]-a[1]; const L=Math.hypot(tx,ty)||1; const nx=ty/L, ny=-tx/L;
+      const v=[]; let ok=true; for (let t=-R;t<=R+1e-9;t+=st){ const c=cAt(p[0]+nx*t,p[1]+ny*t); if (c==null){ ok=false; break; } v.push(c); }
+      if (!ok){ out[i]=p; continue; }
+      const k3=Math.round(1/st), lo=v.slice(0,k3).reduce((x,y)=>x+y,0)/k3, hi=v.slice(-k3).reduce((x,y)=>x+y,0)/k3;
+      if (Math.abs(hi-lo)<Math.max(8,0.25*ref)){ out[i]=p; continue; }
+      const mid=(lo+hi)/2; let best=null;
+      for (let j=0;j<v.length-1;j++){ const d0=v[j]-mid, d1=v[j+1]-mid; if (d0===0||d0*d1<0){ const t=-R+st*(j+(d0===0?0:d0/(d0-d1))); if (best===null||Math.abs(t)<Math.abs(best)) best=t; } }
+      if (best===null||Math.abs(best)>2.5){ out[i]=p; continue; }
+      out[i]=[p[0]+nx*best, p[1]+ny*best]; moved++; }
+    // leicht nachglätten (Rauschen), ohne Versatz
+    const S=[]; for (let i=0;i<n;i++){ let x=0,y=0; for (let j=-2;j<=2;j++){ const q=out[(i+j+n)%n]; x+=q[0]; y+=q[1]; } S.push([x/5,y/5]); }
+    return S; };
   const out=[];
   for (const c of parts){
     const part=new Uint8Array(w*h); for (let i=0;i<w*h;i++) part[i]=lab[i]===c.L?1:0;
-    const dense=smoothC(trace(part,c.start),kS);
+    const dense=refine(smoothC(trace(part,c.start),kS));
     // Löcher: Hintergrund im Teil, der nicht mit dem Rand verbunden ist
     const bg=new Uint8Array(w*h); { let qh=0,qt=0;
       for (let x=0;x<w;x++){ for (const y of [0,h-1]){ const i=y*w+x; if(!part[i]&&!bg[i]){bg[i]=1;Q[qt++]=i;} } }
@@ -1360,11 +1409,11 @@ function autoOutline(){
     const hl=new Int32Array(w*h); let HL=0; const holesD=[];
     for (let i=0;i<w*h;i++){ if (part[i]||bg[i]||hl[i]) continue; HL++; let qh=0,qt=0,n=0; Q[qt++]=i; hl[i]=HL;
       while(qh<qt){ const p=Q[qh++], x=p%w, y=(p-x)/w; n++; for (const nn of [x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&!part[nn]&&!bg[nn]&&!hl[nn]){ hl[nn]=HL; Q[qt++]=nn; } }
-      if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; holesD.push(smoothC(trace(hm,i),kS)); } }
+      if (n>(2*s)**2){ const hm=new Uint8Array(w*h); for (let j=0;j<w*h;j++) hm[j]=hl[j]===HL?1:0; holesD.push(refine(smoothC(trace(hm,i),kS))); } }
     const o=fitCAD(dense,s), hs=holesD.map(hd=>fitCAD(hd,s));
     out.push({outline:o.poly, holes:hs.map(x=>x.poly), cad:{outer:o.prims, holes:hs.map(x=>x.prims)}});
   }
-  M.parts=out; M.outline=out[0].outline; M.holes=out[0].holes;
+  M.parts=out; M.outline=out[0].outline; M.holes=out[0].holes; $("mSnap").classList.remove("on");
   saveMeas(); drawM(); updMeasList();
   const nL=out.reduce((a,p)=>a+p.cad.outer.length,0);
   toast((out.length>1?out.length+" Teile erkannt":"Umriss erkannt")+(M.holes.length?" mit "+M.holes.length+" Loch/Löchern":""),2200);
@@ -1448,6 +1497,58 @@ function mergePrims(P, s){
   return Q;
 }
 
+/* ---- Einrasten: Kanten gerade, Maße und Radien auf Raster (Standard 0,5 mm) ---- */
+function primsPoly(P){ const out=[]; for (const q of P){ if (q.t==="L") out.push(q.a); else if (q.t==="C"){ for (let i=0;i<48;i++){ const a=i/48*2*Math.PI; out.push([q.c[0]+q.r*Math.cos(a), q.c[1]+q.r*Math.sin(a)]); } } else { const c=circle3(q.a,q.m,q.b); if (!c){ out.push(q.a); continue; }
+  const n=x=>{ while(x<0)x+=2*Math.PI; while(x>=2*Math.PI)x-=2*Math.PI; return x; }, A0=Math.atan2(q.a[1]-c.c[1],q.a[0]-c.c[0]), Am=Math.atan2(q.m[1]-c.c[1],q.m[0]-c.c[0]), A1=Math.atan2(q.b[1]-c.c[1],q.b[0]-c.c[0]);
+  const sp=n(Am-A0)<n(A1-A0)?n(A1-A0):-n(A0-A1); for (let k=0;k<12;k++){ const t=A0+sp*k/12; out.push([c.c[0]+c.r*Math.cos(t), c.c[1]+c.r*Math.sin(t)]); } } } return out; }
+function snapLoop(src, sE, g, log){
+  const P=src.map(q=>JSON.parse(JSON.stringify(q))), G=g*sE, TOL=0.2*sE, rnd=(v,ref)=>{ const t=ref+Math.round((v-ref)/G)*G; return Math.abs(t-v)<=TOL?t:v; };
+  const snapR=r=>{ const v=r/sE, t=Math.round(v/0.5)*0.5; return Math.abs(t-v)<=0.25&&t>0?t*sE:r; };
+  if (P.length===1 && P[0].t==="C"){ const r0=P[0].r, d=2*r0/sE, d5=Math.round(d*2)/2, d1=Math.round(d*10)/10, dn=Math.abs(d5-d)<=0.15?d5:d1; P[0].r=dn/2*sE; log.push("Ø"+String(dn).replace(".",",")); return P; }
+  const ang=q=>Math.atan2(q.b[1]-q.a[1],q.b[0]-q.a[0]), lim=1.5*Math.PI/180;
+  const H=[], Vv=[];
+  P.forEach(q=>{ if (q.t!=="L") return; const a=Math.abs(ang(q)); if (Math.min(a,Math.PI-a)<lim){ const y=(q.a[1]+q.b[1])/2; q.a[1]=q.b[1]=y; q.ax="h"; H.push(q); } else if (Math.abs(a-Math.PI/2)<lim){ const x=(q.a[0]+q.b[0])/2; q.a[0]=q.b[0]=x; q.ax="v"; Vv.push(q); } });
+  if (H.length){ const ref=Math.min(...H.map(q=>q.a[1])); H.forEach(q=>{ const y=rnd(q.a[1],ref); q.a[1]=q.b[1]=y; }); }
+  if (Vv.length){ const ref=Math.min(...Vv.map(q=>q.a[0])); Vv.forEach(q=>{ const x=rnd(q.a[0],ref); q.a[0]=q.b[0]=x; }); }
+  const n=P.length, isx=(p1,p2,p3,p4)=>{ const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]); if (Math.abs(d)<1e-9) return null; const t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d; return [p1[0]+t*(p2[0]-p1[0]), p1[1]+t*(p2[1]-p1[1])]; };
+  const foot=(c,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L2=dx*dx+dy*dy||1, t=((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L2; return [a[0]+t*dx, a[1]+t*dy]; };
+  const offL=(q,c,r)=>{ const dx=q.b[0]-q.a[0], dy=q.b[1]-q.a[1], L=Math.hypot(dx,dy)||1; let nx=-dy/L, ny=dx/L; const f=foot(c,q.a,q.b); if ((c[0]-f[0])*nx+(c[1]-f[1])*ny<0){ nx=-nx; ny=-ny; } return [[q.a[0]+nx*r,q.a[1]+ny*r],[q.b[0]+nx*r,q.b[1]+ny*r]]; };
+  let nr=0; const weg=new Set();
+  for (let i=0;i<n;i++){ const A=P[i]; if (A.t!=="L"||weg.has(i)) continue;
+    let j=(i+1)%n, k=0; const run=[]; while (P[j].t==="A" && k<5){ run.push(j); j=(j+1)%n; k++; }
+    const C=P[j]; if (C.t!=="L" || j===i) continue;
+    if (!run.length){ const x=isx(A.a,A.b,C.a,C.b); if (x && Math.hypot(x[0]-A.b[0],x[1]-A.b[1])<3*sE){ A.b=x; C.a=x.slice(); } continue; }
+    // Ecke mit einem oder mehreren Bögen: durch EINEN tangentialen Bogen ersetzen
+    let best=null, bl=-1; for (const ri of run){ const q=P[ri], c=circle3(q.a,q.m,q.b); if (!c) continue; const l=Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]); if (l>bl){ bl=l; best=c; } }
+    if (!best) continue; const r=snapR(best.r), B=P[run[0]], E=P[run[run.length-1]];
+    const ref=[(B.a[0]+E.b[0])/2*0.5+best.c[0]*0.5, (B.a[1]+E.b[1])/2*0.5+best.c[1]*0.5];
+    const o1=offL(A,ref,r), o2=offL(C,ref,r), c=isx(o1[0],o1[1],o2[0],o2[1]); if (!c || Math.hypot(c[0]-ref[0],c[1]-ref[1])>4*sE) continue;
+    const t1=foot(c,A.a,A.b), t2=foot(c,C.a,C.b), x=isx(A.a,A.b,C.a,C.b); if (!x) continue;
+    const dm=[x[0]-c[0],x[1]-c[1]], Lm=Math.hypot(dm[0],dm[1])||1;
+    A.b=t1; C.a=t2; B.a=t1.slice(); B.b=t2.slice(); B.m=[c[0]+dm[0]/Lm*r, c[1]+dm[1]/Lm*r];
+    run.slice(1).forEach(ri=>weg.add(ri)); if (run.length>1 || Math.abs(r-best.r)>1e-6) nr++; }
+  if (weg.size){ const K=P.filter((q,i)=>!weg.has(i)); P.length=0; P.push(...K); }
+  const n2=P.length;
+  // restliche Lücken schließen
+  for (let i=0;i<n2;i++){ const A=P[i], B=P[(i+1)%n2]; if (A.t==="C"||B.t==="C") continue; if (Math.hypot(A.b[0]-B.a[0],A.b[1]-B.a[1])>1e-6){ if (B.t==="L") B.a=A.b.slice(); else { const c=circle3(A.b,B.m,B.b); if (c) B.a=A.b.slice(); else A.b=B.a.slice(); } } }
+  P.forEach(q=>delete q.ax);
+  log.kanten=(log.kanten||0)+H.length+Vv.length; log.radien=(log.radien||0)+nr;
+  return P;
+}
+function snapParts(){
+  const parts=allParts().filter(p=>p.cad); if (!parts.length){ toast("Erst „Umriss auto“ tippen"); return; }
+  const undo=parts.every(p=>p.cadRaw);
+  if (undo){ parts.forEach(p=>{ p.cad=p.cadRaw; delete p.cadRaw; p.outline=primsPoly(p.cad.outer); p.holes=p.cad.holes.map(primsPoly); }); toast("Einrasten zurückgenommen"); }
+  else {
+    const f=(M.camH&&M.h)?(M.camH-M.h)/M.camH:1, sE=M.scale/f, log=[];
+    parts.forEach(p=>{ p.cadRaw=p.cadRaw||JSON.parse(JSON.stringify(p.cad)); p.cad={outer:snapLoop(p.cad.outer,sE,0.5,log), holes:p.cad.holes.map(h=>snapLoop(h,sE,0.5,log))}; p.outline=primsPoly(p.cad.outer); p.holes=p.cad.holes.map(primsPoly); });
+    const tx=[]; if (log.kanten) tx.push(log.kanten+" Kanten gerade"); if (log.radien) tx.push(log.radien+" Radien gerundet"); if (log.length) tx.push("Bohrung "+[...new Set(log)].join(", "));
+    toast("Eingerastet (0,5-mm-Raster): "+(tx.length?tx.join(", "):"nichts zu ändern")+". Nochmal tippen = zurück.",4000);
+  }
+  if (M.parts){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; }
+  $("mSnap").classList.toggle("on", !undo); saveMeas(); drawM(); updMeasList();
+}
+
 /* ---- Export: DXF, SVG, CSV, ZIP ---- */
 function arcPtsMM(A){ // Bogen a→m→b als Punktfolge (für SVG und Ausdehnung)
   const c=circle3(A.a,A.m,A.b); if (!c) return [A.a,A.m,A.b];
@@ -1515,6 +1616,7 @@ function measCSV(){
   M.items.forEach((it,i)=>{ const v=itemValue(it); rows.push([i+1,v.lab,v.txt]); });
   if (allParts().length>1) allParts().forEach((p,k)=>{ const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); rows.push(["T"+(k+1),"Teil "+(k+1),fmt(Math.max(...xs)-Math.min(...xs))+" x "+fmt(Math.max(...ys)-Math.min(...ys))+" mm"]); });
   { const sh=sideHeight(); if (sh) rows.push(["H","Teilhöhe (Foto "+sh.src+")",fmt(sh.h)+" mm"]); }
+  { const ar=avgRows(); if (ar.length){ rows.push([]); ar.forEach(t=>rows.push(["MW",t])); } }
   if (M.cmp) { rows.push([]); cmpRows().forEach(t=>rows.push(["SI",t])); }
   rows.push([],["Höhe Messebene (mm)",M.h||0],["Kamerahöhe (mm)",M.camH?Math.round(M.camH):"unbekannt"],["Quelle",M.plate?"Messplatte 250":"Referenz: "+REFS[M.ref].n]);
   return "﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
@@ -1570,11 +1672,14 @@ async function buildPackage(){
     const b=p.name.replace(/\.[^.]+$/,""), sh=shapesMM();
     files.push({name:"messung/"+b+"_messwerte.csv", data:measCSV()});
     if (sh.length){ files.push({name:"messung/"+b+".dxf", data:toDXF(sh)}); files.push({name:"messung/"+b+".svg", data:toSVG(sh)}); }
-    const parts=allParts(), hs=sideHeight(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, dxf_gesamt:sh.length?"messung/"+b+".dxf":null, teile:[]};
+    const parts=allParts(), hs=sideHeight(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, dxf_gesamt:sh.length?"messung/"+b+".dxf":null, vorgabe:{modus:S.prefs.fModus||null, spiel:+(S.prefs.fSpiel??0.3)}, teile:[]};
     parts.forEach((pp,k)=>{ const ps=partShapes(pp,0), bb=bboxOf(ps), nm="messung/"+b+"_teil"+(k+1)+".dxf"; files.push({name:nm, data:toDXF(ps)}); fj.teile.push({name:part+(parts.length>1?"_"+(k+1):""), dxf:nm, breite_mm:+(bb[2]-bb[0]).toFixed(2), tiefe_mm:+(bb[3]-bb[1]).toFixed(2), loecher:(pp.holes||[]).length}); });
     if (parts.length) files.push({name:"fusion.json", data:JSON.stringify(fj,null,1)});
     const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
   }
+  // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
+  if (M.photo && M.base) saveMeas();
+  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, teil:S.prefs.part||"", fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
@@ -1657,10 +1762,34 @@ async function renderArch(){
 async function openArchTeil(id){
   const t=await aGet(id); if (!t) return; ARCH.cur=t;
   $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||"";
-  $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.nr+'">Löschen</button></div></div></div>').join("");
+  $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn primary" data-o="'+v.zipId+'">Öffnen</button><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.nr+'">Löschen</button></div></div></div>').join("");
   $("atVers").querySelectorAll("[data-z]").forEach(b=>b.onclick=async()=>{ const v=t.versionen.find(x=>x.zipId===b.dataset.z), blob=await fGet(v.zipId); if (!blob){ toast("Datei fehlt"); return; } await shareFiles([new File([blob],v.datei||"paket.zip",{type:"application/zip"})],"Paket"); });
+  $("atVers").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>archOpen(t,b.dataset.o));
   $("atVers").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{ const nr=+b.dataset.d; if (!confirm("Version "+nr+" von „"+t.name+"“ löschen?")) return; const v=t.versionen.find(x=>x.nr===nr); t.versionen=t.versionen.filter(x=>x.nr!==nr); await fDel(v.zipId); if (!t.versionen.length){ await aDel(t.id); $("archTeil").hidden=true; renderArch(); return; } t.geaendert=new Date().toISOString(); await aPut(t); openArchTeil(t.id); });
   $("archTeil").hidden=false;
+}
+async function archOpen(t,zipId){ // Version aus dem Archiv wieder in die App laden
+  const blob=await fGet(zipId); if (!blob){ toast("Datei fehlt"); return; }
+  if (S.photos.length && !confirm("Aktuelle Fotos ("+S.photos.length+") werden ersetzt. Weiter?")) return;
+  let z; try { z=await unzipStore(blob); } catch(err){ toast(err.message,3500); return; }
+  let st=null; try { if (z["zustand.json"]) st=JSON.parse(new TextDecoder().decode(z["zustand.json"])); } catch(e){}
+  const info=new Map(st?st.fotos.map(f=>[f.name,f]):[]);
+  S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null;
+  S.prefs.part=t.name; savePrefs(); $("partStart").value=t.name;
+  toast("Wird geöffnet …",1500);
+  for (const [nm,data] of Object.entries(z)){
+    if (!nm.startsWith("fotos/")) continue;
+    const name=nm.slice(6), f=info.get(name)||{}, ext=(name.split(".").pop()||"jpg").toLowerCase();
+    const vk=f.view||(VIEWS.find(v=>name.includes("_"+v.k))||VIEWS[0]).k, vv=VIEWS.find(v=>v.k===vk)||VIEWS[0];
+    const file=new File([data],name,{type:ext==="png"?"image/png":"image/jpeg"});
+    const photo={id:Date.now()+Math.random(), blob:file, url:URL.createObjectURL(file), view:vv.k, viewN:f.viewN||vv.n, name, check:null, w:0, h:0, imported:true, meas:f.meas||undefined};
+    S.photos.push(photo);
+    try { await quickCheck(photo); } catch(err){ photo.check={verdict:"bad",items:[["bad","Bild konnte nicht gelesen werden: "+err.message]]}; }
+  }
+  if (!S.photos.length){ toast("Keine Fotos im Paket"); return; }
+  await closeArchTeil(); $("arch").hidden=true;
+  updThumb(); renderGallery(); $("gallery").hidden=false;
+  toast(st?"Geöffnet. Foto antippen → Messen: Umriss und Maße sind wieder da.":"Geöffnet (altes Paket: nur Fotos, Messung neu machen).",4000);
 }
 async function closeArchTeil(){
   const t=ARCH.cur; if (t){ t.name=$("atName").value.trim()||t.name; t.ort=$("atOrt").value.trim(); t.material=$("atMat").value.trim(); t.druckzeit=$("atZeit").value.trim(); t.notiz=$("atNotiz").value.trim(); await aPut(t); }
@@ -1735,6 +1864,39 @@ $("refFile").onchange=async e=>{
 
 
 /* ---- Messkarte automatisch ---- */
+/* ---- Kalibrier-Assistent: Messkarte auf der Platte ---- */
+function kalInfo(){ const k=+S.prefs.kal||1; $("kalInfo").textContent=k===1?"nicht kalibriert":"Faktor "+k.toFixed(4).replace(".",",")+" ("+(k>=1?"+":"")+((k-1)*100).toFixed(2).replace(".",",")+" %)"+(S.prefs.kalDat?", "+dDE(S.prefs.kalDat):""); $("setMkD").value=+(S.prefs.mkD??0.8); }
+function minRect(P){ // kleinstes umschließendes Rechteck: [lange Seite, kurze Seite]
+  const ev=a=>{ const c=Math.cos(a), s=Math.sin(a); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for (const p of P){ const x=c*p[0]+s*p[1], y=-s*p[0]+c*p[1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } return [x1-x0,y1-y0]; };
+  let best=0, bA=1e18; for (let a=0;a<Math.PI/2;a+=Math.PI/360){ const r=ev(a), A=r[0]*r[1]; if (A<bA){ bA=A; best=a; } }
+  for (let st=Math.PI/720; st>1e-5; st/=2) for (const d of [-st,st]){ const r=ev(best+d), A=r[0]*r[1]; if (A<bA){ bA=A; best+=d; } }
+  const r=ev(best); return [Math.max(...r), Math.min(...r)];
+}
+$("kalGo").onclick=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
+$("kalReset").onclick=()=>{ delete S.prefs.kal; delete S.prefs.kalDat; savePrefs(); kalInfo(); toast("Kalibrierung zurückgesetzt"); };
+$("setMkD").onchange=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } };
+$("kalFile").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if (!f) return;
+  const photo={id:"kal", blob:f, url:URL.createObjectURL(f), view:"oben", viewN:"Kalibrierung", name:"Kalibrierung.jpg", check:null, imported:true};
+  $("settings").hidden=true; S.kalOff=true;
+  const fertig=()=>{ S.kalOff=false; URL.revokeObjectURL(photo.url); $("meas").hidden=true; M.photo=null; M.parts=null; M.outline=null; $("settings").hidden=false; kalInfo(); };
+  try {
+    M.photo=null; await openMeasurePlate(photo);
+    if (M.photo!==photo){ fertig(); return; }
+    M.h=+(S.prefs.mkD??0.8); $("mH").value=M.h; toast("Karte wird gesucht …",1500);
+    await new Promise(r=>setTimeout(r,80)); autoOutline();
+    const parts=allParts(); if (!parts.length){ toast("Keine Karte gefunden. Karte muss sich farblich von der grünen Platte abheben.",4000); await new Promise(r=>setTimeout(r,1500)); fertig(); return; }
+    let P=null, A=0; parts.forEach(pp=>{ const Q=pp.outline.map(mm), a=Math.abs(polyArea(Q)); if (a>A){ A=a; P=Q; } });
+    const [L,B]=minRect(P), [sL,sB]=mkDim().slice().sort((a,b)=>b-a), kL=sL/L, kB=sB/B, k=(kL+kB)/2;
+    const f2=v=>v.toFixed(2).replace(".",","), pc=v=>(v>=1?"+":"")+((v-1)*100).toFixed(2).replace(".",",")+" %";
+    S.kalLast={L,B,kL,kB,k};
+    if (Math.abs(k-1)>0.03 || Math.abs(kL-kB)>0.01){ toast("Messung unsicher: gemessen "+f2(L)+" × "+f2(B)+" mm, Soll "+f2(sL)+" × "+f2(sB)+". Karte richtig erkannt? Bitte neu fotografieren.",6000); await new Promise(r=>setTimeout(r,2500)); fertig(); return; }
+    drawM(); await new Promise(r=>setTimeout(r,300));
+    const txt="Gemessen: "+f2(L)+" × "+f2(B)+" mm\nSoll (Messkarte): "+f2(sL)+" × "+f2(sB)+" mm\n\nKorrektur: "+pc(k)+" (lang "+pc(kL)+", kurz "+pc(kB)+")"+(Math.abs(kL-kB)>0.003?"\nHinweis: lang/kurz weichen ab. Karte um 90° drehen und nochmal prüfen.":"")+(M.camH?"":"\nHöhenklotz nicht im Bild: Kartendicke nicht berücksichtigt.")+"\n\nÜbernehmen?";
+    if (confirm(txt)){ S.prefs.kal=+k.toFixed(5); S.prefs.kalDat=new Date().toISOString(); savePrefs(); toast("Kalibrierung gespeichert: "+pc(k),3000); }
+  } catch(err){ toast("Fehler: "+err.message,4000); }
+  fertig();
+};
 function klotzDim(){ const p=S.prefs; return [+(p.klH||40), +(p.klM||22)]; }
 function mkDim(){ const p=S.prefs; return [+(p.mkW||85.6), +(p.mkH||54)]; }
 function detectCard(src){
@@ -1750,7 +1912,7 @@ const saveMk=()=>{ const w=+$("mkW").value, h=+$("mkH").value; if (w>50&&w<120) 
 $("mkW").onchange=saveMk; $("mkH").onchange=saveMk;
 
 $("setMkW").value=mkDim()[0]; $("setMkH").value=mkDim()[1];
-$("setKlH").value=klotzDim()[0]; $("setKlM").value=klotzDim()[1];
+kalInfo(); $("setKlH").value=klotzDim()[0]; $("setKlM").value=klotzDim()[1];
 $("setKlH").onchange=$("setKlM").onchange=()=>{ const h=+$("setKlH").value, m=+$("setKlM").value; if (h>30&&h<50) S.prefs.klH=h; if (m>15&&m<30) S.prefs.klM=m; savePrefs(); $("setKlH").value=klotzDim()[0]; $("setKlM").value=klotzDim()[1]; };
 $("setMkW").onchange=$("setMkH").onchange=()=>{ $("mkW").value=$("setMkW").value; $("mkH").value=$("setMkH").value; saveMk(); };
 
@@ -1805,6 +1967,7 @@ function findHoles(){
   saveMeas(); drawM(); updMeasList();
   toast(circ.length ? circ.length+" Bohrung"+(circ.length>1?"en":"")+" gefunden" : "Keine runden Löcher gefunden", 2500);
 }
+$("mSnap").onclick=snapParts;
 $("mHoles").onclick=()=>{ toast("Bohrungen werden gesucht …",1200); setTimeout(findHoles,50); };
 
 // Soll-Ist-Vergleich zweier Umrisse (beide in Platten-mm)
@@ -1832,23 +1995,37 @@ function compareOutlines(soll, ist){
   const mean=dev.reduce((a,b)=>a+b,0)/dev.length, maxAbs=dev.reduce((a,b)=>Math.max(a,Math.abs(b)),0);
   // Soll in Ist-Koordinaten zurückrechnen (für die Anzeige)
   const ia=-best.a, sollInIst=S0.map(p=>{ const q=[p[0]-t[0],p[1]-t[1]], c=Math.cos(ia), s=Math.sin(ia); return [c*q[0]-s*q[1]+ci[0], s*q[0]+c*q[1]+ci[1]]; });
-  return {bs, bi, As, Ai, scale:(Math.sqrt(Ai/As)-1)*100, mean, maxAbs, fit:best.e, rot:best.a*180/Math.PI, sollInIst};
+  // Farbkarte: Abweichung an Punkten der Ist-Kontur (in Ist-Koordinaten)
+  const heat=sample(ist,300).map(p=>{ const q=tf([p[0]-ci[0],p[1]-ci[1]],best.a,t), d=segDist(q,S0); return [p[0],p[1],inPoly(q,S0)?-d:d]; });
+  return {bs, bi, As, Ai, scale:(Math.sqrt(Ai/As)-1)*100, mean, maxAbs, fit:best.e, rot:best.a*180/Math.PI, sollInIst, heat};
 }
-function mmToBase(Q){ let P=Q; if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(Q[0]-M.nadir[0])/f, M.nadir[1]+(Q[1]-M.nadir[1])/f]; } return [(P[0]-M.x0)*M.scale, (P[1]-M.y0)*M.scale]; }
-$("mCmp").onclick=()=>{
+function heatCol(d){ const a=Math.abs(d); return a<=0.2?"#2fd27a":a<=0.5?"#ffd23f":d>0?"#ff4b4b":"#4b8bff"; }
+function mmToBase(Q){ const k=kalF(), c=PLATE/2; if (k!==1) Q=[c+(Q[0]-c)/k, c+(Q[1]-c)/k]; let P=Q; if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(Q[0]-M.nadir[0])/f, M.nadir[1]+(Q[1]-M.nadir[1])/f]; } return [(P[0]-M.x0)*M.scale, (P[1]-M.y0)*M.scale]; }
+$("mCmp").onclick=async()=>{
   if (!M.outline){ toast("Erst „Umriss auto“ für dieses Foto (Ist = Druck)",3000); return; }
   const others=S.photos.filter(p=>p!==M.photo && p.meas && p.meas.outlineMM);
-  if (!others.length){ toast("Erst beim Original-Foto „Umriss auto“ machen, dann hier vergleichen",3500); return; }
   const sel=$("cmpSel"); sel.innerHTML=""; others.forEach(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent=p.name.replace(/\.jpe?g$/i,""); sel.appendChild(o); });
+  let arch=[]; try { arch=await aAll(); } catch(e){}
+  arch.sort((a,b)=>(b.geaendert||"").localeCompare(a.geaendert||"")).forEach(t=>t.versionen.slice().reverse().forEach(v=>{ const o=document.createElement("option"); o.value="a:"+v.zipId; o.textContent="Archiv: "+t.name+" V"+v.nr; sel.appendChild(o); }));
+  if (!sel.options.length){ toast("Kein Original da: erst beim Original „Umriss auto“ oder es ins Archiv legen",3500); return; }
   $("cmpBar").hidden=false; requestAnimationFrame(()=>{ sizeM(); drawM(); });
 };
+async function archSoll(zipId){ // Original-Umriss (mm) aus einer Archiv-Version holen
+  const blob=await fGet(zipId); if (!blob) return null;
+  const z=await unzipStore(blob); if (!z["zustand.json"]) return null;
+  const st=JSON.parse(new TextDecoder().decode(z["zustand.json"]));
+  const f=st.fotos.find(x=>x.meas && x.meas.outlineMM); return f?{name:f.name, outlineMM:f.meas.outlineMM}:null;
+}
 $("cmpX").onclick=()=>{ $("cmpBar").hidden=true; M.cmp=null; requestAnimationFrame(()=>{ sizeM(); drawM(); updMeasList(); }); };
-$("cmpGo").onclick=()=>{
-  const p=S.photos.find(x=>String(x.id)===$("cmpSel").value); if (!p) return;
+$("cmpGo").onclick=async()=>{
+  const v=$("cmpSel").value; let soll=null, nm="";
+  if (v.startsWith("a:")){ try { const a=await archSoll(v.slice(2)); if (a){ soll=a.outlineMM; nm=$("cmpSel").selectedOptions[0].textContent; } } catch(e){}
+    if (!soll){ toast("In dieser Archiv-Version ist kein Umriss gespeichert (altes Paket)",3500); return; } }
+  else { const p=S.photos.find(x=>String(x.id)===v); if (!p) return; soll=p.meas.outlineMM; nm=p.name.replace(/\.jpe?g$/i,""); }
   toast("Vergleiche …",1200);
   setTimeout(()=>{
-    const r=compareOutlines(p.meas.outlineMM, M.outline.map(mm));
-    M.cmp={name:p.name.replace(/\.jpe?g$/i,""), ...r, pts:r.sollInIst.map(mmToBase)};
+    const r=compareOutlines(soll, M.outline.map(mm));
+    M.cmp={name:nm, ...r, pts:r.sollInIst.map(mmToBase), hpts:r.heat.map(h=>[...mmToBase(h),h[2]])};
     saveMeas(); drawM(); updMeasList();
   },50);
 };
@@ -1862,8 +2039,9 @@ function cmpRows(){
     "Höhe: Soll "+fmt(c.bs[1])+" / Ist "+fmt(c.bi[1])+" mm → "+sg(dy)+" mm ("+sg(dy/c.bs[1]*100)+" %)",
     "Maßstab aus Fläche: "+sg(c.scale)+" % ("+(Math.abs(c.scale)<0.05?"praktisch gleich":c.scale<0?"Druck kleiner, Schrumpf":"Druck größer")+")",
     "Kontur: im Mittel "+sg(c.mean)+" mm, größte Abweichung "+f(c.maxAbs)+" mm",
+    (c.heat?"Im Toleranzband ±0,2 mm: "+Math.round(c.heat.filter(h=>Math.abs(h[2])<=0.2).length/c.heat.length*100)+" % der Kontur (grün ≤ 0,2 · gelb ≤ 0,5 · rot zu groß · blau zu klein)":""),
     (c.fit>0.6?"Achtung: Umrisse passen schlecht aufeinander ("+f(c.fit)+" mm). Gleiche Seite fotografiert?":"Passgenauigkeit "+f(c.fit)+" mm")
-  ];
+  ].filter(Boolean);
 }
 
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
