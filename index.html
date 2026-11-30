@@ -180,8 +180,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
+    <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.1</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.2</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -189,7 +190,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.1</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.2</small>
   <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1065,7 +1066,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.1";
+const APP_VER="2.2";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1127,9 +1128,9 @@ async function openMeasurePlate(photo){
   const r=analyze(toGray(x,W,H),W,H,{tol:1});
   if (!r.fit){ toast("Platte nicht erkannt – Messen geht hier nicht",3000); return; }
   const f=src.W/W, S=[[f,0,0],[0,f,0],[0,0,1]], Hs=mul3(S,r.fit.H);
-  // Kamerahöhe aus dem Höhenklotz (40 mm hoch, Marker 22 mm)
+  // Kamerahöhe aus dem Höhenklotz (Soll 40 mm hoch, Marker 22 mm; nachgemessene Werte aus den Einstellungen)
   let camH=null; const km=r.markers.find(m=>m.id===KLOTZ);
-  if (km){ const q=km.c.map(p=>ap(r.fit.Hi,p)); let s=0; for (let i=0;i<4;i++) s+=Math.hypot(q[(i+1)%4][0]-q[i][0],q[(i+1)%4][1]-q[i][1]); const kk=(s/4)/22; if (kk>1.005) camH=40*kk/(kk-1); }
+  if (km){ const q=km.c.map(p=>ap(r.fit.Hi,p)); let s=0; for (let i=0;i<4;i++) s+=Math.hypot(q[(i+1)%4][0]-q[i][0],q[(i+1)%4][1]-q[i][1]); const kk=(s/4)/klotzDim()[1]; if (kk>1.005) camH=klotzDim()[0]*kk/(kk-1); }
   const nadir=ap(r.fit.Hi,[W/2,H/2]);
   const scale=Math.min(6, Math.max(3, r.pxmm*0.9));
   const base=rectify(src,Hs,0,0,PLATE,PLATE,scale);
@@ -1734,6 +1735,7 @@ $("refFile").onchange=async e=>{
 
 
 /* ---- Messkarte automatisch ---- */
+function klotzDim(){ const p=S.prefs; return [+(p.klH||40), +(p.klM||22)]; }
 function mkDim(){ const p=S.prefs; return [+(p.mkW||85.6), +(p.mkH||54)]; }
 function detectCard(src){
   const g=toGray(src.x, src.W, src.H), mk=detect(g, src.W, src.H, {tol:1, minS:12}).filter(m=>CARD.mk[m.id]);
@@ -1748,6 +1750,8 @@ const saveMk=()=>{ const w=+$("mkW").value, h=+$("mkH").value; if (w>50&&w<120) 
 $("mkW").onchange=saveMk; $("mkH").onchange=saveMk;
 
 $("setMkW").value=mkDim()[0]; $("setMkH").value=mkDim()[1];
+$("setKlH").value=klotzDim()[0]; $("setKlM").value=klotzDim()[1];
+$("setKlH").onchange=$("setKlM").onchange=()=>{ const h=+$("setKlH").value, m=+$("setKlM").value; if (h>30&&h<50) S.prefs.klH=h; if (m>15&&m<30) S.prefs.klM=m; savePrefs(); $("setKlH").value=klotzDim()[0]; $("setKlM").value=klotzDim()[1]; };
 $("setMkW").onchange=$("setMkH").onchange=()=>{ $("mkW").value=$("setMkW").value; $("mkH").value=$("setMkH").value; saveMk(); };
 
 /* ========== Version 1.7: Zoom-Tipp, Bohrungen, Soll-Ist ========== */
