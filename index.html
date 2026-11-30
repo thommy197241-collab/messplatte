@@ -192,7 +192,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.4</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.5</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.4</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.5</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -723,6 +723,7 @@ function evaluate(r, t){
     add("mk","Marker "+nm+"/4","bad", nm===0?"Platte ins Bild bringen":"Alle 4 Eck-Marker ins Bild", nm===0?"Die vier schwarzen Ecken müssen sichtbar sein":"Mindestens 3 von 4 Ecken müssen erkannt werden");
   } else {
     add("mk","Marker "+nm+"/4", nm===4?"ok":"warn", null);
+    if (r.pl) add("pl", r.pl.size===150?"Kleine Platte":"Platte 250", "ok", null);
     // Abstand
     let st="ok", h=null, sub=null;
     if (!r.inside) { st="bad"; h="Zu nah – etwas höher gehen"; sub="Die Platte ist am Rand abgeschnitten"; }
@@ -868,7 +869,7 @@ function loop(){
   const g0=toGray(pctx,W,H); let r=analyze(g0,W,H,{rgba:toGray.rgba});
   if (r.ctr && S.lastCtr) S.motion=Math.hypot(r.ctr[0]-S.lastCtr[0],r.ctr[1]-S.lastCtr[1])/W; else S.motion=r.ctr?0:S.motion;
   S.lastCtr=r.ctr||null;
-  r=smoothRes(r,t); S.res=r;
+  r=smoothRes(r,t); S.res=r; plateWatch(r);
   const ev=stabilize(evaluate(r,t),t); draw(r,ev); renderUI(ev);
   if (!ev.ok) { S.okSince=0; if (t-S.lastShot>1500) S.armed=true; setRing(0); return; }
   if (!S.auto || !S.armed) { setRing(0); return; }
@@ -1124,7 +1125,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.4";
+const APP_VER="2.5";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -2051,20 +2052,36 @@ $("setMkW").onchange=$("setMkH").onchange=()=>{ $("mkW").value=$("setMkW").value
 
 /* ========== Version 1.7: Zoom-Tipp, Bohrungen, Soll-Ist ========== */
 // Zoom-Tipp: Seitenwände kippen im Bild um h·r/H nach außen (r = Abstand zur Bildmitte, H = Kamerahöhe)
-const CAMH={1:257, 2:514}; // mm, Platte füllt ~90 % der kurzen Bildseite (iPhone Hauptkamera 24 mm KB)
+const CAMH={1:257, 2:514}; // mm bei Platte 250, Platte füllt ~90 % der kurzen Bildseite (iPhone Hauptkamera 24 mm KB)
 function zoomTip(){
-  const el=$("zoomTip"), v=$("partHeight").value.trim(), h=+v.replace(",",".");
+  const el=$("zoomTip"), v=$("partHeight").value.trim(), h=+v.replace(",","."), pl=S.prefs.platte||250, k=pl/250;
   try { S.prefs.partH=v; savePrefs(); } catch(e){}
-  if (!v || !(h>=0)){ el.textContent="Mit der Teilhöhe sage ich dir, ob 1× oder 2× Zoom besser ist."; return; }
-  const e1=h*100/CAMH[1], e2=h*100/CAMH[2], f=x=>x.toFixed(1).replace(".",",");
+  const cm=z=>{ const c=CAMH[z]*k/10; return Math.round(c-2)+"–"+Math.round(c+3); };
+  const pn = pl===150 ? "kleine Platte 150" : "Platte 250";
   let rec, why;
-  if (h<=3){ rec=1; why="Flaches Teil: 1× reicht, du bist näher dran und hältst ruhiger."; }
+  if (pl===150){
+    rec=2; why="Mit 1× müsstest du so nah ran, dass die Kamera nicht mehr scharf stellt.";
+    if (v && h>40) why+=" Hohes Teil: Höhe beim Messen eintragen.";
+  } else if (!v || !(h>=0)){ el.textContent="Platte 250 eingestellt. Mit der Teilhöhe sage ich dir, ob 1× oder 2× Zoom besser ist."; return; }
+  else if (h<=3){ rec=1; why="Flaches Teil: 1× reicht, du bist näher dran und hältst ruhiger."; }
   else if (h<=60){ rec=2; why="Mit 2× kippen die Seitenwände nur halb so stark wie mit 1×."; }
   else { rec=2; why="Hohes Teil: 2× nehmen und die Höhe beim Messen eintragen. Noch besser: Kante einzeln von der Seite fotografieren."; }
-  el.innerHTML="Empfehlung: <b>"+rec+"× Zoom</b>, ca. "+(rec===1?"25–30":"50–55")+" cm über der Platte. "+why+" Seitenwand-Kippen am Plattenrand: 1× "+f(e1)+" mm, 2× "+f(e2)+" mm.";
+  const f=x=>x.toFixed(1).replace(".",","), tip = v&&h>=0 ? " Seitenwand-Kippen am Plattenrand: 1× "+f(h*pl*0.4/CAMH[1]/k)+" mm, 2× "+f(h*pl*0.4/CAMH[2]/k)+" mm." : "";
+  el.innerHTML="Erkannt: "+pn+". Empfehlung: <b>"+rec+"× Zoom</b>, ca. "+cm(rec)+" cm über der Platte. "+why+tip;
   if (S.prefs.zoom!==rec){ S.prefs.zoom=rec; savePrefs(); const z=$("zoom"); if (z){ z.value=rec; $("zoomVal").textContent=rec.toFixed(1).replace(".",",")+"×"; } if (S.track) S.track.applyConstraints({advanced:[{zoom:rec}]}).catch(()=>{}); }
 }
 $("partHeight").value=S.prefs.partH||""; $("partHeight").oninput=zoomTip; zoomTip();
+// 2.5: Platte im Live-Bild erkennen und Zoom automatisch anpassen
+const PW={n:0, size:0};
+function plateWatch(r){
+  if (!r || !r.pl || !r.fit) { PW.n=0; return; }
+  const sz=r.pl.size, cur=S.prefs.platte||250;
+  if (sz===cur) { PW.n=0; return; }
+  if (PW.size!==sz) { PW.size=sz; PW.n=0; }
+  if (++PW.n<10) return;          // ca. 10 Bilder stabil, sonst kein Umschalten
+  PW.n=0; S.prefs.platte=sz; savePrefs(); zoomTip();
+  toast(sz===150 ? "Kleine Platte erkannt: Zoom "+S.prefs.zoom+"×, ca. "+Math.round(CAMH[2]*0.6/10)+" cm Abstand" : "Platte 250 erkannt: Zoom "+S.prefs.zoom+"×", 3000);
+}
 
 // Bohrungen: Löcher im Umriss als Kreise einpassen (Kasa-Fit), Lochabstände als Strecken
 function fitCircle(P){
