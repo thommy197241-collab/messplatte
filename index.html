@@ -83,6 +83,8 @@ video{object-fit:contain}
 .verdict.bad{background:var(--bad);color:#fff}
 .foot{display:flex;gap:8px;padding-top:12px}
 .foot .btn{flex:1}
+#meas .foot{flex-wrap:wrap}
+#meas .foot .btn{flex:1 1 28%;padding-left:6px;padding-right:6px}
 .btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
 label.row,div.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 label.row small,div.row small{display:block;color:var(--muted);font-size:12.5px}
@@ -124,6 +126,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #mList .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 #mList .mrow.cmp{color:#5ee8ff}
 #mList .mrow.avg{color:#b9f27c}
+.btn.warnbtn{border-color:#ffd23f;color:#ffd23f}
 #mList .mnote{color:var(--muted);margin:0}
 #cmpBar select{flex:1;min-width:0}
 #zoomTip{color:var(--muted);font-size:13px;margin:-4px 0 0}
@@ -182,11 +185,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <div class="row"><span>Kalibrierung<small id="kalInfo">nicht kalibriert</small><small>Messkarte flach in die Mitte der Platte legen (Höhenklotz mit ins Bild), Foto von oben machen, dann „Kalibrieren“ und das Foto wählen. Kartendicke:</small><span style="white-space:nowrap"><input type="number" id="setMkD" step="0.05" inputmode="decimal" style="width:64px"> mm</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" id="kalGo">Kalibrieren</button><button class="btn" id="kalReset">Zurücksetzen</button></span></div>
+    <label class="row"><span>5S-Bereiche<small>Je Zeile „Bereich: Farbe“. Farben: rot, gelb, grün, blau, orange, weiß, schwarz, grau, violett, braun</small><textarea id="setBer" rows="5" style="width:100%;margin-top:6px;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea></span></label>
+    <label class="row"><span>Bereich fürs nächste Teil<small>Farbe geht ins Paket, Archiv, Schattenbrett und 3MF</small></span><select id="setBerSel"></select></label>
     <label class="row"><span>Fusion-Vorgabe<small>Steht im Paket. Das Fusion-Skript stellt den Dialog damit schon ein.</small></span><select id="setFm"><option value="">in Fusion wählen</option><option>Nur Teil</option><option>Teil + Aufnahme</option><option>Nur Aufnahme</option><option value="Schattenbrett (alle Teile in einer Platte)">Schattenbrett</option><option>Köcher</option><option>Wandhalter</option><option>Clip</option></select></label>
     <label class="row"><span>Spiel je Seite (Fusion)<small>Luft zwischen Teil und Aufnahme/Halter</small></span><span style="white-space:nowrap"><input type="number" id="setFs" step="0.05" inputmode="decimal" style="width:70px"> mm</span></label>
+    <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.3</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.4</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -194,8 +200,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.3</small>
-  <p>Hilft dir, die 250-mm-Platte gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
+  <small id="verStart" style="color:var(--muted)">Version 2.4</small>
+  <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
     <li>Höhenklotz in eine Ecke des grünen Felds.</li>
@@ -248,15 +254,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
   <div id="mwrap"><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
   <div id="mList"></div>
-  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button></div>
+  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mBild">Maßbild</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button><button class="btn" id="m3mf">3MF</button></div>
 </section>
 
 <section id="arch" class="sheet" hidden style="z-index:36">
   <header><h2>Teile-Archiv <small id="archCount" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="archClose">Zurück</button></header>
+  <div id="bkBar" hidden style="background:#3a2f10;border:1px solid #ffd23f;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:center"><span id="bkTxt" style="flex:1;font-size:14px"></span><button class="btn primary" id="bkGo">Jetzt sichern</button></div>
   <input type="search" id="archSearch" placeholder="Suchen: Name, Ort, Material, Notiz" autocomplete="off">
   <div class="scroll" id="archList" style="margin-top:8px"></div>
-  <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Das Archiv liegt nur auf diesem iPhone, nichts geht ins Internet. Ab und zu „Sichern“ und die Datei in den Ordner „Scanner“ legen.</p>
-  <div class="foot"><button class="btn" id="archLoad">Laden</button><button class="btn primary" id="archBackup">Sichern</button></div>
+  <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Das Archiv liegt nur auf diesem iPhone, nichts geht ins Internet. Die App erinnert ans Sichern (Einstellungen). Beim Sichern im Teilen-Menü „In Dateien sichern“ → Ordner „Scanner“.</p>
+  <div class="foot"><button class="btn" id="archBrett">Schattenbrett</button><button class="btn" id="archLoad">Laden</button><button class="btn primary" id="archBackup">Sichern</button></div>
   <input type="file" id="archFile" accept=".zip,application/zip" hidden>
 </section>
 
@@ -265,6 +272,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="scroll">
     <label class="row"><span>Name</span><input type="text" id="atName" autocomplete="off"></label>
     <label class="row"><span>Ort in der Firma<small>z. B. Halle 2, Linie 4, Station 3</small></span><input type="text" id="atOrt" autocomplete="off"></label>
+    <label class="row"><span>5S-Bereich</span><select id="atBer"></select></label>
     <label class="row"><span>Material</span><input type="text" id="atMat" list="matList" autocomplete="off"></label>
     <label class="row"><span>Druckzeit</span><input type="text" id="atZeit" placeholder="z. B. 2h 15min" autocomplete="off"></label>
     <label class="row"><span>Notiz</span><input type="text" id="atNotiz" autocomplete="off"></label>
@@ -281,12 +289,41 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Speichern als</span><select id="asSel"></select></label>
     <label class="row"><span>Name</span><input type="text" id="asName" autocomplete="off"></label>
     <label class="row"><span>Ort in der Firma</span><input type="text" id="asOrt" autocomplete="off"></label>
+    <label class="row"><span>5S-Bereich</span><select id="asBer"></select></label>
     <label class="row"><span>Material</span><input type="text" id="asMat" list="matList" value="PETG" autocomplete="off"></label>
     <label class="row"><span>Druckzeit</span><input type="text" id="asZeit" placeholder="z. B. 2h 15min" autocomplete="off"></label>
     <label class="row"><span>Notiz zur Version</span><input type="text" id="asNotiz" autocomplete="off"></label>
     <p id="asInfo" style="color:var(--muted);font-size:13px;margin:0"></p>
   </div>
   <div class="foot"><button class="btn primary" id="asOk">Speichern</button></div>
+</section>
+<section id="s3mf" class="sheet" hidden style="z-index:38">
+  <header><h2>3MF für Bambu Studio</h2><button class="btn" id="s3Cancel">Abbrechen</button></header>
+  <div class="scroll">
+    <p style="color:var(--muted);font-size:13px;margin:0 0 6px">Ohne Fusion: einfache Teile direkt als 3MF. Für Halter, Griffmulde und Beschriftung weiter das Fusion-Paket nehmen.</p>
+    <label class="row"><span>Was</span><select id="s3Art"><option value="teil">Teil nachdrucken (Umriss × Höhe)</option><option value="aufnahme">Aufnahme / Negativform (Block mit Tasche)</option></select></label>
+    <label class="row"><span>Höhe Teil<small id="s3HQ"></small></span><span><input type="number" id="s3H" step="0.1" inputmode="decimal" style="width:80px"> mm</span></label>
+    <label class="row"><span>Spiel je Seite</span><span><input type="number" id="s3Sp" step="0.05" value="0.3" inputmode="decimal" style="width:80px"> mm</span></label>
+    <label class="row"><span>Rand / Boden / Taschentiefe</span><span style="white-space:nowrap"><input type="number" id="s3Rand" value="8" step="0.5" style="width:56px"> <input type="number" id="s3Boden" value="2" step="0.2" style="width:52px"> <input type="number" id="s3Tiefe" value="8" step="0.5" style="width:56px"></span></label>
+    <p id="s3Info" style="color:var(--muted);font-size:13px;margin:0"></p>
+  </div>
+  <div class="foot"><button class="btn primary" id="s3Ok">3MF erstellen</button></div>
+</section>
+
+<section id="brett" class="sheet" hidden style="z-index:37">
+  <header><h2>Schattenbrett planen</h2><button class="btn" id="brClose">Zurück</button></header>
+  <div class="scroll">
+    <p style="color:var(--muted);font-size:13px;margin:0 0 6px">Teile aus dem Archiv wählen (Anzahl). Die App ordnet sie platzsparend an und teilt auf mehrere Bretter, wenn das Druckbett zu klein ist.</p>
+    <div id="brList"></div>
+    <label class="row"><span>Drucker</span><select id="brBett"><option value="250">X2D (256 × 256)</option><option value="250 ">A1 (256 × 256)</option><option value="175">A1 mini (180 × 180)</option></select></label>
+    <label class="row"><span>Spiel / Abstand / Rand</span><span style="white-space:nowrap"><input type="number" id="brSp" value="0.5" step="0.1" style="width:52px"> <input type="number" id="brAb" value="6" step="1" style="width:48px"> <input type="number" id="brRand" value="8" step="1" style="width:48px"></span></label>
+    <label class="row"><span>Boden / Taschentiefe</span><span style="white-space:nowrap"><input type="number" id="brBoden" value="2" step="0.2" style="width:52px"> <input type="number" id="brTiefe" value="8" step="0.5" style="width:52px"> mm</span></label>
+    <label class="row"><span>5S-Bereich (Farbe)</span><select id="brBer"></select></label>
+    <button class="btn primary" id="brPlan" style="margin-top:8px">Anordnen</button>
+    <p id="brInfo" style="font-size:14px;margin:8px 0 0"></p>
+    <canvas id="brCv" style="width:100%;margin-top:8px;background:#0d1411;border-radius:10px"></canvas>
+  </div>
+  <div class="foot"><button class="btn" id="brFusion" disabled>Fusion-Paket</button><button class="btn primary" id="br3mf" disabled>3MF</button></div>
 </section>
 <input type="file" id="refFile" accept="image/*" hidden>
 <input type="file" id="impFile" accept="image/*" multiple hidden>
@@ -297,17 +334,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <script>
 "use strict";
 /* ---------- Platten-Daten (aus Messplatte_250.json / hoehenklotz.json) ---------- */
-const PLATE = 250;
-const MARK = {
-  10:[[6,6],[28,6],[28,28],[6,28]],
-  11:[[222,6],[244,6],[244,28],[222,28]],
-  12:[[222,222],[244,222],[244,244],[222,244]],
-  13:[[6,222],[28,222],[28,244],[6,244]]
+// Zwei Platten: groß 250 mm (Marker 10–13) und klein 150 mm (Marker 14–17, aus messplatte150.json)
+const PLATES = {
+  250:{size:250, name:"Messplatte 250", feld:[20,32,242,218], mk:{
+    10:[[6,6],[28,6],[28,28],[6,28]], 11:[[222,6],[244,6],[244,28],[222,28]],
+    12:[[222,222],[244,222],[244,244],[222,244]], 13:[[6,222],[28,222],[28,244],[6,244]]}},
+  150:{size:150, name:"Messplatte 150", feld:[5,26,145,124], mk:{
+    14:[[5,5],[21,5],[21,21],[5,21]], 15:[[129,5],[145,5],[145,21],[129,21]],
+    16:[[129,129],[145,129],[145,145],[129,145]], 17:[[5,129],[21,129],[21,145],[5,145]]}}
 };
-const FELD = [20,32,242,218];
+const MARK = Object.assign({}, PLATES[250].mk, PLATES[150].mk);
+const MARK_PL = {}; for (const k in PLATES) for (const id in PLATES[k].mk) MARK_PL[id]=PLATES[k];
 const KLOTZ = 20;
 // ArUco DICT_4X4_50, innere 4x4-Bits zeilenweise, 1 = weiß
-const PAT = {30:"0100010000010101",31:"0101011110110010",32:"1001111011001111",33:"1111000011001011",10:"1111100110010001",11:"0001000110100111",12:"0000111010110111",13:"0010101000001111",20:"1000011010001011"};
+const PAT = {14:"0010010010110001",15:"0010011000111110",16:"0100011001100101",17:"0110011000000000",30:"0100010000010101",31:"0101011110110010",32:"1001111011001111",33:"1111000011001011",10:"1111100110010001",11:"0001000110100111",12:"0000111010110111",13:"0010101000001111",20:"1000011010001011"};
 const PATB = {}; for (const k in PAT) PATB[k] = PAT[k].split("").map(Number);
 // Messkarte 85,6 × 54 mm (Marker 30–33, 13,2 mm, 3,5 mm vom Rand), Ecken TL TR BR BL
 const CARD = {W:85.6, H:54, mk:{30:[[3.5,3.5],[16.7,3.5],[16.7,16.7],[3.5,16.7]],31:[[68.9,3.5],[82.1,3.5],[82.1,16.7],[68.9,16.7]],32:[[68.9,37.3],[82.1,37.3],[82.1,50.5],[68.9,50.5]],33:[[3.5,37.3],[16.7,37.3],[16.7,50.5],[3.5,50.5]]}};
@@ -497,7 +537,9 @@ function toGray(ctx, W, H) {
 }
 function plateFit(markers) {
   const src=[], dst=[], ids=[];
-  for (const m of markers) if (MARK[m.id]) { ids.push(m.id); for (let i=0;i<4;i++){ src.push(MARK[m.id][i]); dst.push(m.c[i]); } }
+  const cnt=pl=>markers.filter(m=>MARK_PL[m.id]===pl).length;
+  const pl=cnt(PLATES[150])>cnt(PLATES[250])?PLATES[150]:PLATES[250];
+  for (const m of markers) if (MARK_PL[m.id]===pl) { ids.push(m.id); for (let i=0;i<4;i++){ src.push(MARK[m.id][i]); dst.push(m.c[i]); } }
   if (ids.length<3) return null;
   let H=homog(src,dst); if (!H) return null;
   let Hi=inv3(H);
@@ -512,7 +554,7 @@ function plateFit(markers) {
     }
   }
   let ss=0,n=0; for (let j=0;j<ids.length;j++){ if (ids[j]===dropped) continue; for (let i=0;i<4;i++){ const p=ap(Hi,dst[j*4+i]); ss+=(p[0]-src[j*4+i][0])**2+(p[1]-src[j*4+i][1])**2; n++; } }
-  return {H, Hi, ids, rms:Math.sqrt(ss/n), dropped, per};
+  return {H, Hi, ids, rms:Math.sqrt(ss/n), dropped, per, pl};
 }
 function localScale(H, P) {
   const a=ap(H,P), b=ap(H,[P[0]+1,P[1]]), c=ap(H,[P[0],P[1]+1]);
@@ -521,6 +563,7 @@ function localScale(H, P) {
 function analyze(g, W, H, opt) {
   const markers=detect(g,W,H,opt), r={W,H,markers,klotz:markers.some(m=>m.id===KLOTZ)};
   const fit=plateFit(markers); r.fit=fit; if (!fit) return r;
+  const PLATE=fit.pl.size, FELD=fit.pl.feld; r.pl=fit.pl;
   const corners=[[0,0],[PLATE,0],[PLATE,PLATE],[0,PLATE]].map(p=>ap(fit.H,p)); r.corners=corners;
   const xs=corners.map(p=>p[0]), ys=corners.map(p=>p[1]);
   const bx0=Math.min(...xs), bx1=Math.max(...xs), by0=Math.min(...ys), by1=Math.max(...ys);
@@ -1004,7 +1047,15 @@ $("galClear").onclick=()=>{
   const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
   S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
 };
-$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("setFm").value=S.prefs.fModus||""; $("setFs").value=+(S.prefs.fSpiel??0.3); $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("readyTone").checked=S.prefs.readyTone; $("settings").hidden=false; };
+$("setbtn").onclick=()=>{ $("partName").value=S.prefs.part; $("setBer").value=S.prefs.bereiche??BER_DEF.replace(/\\n/g,"\n"); berOptions($("setBerSel"),S.prefs.bereich); $("setFm").value=S.prefs.fModus||""; $("setFs").value=+(S.prefs.fSpiel??0.3); $("klotzReq").checked=S.prefs.klotzReq; $("levelReq").checked=S.prefs.levelReq; $("beep").checked=S.prefs.beep; $("readyTone").checked=S.prefs.readyTone; $("settings").hidden=false; };
+/* ---- 5S-Farben ---- */
+const FARBEN={rot:"#d62828",gelb:"#f2c200","grün":"#2a9d3f",gruen:"#2a9d3f",blau:"#1e6fd9",orange:"#f47c20","weiß":"#f2f2f2",weiss:"#f2f2f2",schwarz:"#222222",grau:"#8a8a8a",violett:"#7b3fb3",braun:"#7a4a21"};
+const BER_DEF="Instandhaltung: blau\nProduktion: grün\nQualität: gelb\nSicherheit: rot\nLogistik: orange";
+function bereiche(){ return (S.prefs.bereiche??BER_DEF).split("\n").map(z=>z.split(":")).filter(a=>a.length>=2&&a[0].trim()).map(([n,f])=>{ const fn=f.trim().toLowerCase(); return {name:n.trim(), farbe:fn, hex:FARBEN[fn]||"#8a8a8a"}; }); }
+function bereich(name){ return bereiche().find(b=>b.name===(name??S.prefs.bereich))||null; }
+function berOptions(sel,val){ sel.innerHTML='<option value="">keiner</option>'+bereiche().map(b=>'<option value="'+escH(b.name)+'">'+escH(b.name)+' ('+escH(b.farbe)+')</option>').join(""); sel.value=val||""; }
+$("setBer").onchange=()=>{ S.prefs.bereiche=$("setBer").value; savePrefs(); berOptions($("setBerSel"),S.prefs.bereich); };
+$("setBerSel").onchange=()=>{ S.prefs.bereich=$("setBerSel").value; savePrefs(); };
 $("setFm").onchange=()=>{ S.prefs.fModus=$("setFm").value; savePrefs(); };
 $("setFs").onchange=()=>{ const v=+$("setFs").value; if (v>=0&&v<=3){ S.prefs.fSpiel=v; savePrefs(); } $("setFs").value=+(S.prefs.fSpiel??0.3); };
 $("setClose").onclick=()=>{ $("settings").hidden=true; };
@@ -1073,7 +1124,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.3";
+const APP_VER="2.4";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1140,8 +1191,8 @@ async function openMeasurePlate(photo){
   if (km){ const q=km.c.map(p=>ap(r.fit.Hi,p)); let s=0; for (let i=0;i<4;i++) s+=Math.hypot(q[(i+1)%4][0]-q[i][0],q[(i+1)%4][1]-q[i][1]); const kk=(s/4)/klotzDim()[1]; if (kk>1.005) camH=klotzDim()[0]*kk/(kk-1); }
   const nadir=ap(r.fit.Hi,[W/2,H/2]);
   const scale=Math.min(6, Math.max(3, r.pxmm*0.9));
-  const base=rectify(src,Hs,0,0,PLATE,PLATE,scale);
-  Object.assign(M,{photo, plate:true, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
+  const pl=r.fit.pl, base=rectify(src,Hs,0,0,pl.size,pl.size,scale);
+  Object.assign(M,{photo, plate:true, pl, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
   M.parts=null;
   if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; }
   showMeasure();
@@ -1190,10 +1241,11 @@ function applyRefH(Hm, refImg){
 
 /* ---- Umrechnung ---- */
 function px2mm(p){ return [M.x0+p[0]/M.scale, M.y0+p[1]/M.scale]; }
-function kalF(){ return M.plate && !S.kalOff ? (+S.prefs.kal||1) : 1; }
+function kalKey(pl){ return pl && pl.size===150 ? "kal150" : "kal"; }
+function kalF(){ return M.plate && !S.kalOff ? (+S.prefs[kalKey(M.pl)]||1) : 1; }
 function corrMM(P){
   if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(P[0]-M.nadir[0])*f, M.nadir[1]+(P[1]-M.nadir[1])*f]; }
-  const k=kalF(), c=PLATE/2; return k===1?P:[c+(P[0]-c)*k, c+(P[1]-c)*k];
+  const k=kalF(), c=M.pl.size/2; return k===1?P:[c+(P[0]-c)*k, c+(P[1]-c)*k];
 }
 const mm=p=>corrMM(px2mm(p));
 const fmt=v=>v.toFixed(1).replace(".",",");
@@ -1262,7 +1314,7 @@ function updMeasList(){
   allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
     const r=document.createElement("div"); r.className="mrow";
     const nl=p.cad?p.cad.outer.filter(q=>q.t==="L").length:0, na=p.cad?p.cad.outer.filter(q=>q.t!=="L").length:0;
-    const dl=PD[k].d.map(d=>"Ø"+fmt(d));
+    const dl=PD[k].d.map(d=>{ const nh=normHole(d); return "Ø"+fmt(d)+(nh?" ≈ "+nh.txt:""); });
     r.textContent=(allParts().length>1?"Teil "+(k+1):"Umriss")+": "+fmt(bw)+" × "+fmt(bh)+" mm"+(p.holes.length?", "+p.holes.length+" Loch"+(dl.length?" ("+dl.join(", ")+")":""):"")+(p.cad?" · "+nl+" Kanten, "+na+" Bögen":"")+(p.cadRaw?" · eingerastet":""); L.appendChild(r); });
   avgRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow avg"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   { const sh=sideHeight(); if (sh && M.photo && M.photo.view!=="seite"){ const r=document.createElement("div"); r.className="mrow"; r.textContent="Teilhöhe aus Foto „"+sh.src+"“: "+fmt(sh.h)+" mm"; L.appendChild(r); } }
@@ -1342,7 +1394,7 @@ function addPoint(p){
 /* ---- Automatischer Umriss (nur mit grüner Platte) ---- */
 function autoOutline(){
   const W=M.base.width, H=M.base.height, s=M.scale, d=M.base.getContext("2d").getImageData(0,0,W,H).data;
-  const [fx0,fy0,fx1,fy1]=FELD, X0=Math.ceil((fx0+1.5)*s), Y0=Math.ceil((fy0+1.5)*s), X1=Math.floor((fx1-1.5)*s), Y1=Math.floor((fy1-1.5)*s);
+  const [fx0,fy0,fx1,fy1]=M.pl.feld, X0=Math.ceil((fx0+1.5)*s), Y0=Math.ceil((fy0+1.5)*s), X1=Math.floor((fx1-1.5)*s), Y1=Math.floor((fy1-1.5)*s);
   const w=X1-X0, h=Y1-Y0, m=new Uint8Array(w*h);
   // Grün = „Grünanteil“ G − max(R,B). Schatten auf der Platte bleiben grün (nur dunkler), das Teil ist grau/schwarz/weiß.
   const chroma=new Float32Array(w*h); const smp=[];
@@ -1501,10 +1553,18 @@ function mergePrims(P, s){
 function primsPoly(P){ const out=[]; for (const q of P){ if (q.t==="L") out.push(q.a); else if (q.t==="C"){ for (let i=0;i<48;i++){ const a=i/48*2*Math.PI; out.push([q.c[0]+q.r*Math.cos(a), q.c[1]+q.r*Math.sin(a)]); } } else { const c=circle3(q.a,q.m,q.b); if (!c){ out.push(q.a); continue; }
   const n=x=>{ while(x<0)x+=2*Math.PI; while(x>=2*Math.PI)x-=2*Math.PI; return x; }, A0=Math.atan2(q.a[1]-c.c[1],q.a[0]-c.c[0]), Am=Math.atan2(q.m[1]-c.c[1],q.m[0]-c.c[0]), A1=Math.atan2(q.b[1]-c.c[1],q.b[0]-c.c[0]);
   const sp=n(Am-A0)<n(A1-A0)?n(A1-A0):-n(A0-A1); for (let k=0;k<12;k++){ const t=A0+sp*k/12; out.push([c.c[0]+c.r*Math.cos(t), c.c[1]+c.r*Math.sin(t)]); } } } return out; }
+// Normbohrungen: Durchgang (ISO 273 mittel), Kernloch, Kugellager-Sitz, Passung (ganze mm, H7)
+const NORM=[].concat(
+  [["M2",2.4],["M2,5",2.9],["M3",3.4],["M4",4.5],["M5",5.5],["M6",6.6],["M8",9],["M10",11],["M12",13.5]].map(([m,d])=>({d,t:"Durchgang "+m})),
+  [["M3",2.5],["M4",3.3],["M5",4.2],["M6",5],["M8",6.8],["M10",8.5],["M12",10.2]].map(([m,d])=>({d,t:"Kernloch "+m})),
+  [["623",10],["625",16],["608",22],["6000",26],["6200",30],["6001",28]].map(([m,d])=>({d,t:"Lager "+m})),
+  [3,4,5,6,8,10,12,14,16,20].map(d=>({d,t:"Ø"+d+" H7"})));
+function normHole(d){ const hit=NORM.filter(n=>Math.abs(n.d-d)<=0.15).sort((a,b)=>Math.abs(a.d-d)-Math.abs(b.d-d));
+  if (!hit.length) return null; const d0=hit[0].d; return {d:d0, txt:hit.filter(n=>n.d===d0).map(n=>n.t).join(" / ")}; }
 function snapLoop(src, sE, g, log){
   const P=src.map(q=>JSON.parse(JSON.stringify(q))), G=g*sE, TOL=0.2*sE, rnd=(v,ref)=>{ const t=ref+Math.round((v-ref)/G)*G; return Math.abs(t-v)<=TOL?t:v; };
   const snapR=r=>{ const v=r/sE, t=Math.round(v/0.5)*0.5; return Math.abs(t-v)<=0.25&&t>0?t*sE:r; };
-  if (P.length===1 && P[0].t==="C"){ const r0=P[0].r, d=2*r0/sE, d5=Math.round(d*2)/2, d1=Math.round(d*10)/10, dn=Math.abs(d5-d)<=0.15?d5:d1; P[0].r=dn/2*sE; log.push("Ø"+String(dn).replace(".",",")); return P; }
+  if (P.length===1 && P[0].t==="C"){ const r0=P[0].r, d=2*r0/sE, nh=normHole(d), d5=Math.round(d*2)/2, d1=Math.round(d*10)/10, dn=nh?nh.d:Math.abs(d5-d)<=0.15?d5:d1; P[0].r=dn/2*sE; P[0].norm=nh?nh.txt:null; log.push("Ø"+String(dn).replace(".",",")+(nh?" ("+nh.txt+")":"")); return P; }
   const ang=q=>Math.atan2(q.b[1]-q.a[1],q.b[0]-q.a[0]), lim=1.5*Math.PI/180;
   const H=[], Vv=[];
   P.forEach(q=>{ if (q.t!=="L") return; const a=Math.abs(ang(q)); if (Math.min(a,Math.PI-a)<lim){ const y=(q.a[1]+q.b[1])/2; q.a[1]=q.b[1]=y; q.ax="h"; H.push(q); } else if (Math.abs(a-Math.PI/2)<lim){ const x=(q.a[0]+q.b[0])/2; q.a[0]=q.b[0]=x; q.ax="v"; Vv.push(q); } });
@@ -1618,7 +1678,7 @@ function measCSV(){
   { const sh=sideHeight(); if (sh) rows.push(["H","Teilhöhe (Foto "+sh.src+")",fmt(sh.h)+" mm"]); }
   { const ar=avgRows(); if (ar.length){ rows.push([]); ar.forEach(t=>rows.push(["MW",t])); } }
   if (M.cmp) { rows.push([]); cmpRows().forEach(t=>rows.push(["SI",t])); }
-  rows.push([],["Höhe Messebene (mm)",M.h||0],["Kamerahöhe (mm)",M.camH?Math.round(M.camH):"unbekannt"],["Quelle",M.plate?"Messplatte 250":"Referenz: "+REFS[M.ref].n]);
+  rows.push([],["Höhe Messebene (mm)",M.h||0],["Kamerahöhe (mm)",M.camH?Math.round(M.camH):"unbekannt"],["Quelle",M.plate?M.pl.name:"Referenz: "+REFS[M.ref].n]);
   return "﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
 }
 const CRC=(()=>{ const t=new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
@@ -1659,6 +1719,63 @@ async function exportPackage(){
   const pk=await buildPackage();
   await shareFiles([new File([pk.zip],pk.fileName,{type:"application/zip"})],"Paket");
 }
+// Kopie der Draufsicht mit eingezeichneten Maßen (Original-Foto bleibt unverändert)
+async function massBild(){
+  if (!M.base) return null;
+  const W=M.base.width, H=M.base.height, k=Math.max(W,H)/1000, part=(S.prefs.part||"Teil").trim();
+  const lines=[]; const PD=(M.plate&&M.outline)?partDims():[], parts=allParts();
+  const info=[part+" · "+((VIEWS.find(v=>v.k===(M.photo&&M.photo.view))||{}).n||(M.photo&&M.photo.view)||"")+" · "+new Date().toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})];
+  parts.forEach((p,i)=>{ if (PD[i]) info.push((parts.length>1?"Teil "+(i+1):"Umriss")+": "+fmt(PD[i].b)+" × "+fmt(PD[i].h)+" mm"+(PD[i].d.length?" · Löcher "+PD[i].d.map(d=>"Ø"+fmt(d)).join(", "):"")); });
+  { const sh=sideHeight(); if (sh) info.push("Teilhöhe (Foto „"+sh.src+"“): "+fmt(sh.h)+" mm"); }
+  M.items.forEach((it,i)=>{ const v=itemValue(it); info.push((i+1)+". "+v.lab+": "+v.txt); });
+  info.push((M.h?"Messebene "+fmt(+M.h)+" mm über Platte · ":"")+(M.plate?M.pl.name:"Referenz: "+REFS[M.ref].n)+" · App "+APP_VER);
+  const fs=Math.round(22*k), lh=Math.round(fs*1.35), barH=Math.round(lh*info.length+fs*1.2);
+  const c=document.createElement("canvas"); c.width=W; c.height=H+barH; const x=c.getContext("2d");
+  x.drawImage(M.base,0,0); x.lineJoin="round"; x.lineCap="round";
+  const path=(pts,col,wid)=>{ if(!pts||pts.length<2) return; x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.strokeStyle=col; x.lineWidth=wid; x.stroke(); };
+  const label=(px,py,t,col)=>{ x.font="700 "+fs+"px -apple-system,Helvetica,sans-serif"; const tw=x.measureText(t).width, pad=fs*0.35;
+    let bx=Math.max(2,Math.min(W-tw-2*pad-2,px-tw/2-pad)), by=Math.max(2,Math.min(H-fs-2*pad-2,py-fs/2-pad));
+    x.fillStyle="rgba(0,0,0,.78)"; x.fillRect(bx,by,tw+2*pad,fs+2*pad); x.fillStyle=col||"#fff"; x.textBaseline="middle"; x.fillText(t,bx+pad,by+pad+fs/2); };
+  const arrow=(a,b,col)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]); if (L<1) return; const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, s=9*k;
+    x.strokeStyle=col; x.lineWidth=2.2*k; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke();
+    x.fillStyle=col; [[a,1],[b,-1]].forEach(([p,d])=>{ x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(p[0]+d*(ux*s*1.6)-uy*s*0.6,p[1]+d*(uy*s*1.6)+ux*s*0.6); x.lineTo(p[0]+d*(ux*s*1.6)+uy*s*0.6,p[1]+d*(uy*s*1.6)-ux*s*0.6); x.closePath(); x.fill(); }); };
+  const dimCol="#ffd23f", off=26*k;
+  parts.forEach((p,i)=>{
+    const col=i?"#ffa53d":"#ff4fd8"; path(p.outline,col,3*k); (p.holes||[]).forEach(hh=>path(hh,col,2.5*k));
+    if (!PD[i]) return;
+    const xs=p.outline.map(q=>q[0]), ys=p.outline.map(q=>q[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+    const yb=Math.min(H-off*0.6,y1+off), xr=Math.min(W-off*0.6,x1+off);
+    x.setLineDash([6*k,5*k]); x.strokeStyle="rgba(255,210,63,.8)"; x.lineWidth=1.4*k; x.beginPath();
+    x.moveTo(x0,y1); x.lineTo(x0,yb+6*k); x.moveTo(x1,y1); x.lineTo(x1,yb+6*k); x.moveTo(x1,y0); x.lineTo(xr+6*k,y0); x.moveTo(x1,y1); x.lineTo(xr+6*k,y1); x.stroke(); x.setLineDash([]);
+    arrow([x0,yb],[x1,yb],dimCol); arrow([xr,y0],[xr,y1],dimCol);
+    label((x0+x1)/2,yb+fs*0.9,fmt(PD[i].b)+" mm",dimCol);
+    x.save(); x.translate(xr+fs*0.9,(y0+y1)/2); x.rotate(-Math.PI/2); x.font="700 "+fs+"px -apple-system,Helvetica,sans-serif"; const t=fmt(PD[i].h)+" mm", tw=x.measureText(t).width, pad=fs*0.35;
+    x.fillStyle="rgba(0,0,0,.78)"; x.fillRect(-tw/2-pad,-fs/2-pad,tw+2*pad,fs+2*pad); x.fillStyle=dimCol; x.textBaseline="middle"; x.fillText(t,-tw/2,0); x.restore();
+    if (parts.length>1) label(x0+fs*1.6,y0-fs*0.9,"Teil "+(i+1),col);
+    (p.holes||[]).forEach(hh=>{ const P=hh.map(mm), hx=P.map(q=>q[0]), hy=P.map(q=>q[1]), bw=Math.max(...hx)-Math.min(...hx), bh=Math.max(...hy)-Math.min(...hy);
+      const cx=hh.reduce((a,q)=>a+q[0],0)/hh.length, cy=hh.reduce((a,q)=>a+q[1],0)/hh.length, rp=Math.max(...hh.map(q=>Math.hypot(q[0]-cx,q[1]-cy)));
+      label(cx,cy-rp-fs*0.9,Math.abs(bw-bh)<=Math.max(0.6,0.08*Math.max(bw,bh))?"Ø "+fmt((bw+bh)/2):fmt(bw)+" × "+fmt(bh),"#fff"); });
+  });
+  for (const it of M.items){
+    if (it.type==="line") arrow(it.pts[0],it.pts[1],"#5ee8ff");
+    if (it.type==="circle"){ const cc=circle3(...it.pts); if (cc){ x.beginPath(); x.arc(cc.c[0],cc.c[1],cc.r,0,7); x.strokeStyle="#5ee8ff"; x.lineWidth=2.5*k; x.stroke(); } }
+    if (it.type==="poly") path(it.pts,"#5ee8ff",2.5*k);
+    const v=itemValue(it), cp=it.pts.reduce((a,q)=>[a[0]+q[0]/it.pts.length,a[1]+q[1]/it.pts.length],[0,0]);
+    label(cp[0],cp[1]-fs,v.txt.split(", Fläche")[0],"#5ee8ff");
+  }
+  x.fillStyle="#14201a"; x.fillRect(0,H,W,barH); x.fillStyle="#fff"; x.textBaseline="top";
+  info.forEach((t,i)=>{ x.font=(i?"500 ":"700 ")+fs+"px -apple-system,Helvetica,sans-serif"; x.fillText(t,fs*0.6,H+fs*0.6+i*lh,W-fs*1.2); });
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
+}
+async function exportMassBild(){
+  if (!M.base){ toast("Erst ein Foto zum Messen öffnen"); return; }
+  if (!M.outline && !M.items.length){ toast("Erst messen oder Umriss erkennen"); return; }
+  saveMeas(); const bl=await massBild(); if (!bl){ toast("Maßbild ging nicht"); return; }
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+  const nm=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_")+"_"+((M.photo&&M.photo.view)||"foto")+"_masse_"+stamp+".jpg";
+  toast("Tipp: „Bild sichern“ legt die Kopie in Fotos ab",2500);
+  await shareFiles([new File([bl],nm,{type:"image/jpeg"})],"Maßbild");
+}
 async function buildPackage(){
   const files=[], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
   for (const p of S.photos){
@@ -1672,14 +1789,16 @@ async function buildPackage(){
     const b=p.name.replace(/\.[^.]+$/,""), sh=shapesMM();
     files.push({name:"messung/"+b+"_messwerte.csv", data:measCSV()});
     if (sh.length){ files.push({name:"messung/"+b+".dxf", data:toDXF(sh)}); files.push({name:"messung/"+b+".svg", data:toSVG(sh)}); }
-    const parts=allParts(), hs=sideHeight(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, dxf_gesamt:sh.length?"messung/"+b+".dxf":null, vorgabe:{modus:S.prefs.fModus||null, spiel:+(S.prefs.fSpiel??0.3)}, teile:[]};
-    parts.forEach((pp,k)=>{ const ps=partShapes(pp,0), bb=bboxOf(ps), nm="messung/"+b+"_teil"+(k+1)+".dxf"; files.push({name:nm, data:toDXF(ps)}); fj.teile.push({name:part+(parts.length>1?"_"+(k+1):""), dxf:nm, breite_mm:+(bb[2]-bb[0]).toFixed(2), tiefe_mm:+(bb[3]-bb[1]).toFixed(2), loecher:(pp.holes||[]).length}); });
+    const parts=allParts(), hs=sideHeight(), PDk=partDims(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, dxf_gesamt:sh.length?"messung/"+b+".dxf":null, farbe:bereich()?{bereich:bereich().name, name:bereich().farbe, hex:bereich().hex}:null, vorgabe:{modus:S.prefs.fModus||null, spiel:+(S.prefs.fSpiel??0.3)}, teile:[]};
+    parts.forEach((pp,k)=>{ const ps=partShapes(pp,0), bb=bboxOf(ps), nm="messung/"+b+"_teil"+(k+1)+".dxf"; files.push({name:nm, data:toDXF(ps)}); fj.teile.push({name:part+(parts.length>1?"_"+(k+1):""), dxf:nm, breite_mm:+(bb[2]-bb[0]).toFixed(2), tiefe_mm:+(bb[3]-bb[1]).toFixed(2), loecher:(pp.holes||[]).length, bohrungen:PDk[k].d.map(d=>({d:+d.toFixed(2), norm:(normHole(d)||{}).txt||null}))}); });
     if (parts.length) files.push({name:"fusion.json", data:JSON.stringify(fj,null,1)});
     const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
+    try { const mb=await massBild(); if (mb) files.push({name:"messung/"+b+"_masse.jpg", data:mb}); } catch(e){}
   }
   // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
   if (M.photo && M.base) saveMeas();
-  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, teil:S.prefs.part||"", fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
+  const teileMM=(M.photo&&M.base&&M.plate&&M.outline)?allParts().map((pp,k)=>({shapes:partShapes(pp,0), poly:pp.outline.map(mm), holes:(pp.holes||[]).map(h=>h.map(mm))})):null;
+  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
@@ -1728,7 +1847,7 @@ async function openArchSave(){
   const part=(S.prefs.part||$("partStart").value||"Teil").trim(), sel=$("asSel");
   sel.innerHTML='<option value="">Neues Teil</option>'+all.map(t=>'<option value="'+escH(t.id)+'">'+escH(t.name)+' (neue Version '+(t.versionen.length+1)+')</option>').join("");
   const hit=all.find(t=>t.name.toLowerCase()===part.toLowerCase()); sel.value=hit?hit.id:"";
-  const fill=()=>{ const t=all.find(x=>x.id===sel.value); $("asName").value=t?t.name:part; $("asOrt").value=t?t.ort||"":""; $("asMat").value=t?t.material||"PETG":"PETG"; $("asZeit").value=t?t.druckzeit||"":""; $("asName").disabled=!!t; };
+  const fill=()=>{ const t=all.find(x=>x.id===sel.value); $("asName").value=t?t.name:part; $("asOrt").value=t?t.ort||"":""; $("asMat").value=t?t.material||"PETG":"PETG"; $("asZeit").value=t?t.druckzeit||"":""; berOptions($("asBer"), t&&t.bereich!==undefined?t.bereich:S.prefs.bereich); $("asName").disabled=!!t; };
   sel.onchange=fill; fill(); $("asNotiz").value="";
   $("asInfo").textContent=archMasse()||"Noch keine Maße – es werden nur die Fotos gespeichert.";
   $("archSave").hidden=false;
@@ -1740,28 +1859,30 @@ async function saveToArch(){
     const pk=await buildPackage(), now=new Date().toISOString(), id0=$("asSel").value;
     let t=id0?await aGet(id0):null;
     if (!t) t={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:($("asName").value||"Teil").trim(), erstellt:now, versionen:[]};
-    t.ort=$("asOrt").value.trim(); t.material=$("asMat").value.trim(); t.druckzeit=$("asZeit").value.trim(); t.geaendert=now;
+    t.ort=$("asOrt").value.trim(); t.bereich=$("asBer").value; t.material=$("asMat").value.trim(); t.druckzeit=$("asZeit").value.trim(); t.geaendert=now;
     const zid="z"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     await fPut(zid, pk.zip);
     t.versionen.push({nr:t.versionen.length?Math.max(...t.versionen.map(v=>v.nr))+1:1, datum:now, zipId:zid, datei:pk.fileName, groesse:pk.zip.size, thumb:await archThumb(), masse:archMasse(), notiz:$("asNotiz").value.trim()});
     await aPut(t);
     $("archSave").hidden=true; toast(t.name+" · Version "+t.versionen[t.versionen.length-1].nr+" gespeichert");
+    S.prefs.bkOpen=(+S.prefs.bkOpen||0)+1; savePrefs(); bkCheck();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
   } catch(e){ toast("Archiv: "+e.message,4000); }
   btn.disabled=false;
 }
 async function renderArch(){
   const q=$("archSearch").value.trim().toLowerCase(), all=await aAll();
   all.sort((a,b)=>(b.geaendert||"").localeCompare(a.geaendert||""));
-  const hits=all.filter(t=>!q || [t.name,t.ort,t.material,t.druckzeit,t.notiz,...t.versionen.map(v=>v.notiz+" "+v.masse)].join(" ").toLowerCase().includes(q));
+  const hits=all.filter(t=>!q || [t.name,t.bereich,t.ort,t.material,t.druckzeit,t.notiz,...t.versionen.map(v=>v.notiz+" "+v.masse)].join(" ").toLowerCase().includes(q));
   $("archCount").textContent=all.length?"("+(q?hits.length+" von ":"")+all.length+")":"";
   $("archList").innerHTML=hits.length?hits.map(t=>{ const v=t.versionen[t.versionen.length-1]||{};
-    return '<div class="arow" data-id="'+escH(t.id)+'"><img alt="" src="'+(v.thumb||"")+'"><div><b>'+escH(t.name)+'</b><small>'+escH([t.ort,t.material,t.druckzeit].filter(Boolean).join(" · ")||"–")+'</small><small>'+t.versionen.length+' Version'+(t.versionen.length===1?"":"en")+' · zuletzt '+(t.geaendert?dDE(t.geaendert):"–")+'</small><small>'+escH(v.masse||"")+'</small></div></div>'; }).join("")
+    return '<div class="arow" data-id="'+escH(t.id)+'"><img alt="" src="'+(v.thumb||"")+'"><div><b>'+(bereich(t.bereich)?'<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:'+bereich(t.bereich).hex+'"></span>':'')+escH(t.name)+'</b><small>'+escH([t.bereich,t.ort,t.material,t.druckzeit].filter(Boolean).join(" · ")||"–")+'</small><small>'+t.versionen.length+' Version'+(t.versionen.length===1?"":"en")+' · zuletzt '+(t.geaendert?dDE(t.geaendert):"–")+'</small><small>'+escH(v.masse||"")+'</small></div></div>'; }).join("")
     : '<p style="color:var(--muted)">'+(all.length?"Nichts gefunden.":"Noch leer. Beim Messen unten „Ins Archiv“ tippen.")+'</p>';
   $("archList").querySelectorAll(".arow").forEach(el=>el.onclick=()=>openArchTeil(el.dataset.id));
 }
 async function openArchTeil(id){
   const t=await aGet(id); if (!t) return; ARCH.cur=t;
-  $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||"";
+  $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; berOptions($("atBer"),t.bereich); $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||"";
   $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn primary" data-o="'+v.zipId+'">Öffnen</button><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.nr+'">Löschen</button></div></div></div>').join("");
   $("atVers").querySelectorAll("[data-z]").forEach(b=>b.onclick=async()=>{ const v=t.versionen.find(x=>x.zipId===b.dataset.z), blob=await fGet(v.zipId); if (!blob){ toast("Datei fehlt"); return; } await shareFiles([new File([blob],v.datei||"paket.zip",{type:"application/zip"})],"Paket"); });
   $("atVers").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>archOpen(t,b.dataset.o));
@@ -1792,7 +1913,7 @@ async function archOpen(t,zipId){ // Version aus dem Archiv wieder in die App la
   toast(st?"Geöffnet. Foto antippen → Messen: Umriss und Maße sind wieder da.":"Geöffnet (altes Paket: nur Fotos, Messung neu machen).",4000);
 }
 async function closeArchTeil(){
-  const t=ARCH.cur; if (t){ t.name=$("atName").value.trim()||t.name; t.ort=$("atOrt").value.trim(); t.material=$("atMat").value.trim(); t.druckzeit=$("atZeit").value.trim(); t.notiz=$("atNotiz").value.trim(); await aPut(t); }
+  const t=ARCH.cur; if (t){ t.name=$("atName").value.trim()||t.name; t.ort=$("atOrt").value.trim(); t.bereich=$("atBer").value; t.material=$("atMat").value.trim(); t.druckzeit=$("atZeit").value.trim(); t.notiz=$("atNotiz").value.trim(); await aPut(t); }
   $("archTeil").hidden=true; ARCH.cur=null; renderArch();
 }
 async function archBackup(){
@@ -1801,8 +1922,19 @@ async function archBackup(){
   const files=[{name:"archiv.json", data:JSON.stringify({app:APP_VER, datum:new Date().toISOString(), teile:all},null,1)}];
   for (const t of all) for (const v of t.versionen){ const b=await fGet(v.zipId); if (b) files.push({name:"dateien/"+v.zipId+".zip", data:b}); }
   const stamp=new Date().toISOString().slice(0,10);
-  await shareFiles([new File([await makeZip(files)],"Teile-Archiv_"+stamp+".zip",{type:"application/zip"})],"Archiv");
+  if (await shareFiles([new File([await makeZip(files)],"Teile-Archiv_"+stamp+".zip",{type:"application/zip"})],"Archiv")){ S.prefs.bkOpen=0; S.prefs.bkDat=new Date().toISOString(); savePrefs(); bkCheck(); }
 }
+// Erinnerung an die Archiv-Sicherung (iOS lässt Web-Apps nicht selbst in Ordner schreiben → ein Tipp genügt)
+function bkDue(){ const n=+S.prefs.bkOpen||0, tage=+(S.prefs.bkTage??7); if (!n || !tage) return 0;
+  const seit=S.prefs.bkDat?(Date.now()-new Date(S.prefs.bkDat).getTime())/864e5:1e9; return (seit>=tage || n>=10) ? n : 0; }
+function bkCheck(){ const n=bkDue(), b=$("archStart");
+  b.textContent=n?"Teile-Archiv · Sicherung fällig":"Teile-Archiv"; b.classList.toggle("warnbtn",!!n);
+  $("bkBar").hidden=!n; $("bkBar").style.display=n?"flex":"none";
+  $("bkTxt").textContent=n?n+" neue Version"+(n>1?"en":"")+" seit "+(S.prefs.bkDat?"der Sicherung vom "+dDE(S.prefs.bkDat):"Beginn")+" nicht gesichert.":"";
+  $("bkInfo").textContent="Letzte Sicherung: "+(S.prefs.bkDat?dDE(S.prefs.bkDat):"noch nie")+((+S.prefs.bkOpen||0)?" · "+S.prefs.bkOpen+" neu seitdem":""); }
+$("bkGo").onclick=()=>archBackup();
+$("setBk").value=String(S.prefs.bkTage??7);
+$("setBk").onchange=()=>{ S.prefs.bkTage=+$("setBk").value; savePrefs(); bkCheck(); };
 async function unzipStore(blob){ // liest ZIP ohne Kompression (so schreibt die App)
   const u=new Uint8Array(await blob.arrayBuffer()), dv=new DataView(u.buffer), dec=new TextDecoder(), out={}; let i=0;
   while (i+30<=u.length && dv.getUint32(i,true)===0x04034b50){ const meth=dv.getUint16(i+8,true), sz=dv.getUint32(i+18,true), nl=dv.getUint16(i+26,true), xl=dv.getUint16(i+28,true);
@@ -1824,6 +1956,7 @@ async function archRestore(f){
     toast("Geladen: "+neu+" neue Teile, "+vers+" Versionen",3500); renderArch();
   } catch(e){ toast("Laden ging nicht: "+e.message,4000); }
 }
+bkCheck();
 $("archStart").onclick=()=>{ $("archSearch").value=""; renderArch(); $("arch").hidden=false; };
 $("archClose").onclick=()=>{ $("arch").hidden=true; };
 $("archSearch").oninput=()=>renderArch();
@@ -1865,7 +1998,7 @@ $("refFile").onchange=async e=>{
 
 /* ---- Messkarte automatisch ---- */
 /* ---- Kalibrier-Assistent: Messkarte auf der Platte ---- */
-function kalInfo(){ const k=+S.prefs.kal||1; $("kalInfo").textContent=k===1?"nicht kalibriert":"Faktor "+k.toFixed(4).replace(".",",")+" ("+(k>=1?"+":"")+((k-1)*100).toFixed(2).replace(".",",")+" %)"+(S.prefs.kalDat?", "+dDE(S.prefs.kalDat):""); $("setMkD").value=+(S.prefs.mkD??0.8); }
+function kalInfo(){ const f=(key,n)=>{ const k=+S.prefs[key]||1; return n+": "+(k===1?"nicht kalibriert":"Faktor "+k.toFixed(4).replace(".",",")+" ("+(k>=1?"+":"")+((k-1)*100).toFixed(2).replace(".",",")+" %)"+(S.prefs[key+"Dat"]?", "+dDE(S.prefs[key+"Dat"]):"")); }; $("kalInfo").textContent=f("kal","250er")+" · "+f("kal150","150er"); $("setMkD").value=+(S.prefs.mkD??0.8); }
 function minRect(P){ // kleinstes umschließendes Rechteck: [lange Seite, kurze Seite]
   const ev=a=>{ const c=Math.cos(a), s=Math.sin(a); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for (const p of P){ const x=c*p[0]+s*p[1], y=-s*p[0]+c*p[1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } return [x1-x0,y1-y0]; };
   let best=0, bA=1e18; for (let a=0;a<Math.PI/2;a+=Math.PI/360){ const r=ev(a), A=r[0]*r[1]; if (A<bA){ bA=A; best=a; } }
@@ -1873,7 +2006,7 @@ function minRect(P){ // kleinstes umschließendes Rechteck: [lange Seite, kurze 
   const r=ev(best); return [Math.max(...r), Math.min(...r)];
 }
 $("kalGo").onclick=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
-$("kalReset").onclick=()=>{ delete S.prefs.kal; delete S.prefs.kalDat; savePrefs(); kalInfo(); toast("Kalibrierung zurückgesetzt"); };
+$("kalReset").onclick=()=>{ ["kal","kalDat","kal150","kal150Dat"].forEach(k=>delete S.prefs[k]); savePrefs(); kalInfo(); toast("Kalibrierung zurückgesetzt"); };
 $("setMkD").onchange=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } };
 $("kalFile").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if (!f) return;
@@ -1893,7 +2026,7 @@ $("kalFile").onchange=async e=>{
     if (Math.abs(k-1)>0.03 || Math.abs(kL-kB)>0.01){ toast("Messung unsicher: gemessen "+f2(L)+" × "+f2(B)+" mm, Soll "+f2(sL)+" × "+f2(sB)+". Karte richtig erkannt? Bitte neu fotografieren.",6000); await new Promise(r=>setTimeout(r,2500)); fertig(); return; }
     drawM(); await new Promise(r=>setTimeout(r,300));
     const txt="Gemessen: "+f2(L)+" × "+f2(B)+" mm\nSoll (Messkarte): "+f2(sL)+" × "+f2(sB)+" mm\n\nKorrektur: "+pc(k)+" (lang "+pc(kL)+", kurz "+pc(kB)+")"+(Math.abs(kL-kB)>0.003?"\nHinweis: lang/kurz weichen ab. Karte um 90° drehen und nochmal prüfen.":"")+(M.camH?"":"\nHöhenklotz nicht im Bild: Kartendicke nicht berücksichtigt.")+"\n\nÜbernehmen?";
-    if (confirm(txt)){ S.prefs.kal=+k.toFixed(5); S.prefs.kalDat=new Date().toISOString(); savePrefs(); toast("Kalibrierung gespeichert: "+pc(k),3000); }
+    if (confirm(txt)){ const kk=kalKey(M.pl); S.prefs[kk]=+k.toFixed(5); S.prefs[kk+"Dat"]=new Date().toISOString(); savePrefs(); toast("Kalibrierung "+M.pl.name+" gespeichert: "+pc(k),3000); }
   } catch(err){ toast("Fehler: "+err.message,4000); }
   fertig();
 };
@@ -1968,6 +2101,7 @@ function findHoles(){
   toast(circ.length ? circ.length+" Bohrung"+(circ.length>1?"en":"")+" gefunden" : "Keine runden Löcher gefunden", 2500);
 }
 $("mSnap").onclick=snapParts;
+$("mBild").onclick=exportMassBild;
 $("mHoles").onclick=()=>{ toast("Bohrungen werden gesucht …",1200); setTimeout(findHoles,50); };
 
 // Soll-Ist-Vergleich zweier Umrisse (beide in Platten-mm)
@@ -2000,7 +2134,7 @@ function compareOutlines(soll, ist){
   return {bs, bi, As, Ai, scale:(Math.sqrt(Ai/As)-1)*100, mean, maxAbs, fit:best.e, rot:best.a*180/Math.PI, sollInIst, heat};
 }
 function heatCol(d){ const a=Math.abs(d); return a<=0.2?"#2fd27a":a<=0.5?"#ffd23f":d>0?"#ff4b4b":"#4b8bff"; }
-function mmToBase(Q){ const k=kalF(), c=PLATE/2; if (k!==1) Q=[c+(Q[0]-c)/k, c+(Q[1]-c)/k]; let P=Q; if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(Q[0]-M.nadir[0])/f, M.nadir[1]+(Q[1]-M.nadir[1])/f]; } return [(P[0]-M.x0)*M.scale, (P[1]-M.y0)*M.scale]; }
+function mmToBase(Q){ const k=kalF(), c=M.plate?M.pl.size/2:0; if (k!==1) Q=[c+(Q[0]-c)/k, c+(Q[1]-c)/k]; let P=Q; if (M.camH && M.h && M.nadir){ const f=(M.camH-M.h)/M.camH; P=[M.nadir[0]+(Q[0]-M.nadir[0])/f, M.nadir[1]+(Q[1]-M.nadir[1])/f]; } return [(P[0]-M.x0)*M.scale, (P[1]-M.y0)*M.scale]; }
 $("mCmp").onclick=async()=>{
   if (!M.outline){ toast("Erst „Umriss auto“ für dieses Foto (Ist = Druck)",3000); return; }
   const others=S.photos.filter(p=>p!==M.photo && p.meas && p.meas.outlineMM);
@@ -2044,6 +2178,214 @@ function cmpRows(){
   ].filter(Boolean);
 }
 
+/* ---------- Geometrie: Versatz, Dreiecke, Extrudieren, 3MF (ohne Fusion) ---------- */
+function pArea(P){ let a=0; for (let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length]; a+=p[0]*q[1]-q[0]*p[1]; } return a/2; }
+function rdp(P, eps){ // geschlossene Kontur vereinfachen
+  if (P.length<8) return P.slice();
+  const seg=(a,b,s,e,keep)=>{ let md=0, mi=-1; const A=P[s], B=P[e], dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1e-9;
+    for (let i=s+1;i<e;i++){ const d=Math.abs((P[i][0]-A[0])*dy-(P[i][1]-A[1])*dx)/L; if (d>md){ md=d; mi=i; } }
+    if (md>eps){ keep[mi]=1; seg(0,0,s,mi,keep); seg(0,0,mi,e,keep); } };
+  let far=0, fd=0; for (let i=1;i<P.length;i++){ const d=Math.hypot(P[i][0]-P[0][0],P[i][1]-P[0][1]); if (d>fd){ fd=d; far=i; } }
+  const Q=P.concat([P[0]]), keep=new Uint8Array(Q.length); keep[0]=keep[far]=1;
+  const seg2=(s,e)=>{ let md=0, mi=-1; const A=Q[s], B=Q[e], dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1e-9;
+    for (let i=s+1;i<e;i++){ const d=Math.abs((Q[i][0]-A[0])*dy-(Q[i][1]-A[1])*dx)/L; if (d>md){ md=d; mi=i; } }
+    if (md>eps){ keep[mi]=1; seg2(s,mi); seg2(mi,e); } };
+  seg2(0,far); seg2(far,Q.length-1);
+  return P.filter((_,i)=>keep[i]);
+}
+function offsetPoly(P, d){ // d>0 = nach außen (unabhängig vom Umlaufsinn)
+  const n=P.length, s=pArea(P)>0?1:-1, out=[];
+  for (let i=0;i<n;i++){
+    const a=P[(i-1+n)%n], b=P[i], c=P[(i+1)%n];
+    const n1=nrm(a,b,s), n2=nrm(b,c,s); let mx=n1[0]+n2[0], my=n1[1]+n2[1]; const ml=Math.hypot(mx,my);
+    if (ml<1e-6){ mx=n1[0]; my=n1[1]; } else { mx/=ml; my/=ml; }
+    const cosh=Math.max(0.35, mx*n1[0]+my*n1[1]); out.push([b[0]+mx*d/cosh, b[1]+my*d/cosh]);
+  }
+  return deloop(out);
+  function nrm(p,q,s){ const dx=q[0]-p[0], dy=q[1]-p[1], L=Math.hypot(dx,dy)||1e-9; return [s*dy/L, -s*dx/L]; }
+}
+function deloop(P){ // kleine Selbstüberschneidungen (Schleifen an Innenecken) herausschneiden
+  const X=(a,b,c,d)=>{ const r=[b[0]-a[0],b[1]-a[1]], q=[d[0]-c[0],d[1]-c[1]], den=r[0]*q[1]-r[1]*q[0]; if (Math.abs(den)<1e-12) return null;
+    const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/den, u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den; return t>0&&t<1&&u>0&&u<1?[a[0]+t*r[0],a[1]+t*r[1]]:null; };
+  let Q=P.slice(), changed=true, it=0;
+  while (changed && it++<200){ changed=false; const n=Q.length, W=Math.min(60, n>>1);
+    for (let i=0;i<n && !changed;i++) for (let k=2;k<=W;k++){ const j=(i+k)%n; if ((j+1)%n===i) continue;
+      const p=X(Q[i],Q[(i+1)%n],Q[j],Q[(j+1)%n]); if (p){ const R=[]; for (let m=0;m<n;m++){ const d=(m-i+n)%n; if (d>=1 && d<=k) continue; R.push(Q[m]); if (m===i) R.push(p); } Q=R; changed=true; break; } } }
+  return Q;
+}
+function rotPts(P, a, c){ const co=Math.cos(a), si=Math.sin(a); return P.map(p=>[c[0]+(p[0]-c[0])*co-(p[1]-c[1])*si, c[1]+(p[0]-c[0])*si+(p[1]-c[1])*co]); }
+function minRectAngle(P){ let best=0, bA=1e18; for (let a=0;a<Math.PI/2;a+=Math.PI/180){ const Q=rotPts(P,a,[0,0]), xs=Q.map(q=>q[0]), ys=Q.map(q=>q[1]), A=(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys)); if (A<bA){ bA=A; best=a; } } return best; }
+// Dreiecke für Fläche mit Löchern (Ohren abschneiden, Löcher per Brücke angehängt)
+function triangulate(outer, holes){
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const V=[]; const ring=(P,ccw)=>{ const Q=(pArea(P)>0)===ccw?P.slice():P.slice().reverse(); return Q.map(p=>{ V.push(p); return V.length-1; }); };
+  let poly=ring(outer,true);
+  const H=holes.filter(h=>h.length>=3).map(h=>ring(h,false)).sort((a,b)=>Math.max(...b.map(i=>V[i][0]))-Math.max(...a.map(i=>V[i][0])));
+  const segX=(p,a,b)=>{ if ((a[1]>p[1])===(b[1]>p[1])) return null; const x=a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]); return x>=p[0]?x:null; };
+  for (const h of H){
+    let mi=0; h.forEach((i,k)=>{ if (V[i][0]>V[h[mi]][0]) mi=k; }); const M=V[h[mi]];
+    // nächster Schnittpunkt nach rechts auf der äußeren Kette → sichtbarer Eckpunkt
+    let bx=1e18, bk=-1;
+    for (let k=0;k<poly.length;k++){ const a=V[poly[k]], b=V[poly[(k+1)%poly.length]], x=segX(M,a,b); if (x!==null && x<bx){ bx=x; bk=a[0]>b[0]?k:(k+1)%poly.length; } }
+    if (bk<0) continue;
+    let P=bk; const I=[bx,M[1]], Pv=V[poly[P]];
+    // reflexe Punkte im Dreieck M-I-P prüfen
+    let bestAng=1e9;
+    for (let k=0;k<poly.length;k++){ const q=V[poly[k]]; if (k===P) continue;
+      if (inTri(q,M,I,Pv) || inTri(q,M,Pv,I)){ const ang=Math.abs(Math.atan2(q[1]-M[1],q[0]-M[0])); if (ang<bestAng){ bestAng=ang; P=k; } } }
+    const hh=h.slice(mi).concat(h.slice(0,mi+1));
+    poly=poly.slice(0,P+1).concat(hh, [poly[P]], poly.slice(P+1));
+  }
+  // Ohren abschneiden
+  const tris=[]; let idx=poly.slice(), guard=0; const gmax=idx.length*2+100;
+  while (idx.length>3 && guard++<gmax){
+    let cut=false;
+    for (let k=0;k<idx.length;k++){
+      const ia=idx[(k-1+idx.length)%idx.length], ib=idx[k], ic=idx[(k+1)%idx.length], a=V[ia], b=V[ib], c=V[ic];
+      if (cross(a,b,c)<=1e-12) continue;
+      let ok=true;
+      for (const j of idx){ if (j===ia||j===ib||j===ic) continue; const q=V[j]; if ((q[0]===a[0]&&q[1]===a[1])||(q[0]===b[0]&&q[1]===b[1])||(q[0]===c[0]&&q[1]===c[1])) continue; if (inTri(q,a,b,c)){ ok=false; break; } }
+      if (ok){ tris.push([ia,ib,ic]); idx.splice(k,1); cut=true; break; }
+    }
+    if (!cut){ // Notfall: kleinstes Dreieck nehmen
+      let bk=0, bs=1e18; for (let k=0;k<idx.length;k++){ const a=V[idx[(k-1+idx.length)%idx.length]], b=V[idx[k]], c=V[idx[(k+1)%idx.length]], s=Math.abs(cross(a,b,c)); if (s<bs){ bs=s; bk=k; } }
+      const k=bk; tris.push([idx[(k-1+idx.length)%idx.length], idx[k], idx[(k+1)%idx.length]]); idx.splice(k,1);
+    }
+  }
+  if (idx.length===3) tris.push(idx.slice());
+  return {V, tris};
+  function inTri(p,a,b,c){ const d1=cross(a,b,p), d2=cross(b,c,p), d3=cross(c,a,p); return d1>=0&&d2>=0&&d3>=0; }
+}
+// Prisma aus Fläche (mm, y nach oben) zwischen z0 und z1 → {v:[[x,y,z]], t:[[i,j,k]]}
+function extrude(outer, holes, z0, z1){
+  const T=triangulate(outer, holes), n=T.V.length, v=[], t=[];
+  T.V.forEach(p=>v.push([p[0],p[1],z0])); T.V.forEach(p=>v.push([p[0],p[1],z1]));
+  T.tris.forEach(([a,b,c])=>{ t.push([a,c,b]); t.push([a+n,b+n,c+n]); });
+  // Wände je Ring (Ringe so orientiert wie in triangulate: außen CCW, Löcher CW)
+  const wall=(P,ccw)=>{ const Q=(pArea(P)>0)===ccw?P:P.slice().reverse(), b=v.length;
+    Q.forEach(p=>v.push([p[0],p[1],z0])); Q.forEach(p=>v.push([p[0],p[1],z1])); const m=Q.length;
+    for (let i=0;i<m;i++){ const j=(i+1)%m; t.push([b+i,b+j,b+m+j]); t.push([b+i,b+m+j,b+m+i]); } };
+  wall(outer,true); holes.filter(h=>h.length>=3).forEach(h=>wall(h,false));
+  return {v,t};
+}
+function merge3(...M){ const v=[], t=[]; for (const m of M){ const b=v.length; v.push(...m.v); t.push(...m.t.map(x=>x.map(i=>i+b))); } return {v,t}; }
+function box3(x0,y0,x1,y1,z0,z1){ return extrude([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],[],z0,z1); }
+// 3MF: objects [{name, color:"#rrggbb", mesh}] → Blob
+async function make3MF(objects){
+  const f=v=>(+v).toFixed(4);
+  const mats=objects.map(o=>'<base name="'+escH(o.name)+'" displaycolor="'+(o.color||"#9a9a9a").toUpperCase()+'FF"/>').join("");
+  let res='<basematerials id="1">'+mats+'</basematerials>', build='';
+  objects.forEach((o,k)=>{ const id=k+2;
+    res+='<object id="'+id+'" type="model" name="'+escH(o.name)+'" pid="1" pindex="'+k+'"><mesh><vertices>'+o.mesh.v.map(p=>'<vertex x="'+f(p[0])+'" y="'+f(p[1])+'" z="'+f(p[2])+'"/>').join("")+'</vertices><triangles>'+o.mesh.t.map(q=>'<triangle v1="'+q[0]+'" v2="'+q[1]+'" v3="'+q[2]+'"/>').join("")+'</triangles></mesh></object>';
+    build+='<item objectid="'+id+'"/>'; });
+  const model='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Messplatten-Kamera '+APP_VER+'</metadata><resources>'+res+'</resources><build>'+build+'</build></model>';
+  return makeZip([
+    {name:"[Content_Types].xml", data:'<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},
+    {name:"_rels/.rels", data:'<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
+    {name:"3D/3dmodel.model", data:model}]);
+}
+const kontrast=hex=>{ const v=parseInt(hex.slice(1),16), l=((v>>16)&255)*0.3+((v>>8)&255)*0.59+(v&255)*0.11; return l>140?"#222222":"#f2f2f2"; };
+const yUp=P=>P.map(p=>[p[0],-p[1]]);
+function shift3(m,dx,dy){ m.v.forEach(p=>{ p[0]+=dx; p[1]+=dy; }); return m; }
+function bbP(P){ const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]); return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; }
+/* ---- 3MF aus der aktuellen Messung ---- */
+$("m3mf").onclick=()=>{
+  if (!M.plate || !M.outline){ toast("Erst „Umriss auto“ machen",2500); return; }
+  const hs=sideHeight(); $("s3H").value=hs?hs.h.toFixed(1):($("s3H").value||10); $("s3HQ").textContent=hs?"aus Foto „"+hs.src+"“":"bitte eintragen";
+  const b=bereich(); $("s3Info").textContent=allParts().length+" Teil(e)"+(b?" · Farbe "+b.name+" ("+b.farbe+")":""); $("s3mf").hidden=false; };
+$("s3Cancel").onclick=()=>{ $("s3mf").hidden=true; };
+$("s3Ok").onclick=async()=>{
+  const art=$("s3Art").value, h=+$("s3H").value, sp=+$("s3Sp").value, rand=+$("s3Rand").value, boden=+$("s3Boden").value, tiefe=+$("s3Tiefe").value;
+  if (!(h>0)){ toast("Höhe fehlt"); return; }
+  const b=bereich(), col=b?b.hex:"#9a9a9a", objs=[]; let x=0;
+  allParts().forEach((pp,k)=>{
+    const O=yUp(rdp(pp.outline.map(mm),0.03)), Hl=(pp.holes||[]).map(hh=>yUp(rdp(hh.map(mm),0.03)));
+    const nm=(S.prefs.part||"Teil")+(allParts().length>1?"_"+(k+1):"");
+    if (art==="teil"){ const bb=bbP(O), m=extrude(O,Hl,0,h); shift3(m,x-bb[0],-bb[1]); x+=bb[2]-bb[0]+10; objs.push({name:nm, color:col, mesh:m}); }
+    else { const pk=offsetPoly(O,sp), bb=bbP(pk), R=[[bb[0]-rand,bb[1]-rand],[bb[2]+rand,bb[1]-rand],[bb[2]+rand,bb[3]+rand],[bb[0]-rand,bb[3]+rand]];
+      const t=Math.min(tiefe||h*0.7, h), dx=x-(bb[0]-rand), dy=-(bb[1]-rand);
+      objs.push({name:nm+"_Aufnahme_Boden", color:kontrast(col), mesh:shift3(extrude(R,[],0,boden),dx,dy)});
+      objs.push({name:nm+"_Aufnahme", color:col, mesh:shift3(extrude(R,[pk],boden,boden+t),dx,dy)});
+      x+=bb[2]-bb[0]+2*rand+10; }
+  });
+  const blob=await make3MF(objs), fn=(S.prefs.part||"Teil").replace(/[^\wäöüÄÖÜß-]+/g,"_")+"_"+art+".3mf";
+  $("s3mf").hidden=true; await shareFiles([new File([blob],fn,{type:"model/3mf"})],"3MF");
+};
+/* ---- Schattenbrett-Planer: Teile aus dem Archiv anordnen ---- */
+const BR={items:[], boards:[]};
+$("archBrett").onclick=async()=>{
+  const all=(await aAll()).sort((a,b)=>a.name.localeCompare(b.name));
+  $("brList").innerHTML=all.length?all.map(t=>'<label class="row"><span>'+(bereich(t.bereich)?'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:'+bereich(t.bereich).hex+'"></span>':'')+escH(t.name)+'<small>'+escH(t.versionen[t.versionen.length-1].masse||"")+'</small></span><input type="number" min="0" max="20" value="0" data-bt="'+escH(t.id)+'" style="width:60px"></label>').join(""):'<p style="color:var(--muted)">Archiv ist leer.</p>';
+  berOptions($("brBer"),S.prefs.bereich); $("brInfo").textContent=""; $("brFusion").disabled=$("br3mf").disabled=true;
+  const cv=$("brCv"); cv.width=cv.height=0; $("brett").hidden=false; };
+$("brClose").onclick=()=>{ $("brett").hidden=true; };
+async function brTeile(){ // Teile mit Kontur (mm) aus der neuesten Version jedes gewählten Archiv-Teils
+  const out=[], fehlt=[];
+  for (const inp of $("brList").querySelectorAll("[data-bt]")){ const n=+inp.value|0; if (n<=0) continue;
+    const t=await aGet(inp.dataset.bt), v=t.versionen[t.versionen.length-1], blob=await fGet(v.zipId);
+    let st=null; try { const z=await unzipStore(blob); if (z["zustand.json"]) st=JSON.parse(new TextDecoder().decode(z["zustand.json"])); } catch(e){}
+    if (!st || !st.teileMM){ fehlt.push(t.name); continue; }
+    st.teileMM.forEach((tm,k)=>{ for (let i=0;i<n;i++) out.push({name:t.name+(st.teileMM.length>1?"_"+(k+1):""), tm}); }); }
+  return {out, fehlt};
+}
+function packBoards(items, bed, gap, rand){ // Regal-Verfahren: größte zuerst, gedreht wenn nötig
+  const max=bed-2*rand, boards=[], zu=[];
+  items.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h) || b.w*b.h-a.w*a.h);
+  for (const it of items){
+    if (Math.min(it.w,it.h)>max || Math.max(it.w,it.h)>max && Math.min(it.w,it.h)>max){ zu.push(it); continue; }
+    let placed=false;
+    for (const bd of boards.concat([null])){
+      const B=bd||{shelves:[], y:0, items:[]};
+      for (const rot of [false,true]){ const w=rot?it.h:it.w, h=rot?it.w:it.h; if (w>max||h>max) continue;
+        for (const sh of B.shelves){ if (h<=sh.h && sh.x+w<=max){ it.rot=rot; it.x=sh.x; it.y=sh.y; sh.x+=w+gap; B.items.push(it); placed=true; break; } }
+        if (placed) break;
+        if (B.y+h<=max){ const sh={y:B.y, h, x:w+gap}; B.shelves.push(sh); B.y+=h+gap; it.rot=rot; it.x=0; it.y=sh.y; B.items.push(it); placed=true; break; } }
+      if (placed){ if (!bd) boards.push(B); break; }
+    }
+    if (!placed) zu.push(it);
+  }
+  return {boards, zu};
+}
+$("brPlan").onclick=async()=>{
+  const sp=+$("brSp").value, gap=+$("brAb").value, rand=+$("brRand").value, bed=+$("brBett").value;
+  $("brInfo").textContent="Wird angeordnet …";
+  const {out, fehlt}=await brTeile();
+  if (!out.length){ $("brInfo").textContent=fehlt.length?"Keine Kontur in: "+fehlt.join(", ")+" (Pakete vor 2.4 neu messen und ins Archiv legen)":"Erst bei mindestens einem Teil eine Anzahl eintragen."; return; }
+  const items=out.map(o=>{ const P=rdp(o.tm.poly,0.03), a=minRectAngle(P), R=rotPts(P,a,[0,0]), pk=offsetPoly(R,sp), bb=bbP(pk);
+    return {name:o.name, a, pk:pk.map(p=>[p[0]-bb[0],p[1]-bb[1]]), shapes:o.tm.shapes, R0:bb, w:bb[2]-bb[0], h:bb[3]-bb[1]}; });
+  const {boards, zu}=packBoards(items, bed, gap, rand);
+  boards.forEach(B=>{ let W=0,H=0; B.items.forEach(it=>{ const w=it.rot?it.h:it.w, h=it.rot?it.w:it.h; W=Math.max(W,it.x+w); H=Math.max(H,it.y+h); });
+    B.W=Math.ceil(W+2*rand); B.H=Math.ceil(H+2*rand);
+    B.items.forEach(it=>{ const w=it.rot?it.h:it.w; it.place=it.pk.map(p=>it.rot?[rand+it.x+(it.h-p[1]), rand+it.y+p[0]]:[rand+it.x+p[0], rand+it.y+p[1]]); }); });
+  BR.boards=boards;
+  $("brInfo").textContent=boards.length+" Brett"+(boards.length>1?"er":"")+": "+boards.map((B,i)=>(i+1)+") "+B.W+" × "+B.H+" mm, "+B.items.length+" Teil"+(B.items.length>1?"e":"")).join(" · ")+(zu.length?" · Zu groß fürs Bett: "+zu.map(z=>z.name).join(", "):"")+(fehlt.length?" · Ohne Kontur: "+fehlt.join(", "):"");
+  // Vorschau
+  const cv=$("brCv"), cw=cv.clientWidth||380, sc=Math.min(cw/ (Math.max(...boards.map(B=>B.W))+10), 3), hh=boards.reduce((a,B)=>a+B.H*sc+12,0);
+  const d=devicePixelRatio||1; cv.width=cw*d; cv.height=hh*d; cv.style.height=hh+"px"; const x=cv.getContext("2d"); x.scale(d,d);
+  const b=bereich($("brBer").value), col=b?b.hex:"#8a8a8a"; let oy=0;
+  boards.forEach(B=>{ x.fillStyle=col; x.fillRect(4,oy+4,B.W*sc,B.H*sc); x.fillStyle=kontrast(col);
+    B.items.forEach(it=>{ x.beginPath(); it.place.forEach((p,i)=>i?x.lineTo(4+p[0]*sc,oy+4+p[1]*sc):x.moveTo(4+p[0]*sc,oy+4+p[1]*sc)); x.closePath(); x.fill(); });
+    oy+=B.H*sc+12; });
+  $("brFusion").disabled=$("br3mf").disabled=!boards.length;
+};
+$("br3mf").onclick=async()=>{
+  const boden=+$("brBoden").value, tiefe=+$("brTiefe").value, b=bereich($("brBer").value), col=b?b.hex:"#8a8a8a", objs=[]; let ox=0;
+  BR.boards.forEach((B,i)=>{ const R=[[0,0],[B.W,0],[B.W,B.H],[0,B.H]], holes=B.items.map(it=>yUp(it.place).map(p=>[p[0],p[1]+B.H]));
+    objs.push({name:"Brett"+(i+1)+"_Boden", color:kontrast(col), mesh:shift3(extrude(R,[],0,boden),ox,0)});
+    objs.push({name:"Brett"+(i+1)+"_Oberteil", color:col, mesh:shift3(extrude(R,holes,boden,boden+tiefe),ox,0)}); ox+=B.W+10; });
+  const stamp=new Date().toISOString().slice(0,10);
+  await shareFiles([new File([await make3MF(objs)],"Schattenbrett_"+stamp+".3mf",{type:"model/3mf"})],"3MF");
+};
+$("brFusion").onclick=async()=>{ // Paket wie aus der Messung: Fusion baut je Brett die Taschen (mit Griffmulde/Beschriftung)
+  const sp=+$("brSp").value, b=bereich($("brBer").value), files=[], fj={app:APP_VER, teil:"Schattenbrett", datum:new Date().toISOString(), typ:"schattenbrett", farbe:b?{bereich:b.name,name:b.farbe,hex:b.hex}:null, vorgabe:{modus:"Schattenbrett (alle Teile in einer Platte)", spiel:0}, bretter:[], teile:[]};
+  BR.boards.forEach((B,i)=>{ const sh=[{layer:"BRETT", pts:[[0,0],[B.W,0],[B.W,B.H],[0,B.H]], closed:true}];
+    B.items.forEach((it,k)=>sh.push({layer:k?"UMRISS_"+(k+1):"UMRISS", pts:it.place, closed:true}));
+    const nm="messung/brett"+(i+1)+".dxf"; files.push({name:nm, data:toDXF(sh)}); fj.bretter.push({dxf:nm, breite:B.W, laenge:B.H, teile:B.items.map(it=>it.name)}); });
+  fj.dxf_gesamt=fj.bretter[0].dxf;
+  files.push({name:"fusion.json", data:JSON.stringify(fj,null,1)});
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+  await shareFiles([new File([await makeZip(files)],"Schattenbrett_paket_"+stamp+".zip",{type:"application/zip"})],"Paket");
+};
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
