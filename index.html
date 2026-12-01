@@ -211,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.3</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.4</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -219,7 +219,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.3</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.4</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1206,7 +1206,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.3";
+const APP_VER="3.4";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -2559,7 +2559,8 @@ function profileSteps(P0, src){
 }
 function sideProfile(){
   const p=[...S.photos].reverse().find(x=>x.view==="seite" && x.meas && x.meas.outlineMM && x.meas.outlineMM.length>8);
-  return p ? profileSteps(p.meas.outlineMM, p.viewN) : null;
+  if (!p) return null; const ny=PLATES.W150.nullY, P=p.meas.wand ? p.meas.outlineMM.map(q=>[q[0], q[1]>=ny-2.5?ny:q[1]]) : p.meas.outlineMM;
+  return profileSteps(P, p.viewN);
 }
 // Polygon an senkrechter Linie x=c teilen: Teil links (keepLeft) oder rechts, ggf. mehrere Stücke
 function clipHalf(P, c, keepLeft){
