@@ -150,6 +150,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
+#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}
 </style>
 </head>
 <body>
@@ -183,7 +184,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="gallery" class="sheet" hidden>
   <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
   <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="statusGal">Status an Mac</button></div>
   <div class="scroll" id="galList"></div>
   <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
 </section>
@@ -210,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.1</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.2</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -218,7 +219,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.1</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.2</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -233,6 +234,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
   <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
+  <div id="macBox" hidden></div>
+  <button class="btn" id="macLoad">Mac-Stand laden</button>
   <button class="btn" id="archStart">Teile-Archiv</button>
   <button class="btn" id="vlStart">Halter-Vorlagen</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
@@ -394,7 +397,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="foot"><button class="btn" id="brFusion" disabled>Fusion-Paket</button><button class="btn primary" id="br3mf" disabled>3MF</button></div>
 </section>
 <input type="file" id="refFile" accept="image/*" hidden>
-<input type="file" id="impFile" accept="image/*" multiple hidden>
+<input type="file" id="impFile" accept="image/*" multiple hidden><input type="file" id="macFile" accept="application/json,.json" hidden><input type="file" id="einFile" accept="image/*" hidden>
 <input type="file" id="kalFile" accept="image/*" hidden>
 <canvas id="proc" hidden></canvas>
 <canvas id="grab" hidden></canvas>
@@ -1057,6 +1060,7 @@ function renderGallery(){
     const rp=document.createElement("button"); rp.className="btn"; rp.textContent="Nochmal"; rp.onclick=()=>{ delPhoto(p); S.view=Math.max(0,VIEWS.findIndex(x=>x.k===p.view)); S.armed=true; $("gallery").hidden=true; renderViews(); toast(p.viewN+" nochmal aufnehmen"); };
     const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ delPhoto(p); renderGallery(); };
     const ms=document.createElement("button"); ms.className="btn"; ms.textContent="Messen"; ms.onclick=()=>{ p.ref ? openMeasureRef(p) : openMeasurePlate(p); };
+    if (p.view==="einbauort") ms.hidden=rp.hidden=true;
     a.append(ms,sh,rp,dl); r.appendChild(a);
     const nm=document.createElement("div"); nm.style.cssText="font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all"; nm.textContent=p.name; r.appendChild(nm);
     d.appendChild(r); L.appendChild(d);
@@ -1082,7 +1086,7 @@ $("go").onclick=async()=>{
   if (ablaufAn() && !S.prefs.part){ $("err").textContent="Für den Objekt-Ablauf bitte oben einen Teil-Namen eingeben."; $("partStart").focus(); return; }
   try { S.audio=new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
   try { if (window.speechSynthesis && !S.prefs.stumm){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } } catch(e) {}
-  if (ablaufAn()){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); }
+  if (S.macNext!=null){ S.view=S.macNext; S.macNext=null; } else if (ablaufAn()){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); }
   await startSensors();
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Kamera geht nur über eine https-Adresse in Safari.");
@@ -1199,7 +1203,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.1";
+const APP_VER="3.2";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1399,6 +1403,7 @@ function updMeasList(){
   avgRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow avg"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   { const sh=sideHeight(); if (sh && M.photo && M.photo.view!=="seite"){ const r=document.createElement("div"); r.className="mrow"; r.textContent="Teilhöhe aus Foto „"+sh.src+"“: "+fmt(sh.h)+" mm"; L.appendChild(r); } }
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
+  macSollRow(L);
   if (M.items.length>1){ const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Alle "+M.items.length+" Messungen löschen"; b.style.color="var(--bad)"; b.onclick=()=>{ if (!confirm("Alle "+M.items.length+" Messungen löschen? Der Umriss bleibt.")) return; M.items=[]; M.pending=[]; saveMeas(); drawM(); updMeasList(); }; r.appendChild(b); L.appendChild(r); }
   M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
 }
@@ -1890,7 +1895,7 @@ async function buildPackage(){
     const b=p.name.replace(/\.[^.]+$/,""), sh=shapesMM();
     files.push({name:"messung/"+b+"_messwerte.csv", data:measCSV()});
     if (sh.length){ files.push({name:"messung/"+b+".dxf", data:toDXF(sh)}); files.push({name:"messung/"+b+".svg", data:toSVG(sh)}); }
-    const parts=allParts(), hs=sideHeight(), PDk=partDims(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, dxf_gesamt:sh.length?"messung/"+b+".dxf":null, farbe:bereich()?{bereich:bereich().name, name:bereich().farbe, hex:bereich().hex}:null, vorgabe:{modus:S.prefs.fModus||null, spiel:+(S.prefs.fSpiel??0.3)}, teile:[]};
+    const parts=allParts(), hs=sideHeight(), PDk=partDims(), fj={app:APP_VER, teil:part, datum:new Date().toISOString(), foto:p.name, ansicht:p.view, hoehe_mm:hs?+hs.h.toFixed(2):null, hoehe_quelle:hs?hs.src:null, bild:bildInfo(b), dxf_gesamt:sh.length?"messung/"+b+".dxf":null, farbe:bereich()?{bereich:bereich().name, name:bereich().farbe, hex:bereich().hex}:null, vorgabe:{modus:S.prefs.fModus||null, spiel:+(S.prefs.fSpiel??0.3)}, teile:[]};
     parts.forEach((pp,k)=>{ const ps=partShapes(pp,0), bb=bboxOf(ps), nm="messung/"+b+"_teil"+(k+1)+".dxf"; files.push({name:nm, data:toDXF(ps)}); fj.teile.push({name:part+(parts.length>1?"_"+(k+1):""), dxf:nm, breite_mm:+(bb[2]-bb[0]).toFixed(2), tiefe_mm:+(bb[3]-bb[1]).toFixed(2), loecher:(pp.holes||[]).length, bohrungen:PDk[k].d.map(d=>({d:+d.toFixed(2), norm:(normHole(d)||{}).txt||null}))}); });
     if (parts.length) files.push({name:"fusion.json", data:JSON.stringify(fj,null,1)});
     const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
@@ -1899,7 +1904,7 @@ async function buildPackage(){
   // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
   if (M.photo && M.base) saveMeas();
   const teileMM=(M.photo&&M.base&&M.plate&&M.outline)?allParts().map((pp,k)=>({shapes:partShapes(pp,0), poly:pp.outline.map(mm), holes:(pp.holes||[]).map(h=>h.map(mm))})):null;
-  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
+  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, format:1, ...macZustand(), bild:(()=>{ const p=M.photo&&M.base?M.photo:null; return p?bildInfo(p.name.replace(/\.[^.]+$/,"")):null; })(), teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
@@ -2992,7 +2997,7 @@ function itemNum(it){ const P=it.pts.map(mm);
   if (it.type==="line") return Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
   if (it.type==="circle"){ const c=circle3(...P); return c?(it.bogen?c.r:2*c.r):null; } return null; }
 function sollTxt(it){ if (it.soll==null) return null; const v=itemNum(it); if (v==null) return null; const d=v-it.soll, ok=Math.abs(d)<=it.tol;
-  return {ok, txt:"Soll "+fmt(it.soll)+" ±"+fmt(it.tol)+": "+(d>=0?"+":"")+d.toFixed(2).replace(".",",")+(ok?" ✓":" ✗")}; }
+  return {ok, txt:(it.sollName?it.sollName+" ":"")+"Soll "+fmt(it.soll)+" ±"+fmt(it.tol)+": "+(d>=0?"+":"")+d.toFixed(2).replace(".",",")+(ok?" ✓":" ✗")}; }
 function sollSetzen(it){
   const v=itemNum(it); if (v==null){ toast("Sollmaß geht bei Strecke und Kreis"); return; }
   const a=prompt("Sollmaß in mm, optional mit Toleranz (z. B. 25 0,1). Leer = entfernen.", it.soll!=null?(fmt(it.soll)+" "+fmt(it.tol)):fmt(v));
@@ -3039,6 +3044,66 @@ function kalFaellig(){
   const tage=Math.floor((Date.now()-Math.max(...d))/864e5); return tage>=30?tage:null;
 }
 
+
+/* ---- 3.2: Kopplung mit dem Mac (nur über iCloud/Scanner, nichts online) ---- */
+function macLaden(){ try{ return JSON.parse(localStorage.getItem("mpk-mac")||"null"); }catch(e){ return null; } }
+function objKey(t){ return String(t||"").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_").toLowerCase(); }
+function macObj(name){ const m=macLaden(); if (!m||!m.objekte) return null; const k=objKey(name); return k? m.objekte.find(o=>objKey(o.name)===k)||null : null; }
+function macOffen(){ const m=macLaden(); if (!m||!m.objekte) return []; const r=[]; m.objekte.forEach(o=>(o.nachscan||[]).forEach(n=>{ if (n.offen!==false) r.push({o,n}); })); return r; }
+function notizGet(part){ return ((S.prefs.notizen||{})[objKey(part)])||""; }
+function notizSet(part,t){ S.prefs.notizen=S.prefs.notizen||{}; if (t) S.prefs.notizen[objKey(part)]=t; else delete S.prefs.notizen[objKey(part)]; savePrefs(); }
+const VIEWK={oben:"oben",seite:"seite",enden:"enden",detail:"detail",unten:"unten"};
+function macBox(){
+  const el=$("macBox"); if (!el) return; const m=macLaden(); el.innerHTML="";
+  if (!m){ el.hidden=true; return; } el.hidden=false;
+  const part=$("partStart").value.trim(), o=macObj(part), offen=macOffen();
+  const h=document.createElement("div"); h.className="macH"; h.textContent="Mac-Stand vom "+new Date(m.erstellt||Date.now()).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+(m.objekte||[]).length+" Objekte"; el.appendChild(h);
+  if (o){ const d=document.createElement("div"); d.textContent="„"+o.name+"“: "+(o.status||"–")+((o.soll||[]).length?" · "+o.soll.length+" Sollmaße":"")+(o.notiz?" · Notiz: "+o.notiz:""); el.appendChild(d); }
+  offen.filter(x=>!part||objKey(x.o.name)===objKey(part)||!o).slice(0,6).forEach(({o:ob,n})=>{
+    const b=document.createElement("button"); b.className="btn macW"; b.textContent="Mac wünscht: "+ob.name+" · "+(n.ansicht||"Foto")+" neu"+(n.hinweis?" – "+n.hinweis:"");
+    b.onclick=()=>{ $("partStart").value=ob.name; S.prefs.part=ob.name; savePrefs(); S.session=null;
+      if (n.ansicht==="einbauort"){ $("einFile").click(); return; }
+      const i=VIEWS.findIndex(v=>v.k===(VIEWK[n.ansicht]||n.ansicht)); if (i>=0){ S.view=i; S.macNext=i; } toast("„"+ob.name+"“ gewählt. Ansicht: "+(i>=0?VIEWS[i].n:"–")+". Jetzt Kamera starten.",3500); macBox(); };
+    el.appendChild(b); });
+}
+function macDatei(f){ const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result); if (!j||j.format!==1||!Array.isArray(j.objekte)) throw new Error("kein Mac-Stand (format 1)");
+    localStorage.setItem("mpk-mac",JSON.stringify(j)); macBox(); toast("Mac-Stand geladen: "+j.objekte.length+" Objekte, "+macOffen().length+" Nachscan-Wünsche",3500);
+  }catch(e){ toast("Datei passt nicht: "+e.message,4000); } }; r.readAsText(f); }
+function macSollRow(L){
+  const o=macObj(S.prefs.part); if (!o||!(o.soll||[]).length||!M.items.length) return;
+  const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Sollmaße vom Mac übernehmen ("+o.soll.length+")";
+  b.onclick=()=>{ let n=0; const frei=M.items.filter(it=>it.soll==null&&!it.bogen);
+    o.soll.forEach(sv=>{ const typ=sv.art==="durchmesser"?"circle":"line"; let best=null, bd=1e9;
+      frei.forEach(it=>{ if (it.type!==typ||it._mac) return; const v=itemNum(it); if (v==null) return; const d=Math.abs(v-sv.wert); if (d<=Math.max(1,0.1*sv.wert)&&d<bd){ bd=d; best=it; } });
+      if (best){ best.soll=+sv.wert; best.tol=sv.tol!=null?+sv.tol:(S.prefs.tolStd||0.2); best.sollName=sv.name||""; best._mac=1; n++; } });
+    M.items.forEach(it=>delete it._mac); saveMeas(); updMeasList(); drawM(); toast(n? n+" von "+o.soll.length+" Sollmaßen zugeordnet": "Keine passende Messung gefunden. Erst Strecken/Kreise messen.",3500); };
+  r.appendChild(b); L.appendChild(r);
+}
+function macZustand(){ const part=S.prefs.part||"", ob=macObj(part), views=new Set(S.photos.map(p=>p.view));
+  return {objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
+function bildInfo(b){ return M.base?{datei:"messung/"+b+"_draufsicht.jpg", x0:M.x0||0, y0:M.y0||0, scale:M.scale, platte:M.pl?M.pl.size:null, kal:kalF(), camH:M.camH||null, h_mm:M.h||0, nadir:M.nadir||null, formel:"px=(P-x0)*scale; P=nadir+(Q-nadir)/((camH-h)/camH) wenn camH&&h&&nadir; Q=c+(mm-c)/kal, c=platte/2"}:null; }
+async function statusSenden(){
+  const part=(S.prefs.part||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
+  const a=prompt("Status für „"+part+"“: 1 = gescannt, 2 = nachgearbeitet, 3 = gedruckt\nNotiz kann danach folgen, z. B. „3 passt gut“", "3"); if (a===null) return;
+  const st={"1":"gescannt","2":"nachgearbeitet","3":"gedruckt"}[a.trim()[0]]; if (!st){ toast("Bitte 1, 2 oder 3"); return; }
+  const notiz=a.trim().slice(1).trim(), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+  const nm=part.replace(/[^\wäöüÄÖÜß-]+/g,"_")+"_status_"+stamp+".json";
+  await shareFiles([new File([JSON.stringify({format:1, objekt:(macObj(part)||{}).name||part, status:st, notiz:notiz||notizGet(part)||"", zeit:new Date().toISOString()})],nm,{type:"application/json"})],"Status");
+}
+
+$("macLoad").onclick=()=>$("macFile").click();
+$("macFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) macDatei(f); };
+$("partStart").addEventListener("input",()=>macBox());
+$("einGal").onclick=()=>$("einFile").click();
+$("einFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (!f) return;
+  const part=(($("partStart").value||S.prefs.part||"Teil").trim()).replace(/[^\wäöüÄÖÜß-]+/g,"_"), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-"), ext=(f.name.split(".").pop()||"jpg").toLowerCase();
+  S.photos.push({id:Date.now()+Math.random(), blob:f, url:URL.createObjectURL(f), view:"einbauort", viewN:"Einbauort", name:part+"_einbauort_"+stamp+"."+ext, check:{verdict:"ok",items:[["ok","Einbauort (wird nicht gemessen)"]]}, w:0, h:0});
+  if (!S.session) S.session={id:Date.now(), part:S.prefs.part||"Teil", date:new Date().toISOString()};
+  updThumb(); if (!$("gallery").hidden) renderGallery(); toast("Einbauort-Foto dazu. Notiz über „Notiz“.",2600); };
+$("notizGal").onclick=()=>{ const part=(S.prefs.part||$("partStart").value||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
+  const t=prompt("Notiz zu „"+part+"“ (Einbauort, Anlage, Besonderheiten). Leer = löschen.", notizGet(part)); if (t===null) return; notizSet(part,t.trim()); toast(t.trim()?"Notiz gespeichert, kommt ins Paket":"Notiz gelöscht"); };
+$("statusGal").onclick=statusSenden;
+setTimeout(()=>{ try{ macBox(); }catch(e){} },300);
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
