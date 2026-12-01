@@ -192,7 +192,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.7</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.8</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.7</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.8</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1172,7 +1172,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.7";
+const APP_VER="2.8";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1316,7 +1316,7 @@ function itemValue(it){
 function showMeasure(){
   $("meas").hidden=false; $("gallery").hidden=true;
   $("mRefBar").hidden=M.phase!=="ref"; $("mToolBar").hidden=M.phase==="ref";
-  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("cmpBar").hidden=true;
+  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("mSnap").hidden=!M.plate; $("mZg").hidden=!M.plate; $("m3mf").hidden=!M.plate; $("cmpBar").hidden=true;
   $("mH").value=M.h||0; $("mCamH").textContent=M.camH?("Kamerahöhe "+Math.round(M.camH)+" mm (aus Höhenklotz)"):(M.plate?"Höhenklotz nicht erkannt – Höhenkorrektur aus":"");
   $("measTitle").textContent=M.phase==="ref"?"Referenz markieren":"Messen";
   requestAnimationFrame(()=>{ sizeM(); fitView(); if (M.phase==="ref") setRefHint(); else setTool(M.tool); drawM(); updMeasList(); });
@@ -1357,7 +1357,7 @@ function drawM(){
 function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
-  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
+  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen. Zum Schließen auf den ersten Punkt tippen oder „Schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
   const PD=partDims();
   allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
     const r=document.createElement("div"); r.className="mrow";
@@ -1425,7 +1425,9 @@ mcv.addEventListener("pointermove",e=>{
 function endPtr(e){
   if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId);
   if (!G) return;
-  if (G.type==="drag"){ lp.hidden=true; saveMeas(); updMeasList(); G=null; return; }
+  if (G.type==="drag"){ lp.hidden=true; const r=mcv.getBoundingClientRect(), still=Math.hypot(e.clientX-r.left-G.sx,e.clientY-r.top-G.sy)<8;
+    if (still && M.tool==="poly" && G.h.pts===M.pending && G.h.i===0 && M.pending.length>=3){ G=null; $("mClose").onclick(); return; } // Tipp auf ersten Punkt = Kontur schließen
+    saveMeas(); updMeasList(); G=null; return; }
   if (G.type==="pinch"){ if (PT.size===0) G=null; return; }
   if (G.type==="pan" && !G.moved && performance.now()-G.t<500){ addPoint(toBase(G.sx,G.sy)); }
   G=null;
@@ -1447,6 +1449,7 @@ function delAt(p){ // Messung oder Punkt unter dem Finger löschen
 function addPoint(p){
   if (p[0]<0||p[1]<0||p[0]>M.base.width||p[1]>M.base.height) return;
   if (M.tool==="del" && M.phase!=="ref"){ delAt(p); return; }
+  if (M.tool==="poly" && M.phase!=="ref" && M.pending.length>=3 && Math.hypot(p[0]-M.pending[0][0],p[1]-M.pending[0][1])<26/M.zoom){ $("mClose").onclick(); return; }
   M.pending.push(p);
   if (M.phase==="ref"){ const need=REFS[M.ref].pts; $("mRefOk").disabled=M.pending.length!==need; if (M.pending.length>need) M.pending.shift(); drawM(); return; }
   if (M.tool==="line" && M.pending.length===2){ M.items.push({type:"line",pts:M.pending}); M.pending=[]; saveMeas(); }
@@ -2162,8 +2165,8 @@ function findHoles(){
   if (!M.outline) autoOutline();
   if (!M.outline) return;
   M.items=M.items.filter(it=>!it.auto);
-  const circ=[];
-  for (const hh of M.holes){
+  const circ=[], allH=(M.parts&&M.parts.length)?M.parts.flatMap(q=>q.holes||[]):M.holes;
+  for (const hh of allH){
     const P=densify(hh, M.scale*0.5); if (P.length<8) continue;
     const c=fitCircle(P); if (!c) continue;
     const r=c.r; // Kontur ist schon auf die echte Kante verschoben
