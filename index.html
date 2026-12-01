@@ -84,7 +84,7 @@ video{object-fit:contain}
 .foot{display:flex;gap:8px;padding-top:12px}
 .foot .btn{flex:1}
 #meas .foot{flex-wrap:wrap}
-#meas .foot .btn{flex:1 1 28%;padding-left:6px;padding-right:6px}
+#meas .foot .btn{flex:1 1 22%;font-size:14px;padding-left:6px;padding-right:6px}
 .btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
 label.row,div.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 label.row small,div.row small{display:block;color:var(--muted);font-size:12.5px}
@@ -119,10 +119,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .mbar select,.mbar input{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:38px}
 .mbar input[type=number]{width:74px}
 #mRefHint{flex-basis:100%;color:var(--muted);font-size:13px}
-#mwrap{flex:1;position:relative;min-height:200px;border-radius:10px;overflow:hidden;background:#000}
+#mwrap{flex:1;position:relative;min-height:140px;border-radius:10px;overflow:hidden;background:#000}
 #mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff;pointer-events:none;left:10px;top:10px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
-#mList{max-height:24vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+#mList{flex-shrink:0;max-height:24vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
 #mList .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 #mList .mrow.cmp{color:#5ee8ff}
 #mList .mrow.avg{color:#b9f27c}
@@ -192,7 +192,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.5</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.6</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.5</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.6</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -215,6 +215,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
   <button class="btn" id="archStart">Teile-Archiv</button>
+  <button class="btn" id="vlStart">Halter-Vorlagen</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px">Letzte Teile</h3><div id="hist"></div></div>
@@ -247,14 +248,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <span id="mRefHint"></span>
   </div>
   <div class="mbar" id="mToolBar">
-    <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button>
+    <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button><button class="btn" id="mt_del">Löschen</button>
     <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mSnap">Einrasten</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
   </div>
   <div class="mbar" id="cmpBar" hidden><span>Soll (Original):</span><select id="cmpSel"></select><button class="btn primary" id="cmpGo">Vergleichen</button><button class="btn" id="cmpX">✕</button></div>
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
   <div id="mwrap"><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
   <div id="mList"></div>
-  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mBild">Maßbild</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button><button class="btn" id="m3mf">3MF</button></div>
+  <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mBild">Maßbild</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button><button class="btn" id="m3mf">3MF</button><button class="btn" id="mZg">Zeichnung</button></div>
 </section>
 
 <section id="arch" class="sheet" hidden style="z-index:36">
@@ -263,7 +264,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <input type="search" id="archSearch" placeholder="Suchen: Name, Ort, Material, Notiz" autocomplete="off">
   <div class="scroll" id="archList" style="margin-top:8px"></div>
   <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Das Archiv liegt nur auf diesem iPhone, nichts geht ins Internet. Die App erinnert ans Sichern (Einstellungen). Beim Sichern im Teilen-Menü „In Dateien sichern“ → Ordner „Scanner“.</p>
-  <div class="foot"><button class="btn" id="archBrett">Schattenbrett</button><button class="btn" id="archLoad">Laden</button><button class="btn primary" id="archBackup">Sichern</button></div>
+  <div class="foot"><button class="btn" id="archNach">Nachdruck</button><button class="btn" id="archBrett">Schattenbrett</button><button class="btn" id="archLoad">Laden</button><button class="btn primary" id="archBackup">Sichern</button></div>
   <input type="file" id="archFile" accept=".zip,application/zip" hidden>
 </section>
 
@@ -276,6 +277,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Material</span><input type="text" id="atMat" list="matList" autocomplete="off"></label>
     <label class="row"><span>Druckzeit</span><input type="text" id="atZeit" placeholder="z. B. 2h 15min" autocomplete="off"></label>
     <label class="row"><span>Notiz</span><input type="text" id="atNotiz" autocomplete="off"></label>
+    <label class="row"><span>Nachdruck<small>Anzahl für die nächste Druckplatte</small></span><span><input type="number" id="atNach" min="0" max="50" value="0" style="width:60px"> Stück</span></label>
     <h3 style="margin:8px 0 0;font-size:15px">Versionen</h3>
     <div id="atVers"></div>
     <button class="btn" id="atDel" style="margin-top:8px;color:var(--bad)">Teil löschen</button>
@@ -297,11 +299,56 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="foot"><button class="btn primary" id="asOk">Speichern</button></div>
 </section>
+<section id="zg" class="sheet" hidden style="z-index:38">
+  <header><h2>Zeichnung</h2><button class="btn" id="zgClose">Zurück</button></header>
+  <div class="scroll">
+    <canvas id="zgCv" style="width:100%;border-radius:6px;background:#fff"></canvas>
+    <p id="zgInfo" style="color:var(--muted);font-size:13px;margin:6px 0 0"></p>
+    <label class="row"><span>Benennung</span><input type="text" id="zgBen" autocomplete="off"></label>
+    <label class="row"><span>Zeichnungs-Nr.</span><input type="text" id="zgNr" autocomplete="off"></label>
+    <label class="row"><span>Werkstoff</span><input type="text" id="zgMat" list="matList" value="PETG" autocomplete="off"></label>
+    <label class="row"><span>Erstellt von</span><input type="text" id="zgVon" autocomplete="off"></label>
+    <label class="row"><span>Index</span><input type="text" id="zgIdx" value="A" autocomplete="off" style="width:60px"></label>
+    <label class="row"><span>Höhe<small id="zgHQ"></small></span><span><input type="number" id="zgH" step="0.1" inputmode="decimal" style="width:80px"> mm</span></label>
+    <label class="row" id="zgSpgRow" hidden><span>Seitenansicht spiegeln<small>wenn die Stufen auf der falschen Seite sind</small></span><input type="checkbox" id="zgSpg"></label>
+    <label class="row"><span>Druckhinweise auf die Zeichnung</span><input type="checkbox" id="zgDruck" checked></label>
+    <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">A4 quer, Schriftfeld nach DIN EN ISO 7200, Allgemeintoleranz ISO 2768-m, Projektionsmethode 1. Bohrungen als Tabelle mit Koordinaten.</p>
+  </div>
+  <div class="foot"><button class="btn" id="zgDxf">DXF</button><button class="btn primary" id="zgPdf">PDF</button></div>
+</section>
+
+<section id="vl" class="sheet" hidden style="z-index:37">
+  <header><h2>Halter-Vorlagen</h2><button class="btn" id="vlClose">Zurück</button></header>
+  <div class="scroll">
+    <label class="row"><span>Vorlage</span><select id="vlArt"><option value="koecher">Köcher (rund, an die Wand)</option><option value="clip">Clip für Rundteil</option><option value="wand">Wandhaken mit Lippe</option></select></label>
+    <div id="vlFelder"></div>
+    <label class="row"><span>5S-Bereich (Farbe)</span><select id="vlBer"></select></label>
+    <p id="vlInfo" style="font-size:14px;margin:8px 0 0"></p>
+    <button class="btn" id="vlMess" style="margin-top:8px">Ø aus letzter Messung übernehmen</button>
+    <button class="btn" id="vlStd" style="margin-top:8px">Als meine Standardmaße speichern</button>
+  </div>
+  <div class="foot"><button class="btn primary" id="vl3mf">3MF erstellen</button></div>
+</section>
+
+<section id="nd" class="sheet" hidden style="z-index:37">
+  <header><h2>Nachdruck</h2><button class="btn" id="ndClose">Zurück</button></header>
+  <div class="scroll">
+    <p style="color:var(--muted);font-size:13px;margin:0 0 6px">Markierte Teile aus dem Archiv: Anzahl und Höhe prüfen. Die App legt alles auf Druckplatten (je Platte eine 3MF).</p>
+    <div id="ndList"></div>
+    <label class="row"><span>Drucker</span><select id="ndBett"><option value="250">X2D (256 × 256)</option><option value="250 ">A1 (256 × 256)</option><option value="175">A1 mini (180 × 180)</option></select></label>
+    <label class="row"><span>Abstand zwischen Teilen</span><span><input type="number" id="ndAb" value="5" step="1" style="width:56px"> mm</span></label>
+    <button class="btn primary" id="ndPlan" style="margin-top:8px">Anordnen</button>
+    <p id="ndInfo" style="font-size:14px;margin:8px 0 0"></p>
+    <canvas id="ndCv" style="width:100%;margin-top:8px;background:#0d1411;border-radius:10px"></canvas>
+  </div>
+  <div class="foot"><button class="btn primary" id="nd3mf" disabled>3MF erstellen</button></div>
+</section>
 <section id="s3mf" class="sheet" hidden style="z-index:38">
   <header><h2>3MF für Bambu Studio</h2><button class="btn" id="s3Cancel">Abbrechen</button></header>
   <div class="scroll">
     <p style="color:var(--muted);font-size:13px;margin:0 0 6px">Ohne Fusion: einfache Teile direkt als 3MF. Für Halter, Griffmulde und Beschriftung weiter das Fusion-Paket nehmen.</p>
-    <label class="row"><span>Was</span><select id="s3Art"><option value="teil">Teil nachdrucken (Umriss × Höhe)</option><option value="aufnahme">Aufnahme / Negativform (Block mit Tasche)</option></select></label>
+    <label class="row"><span>Was</span><select id="s3Art"><option value="teil">Teil nachdrucken (Umriss × Höhe)</option><option value="aufnahme">Aufnahme / Negativform (Block mit Tasche)</option><option value="stufen">Stufenkörper (Draufsicht + Seitenfoto)</option></select></label>
+    <label class="row" id="s3SpgRow" hidden><span>Seitenansicht spiegeln<small>wenn die Stufen auf der falschen Seite sind</small></span><input type="checkbox" id="s3Spg"></label>
     <label class="row"><span>Höhe Teil<small id="s3HQ"></small></span><span><input type="number" id="s3H" step="0.1" inputmode="decimal" style="width:80px"> mm</span></label>
     <label class="row"><span>Spiel je Seite</span><span><input type="number" id="s3Sp" step="0.05" value="0.3" inputmode="decimal" style="width:80px"> mm</span></label>
     <label class="row"><span>Rand / Boden / Taschentiefe</span><span style="white-space:nowrap"><input type="number" id="s3Rand" value="8" step="0.5" style="width:56px"> <input type="number" id="s3Boden" value="2" step="0.2" style="width:52px"> <input type="number" id="s3Tiefe" value="8" step="0.5" style="width:56px"></span></label>
@@ -1125,7 +1172,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.5";
+const APP_VER="2.6";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1310,7 +1357,7 @@ function drawM(){
 function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
-  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
+  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen, dann „Fläche schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
   const PD=partDims();
   allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
     const r=document.createElement("div"); r.className="mrow";
@@ -1320,6 +1367,7 @@ function updMeasList(){
   avgRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow avg"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   { const sh=sideHeight(); if (sh && M.photo && M.photo.view!=="seite"){ const r=document.createElement("div"); r.className="mrow"; r.textContent="Teilhöhe aus Foto „"+sh.src+"“: "+fmt(sh.h)+" mm"; L.appendChild(r); } }
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
+  if (M.items.length>1){ const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Alle "+M.items.length+" Messungen löschen"; b.style.color="var(--bad)"; b.onclick=()=>{ if (!confirm("Alle "+M.items.length+" Messungen löschen? Der Umriss bleibt.")) return; M.items=[]; M.pending=[]; saveMeas(); drawM(); updMeasList(); }; r.appendChild(b); L.appendChild(r); }
   M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t,b); L.appendChild(r); });
 }
 function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
@@ -1342,7 +1390,7 @@ function avgRows(){
   return ["Mittelwert aus "+A.n+" Fotos ("+(VIEWS.find(v=>v.k===M.photo.view)||{n:M.photo.view}).n+")"].concat(A.parts.map((P,k)=>(A.parts.length>1?"Teil "+(k+1):"Umriss")+": "+f2(P.b.m)+pm(P.b)+" × "+f2(P.h.m)+pm(P.h)+" mm"+(P.d.length?", "+P.d.map(d=>"Ø"+f2(d.m)+pm(d)).join(", "):"")),
     A.parts.some(P=>P.b.s>0.3||P.h.s>0.3)?"Streuung über 0,3 mm: Fotos prüfen (Höhe der Messebene, Teil verrutscht?)":"Streuung klein, Messung ist stabil");
 }
-function setTool(t){ M.tool=t; M.pending=[]; ["line","circle","poly"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
+function setTool(t){ M.tool=t; M.pending=t==="del"?M.pending:[]; ["line","circle","poly","del"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
 function setRefHint(){ const R=REFS[M.ref]; $("mRefHint").textContent = R.pts===2 ? "Zwei Punkte gegenüber am Münzrand antippen (Durchmesser)." : "Die 4 Ecken von „"+R.n+"“ antippen."; $("refEigen").hidden=M.ref!=="eigen"; $("mkEigen").hidden=M.ref!=="mkarte"; $("mkW").value=mkDim()[0]; $("mkH").value=mkDim()[1]; }
 
 /* ---- Gesten ---- */
@@ -1363,7 +1411,7 @@ mcv.addEventListener("pointerdown",e=>{
   mcv.setPointerCapture(e.pointerId); const r=mcv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
   PT.set(e.pointerId,{x,y});
   if (PT.size===2){ const [a,b]=[...PT.values()]; G={type:"pinch", d:Math.hypot(a.x-b.x,a.y-b.y), z:M.zoom, mx:(a.x+b.x)/2, my:(a.y+b.y)/2, px:M.panX, py:M.panY}; lp.hidden=true; return; }
-  const h=hitHandle(x,y);
+  const h=M.tool==="del"?null:hitHandle(x,y);
   G = h ? {type:"drag", h, sx:x, sy:y} : {type:"pan", sx:x, sy:y, px:M.panX, py:M.panY, t:performance.now(), moved:false};
   if (h) drawLoupe(h.pts[h.i], x, y);
 });
@@ -1383,8 +1431,22 @@ function endPtr(e){
   G=null;
 }
 mcv.addEventListener("pointerup",endPtr); mcv.addEventListener("pointercancel",endPtr);
+function delAt(p){ // Messung oder Punkt unter dem Finger löschen
+  const tol=26/M.zoom, sd=(q,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy; let t=L?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy); };
+  const pi=M.pending.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<tol); if (pi>=0){ M.pending.splice(pi,1); toast("Punkt gelöscht"); drawM(); updMeasList(); return; }
+  let best=-1, bd=tol;
+  M.items.forEach((it,i)=>{ let d=Math.min(...it.pts.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1])));
+    if (it.type==="line") d=Math.min(d,sd(p,it.pts[0],it.pts[1]));
+    if (it.type==="poly") for (let k=0;k<it.pts.length;k++) d=Math.min(d,sd(p,it.pts[k],it.pts[(k+1)%it.pts.length]));
+    if (it.type==="circle"){ const c=circle3(...it.pts); if (c) d=Math.min(d,Math.abs(Math.hypot(p[0]-c.c[0],p[1]-c.c[1])-c.r)); }
+    if (d<bd){ bd=d; best=i; } });
+  if (best>=0){ const v=itemValue(M.items[best]); M.items.splice(best,1); saveMeas(); drawM(); updMeasList(); toast("Gelöscht: "+v.lab+" "+v.txt.split(", Fläche")[0]); return; }
+  if (M.outline && inPoly(p,M.outline)){ if (confirm("Umriss (und Teile/Bohrungen) löschen?")){ M.outline=null; M.holes=[]; M.parts=null; M.cmp=null; saveMeas(); drawM(); updMeasList(); toast("Umriss gelöscht"); } return; }
+  toast("Hier ist keine Messung. Auf eine Linie, einen Kreis oder einen Punkt tippen.");
+}
 function addPoint(p){
   if (p[0]<0||p[1]<0||p[0]>M.base.width||p[1]>M.base.height) return;
+  if (M.tool==="del" && M.phase!=="ref"){ delAt(p); return; }
   M.pending.push(p);
   if (M.phase==="ref"){ const need=REFS[M.ref].pts; $("mRefOk").disabled=M.pending.length!==need; if (M.pending.length>need) M.pending.shift(); drawM(); return; }
   if (M.tool==="line" && M.pending.length===2){ M.items.push({type:"line",pts:M.pending}); M.pending=[]; saveMeas(); }
@@ -1799,7 +1861,7 @@ async function buildPackage(){
   // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
   if (M.photo && M.base) saveMeas();
   const teileMM=(M.photo&&M.base&&M.plate&&M.outline)?allParts().map((pp,k)=>({shapes:partShapes(pp,0), poly:pp.outline.map(mm), holes:(pp.holes||[]).map(h=>h.map(mm))})):null;
-  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
+  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
@@ -1877,13 +1939,13 @@ async function renderArch(){
   const hits=all.filter(t=>!q || [t.name,t.bereich,t.ort,t.material,t.druckzeit,t.notiz,...t.versionen.map(v=>v.notiz+" "+v.masse)].join(" ").toLowerCase().includes(q));
   $("archCount").textContent=all.length?"("+(q?hits.length+" von ":"")+all.length+")":"";
   $("archList").innerHTML=hits.length?hits.map(t=>{ const v=t.versionen[t.versionen.length-1]||{};
-    return '<div class="arow" data-id="'+escH(t.id)+'"><img alt="" src="'+(v.thumb||"")+'"><div><b>'+(bereich(t.bereich)?'<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:'+bereich(t.bereich).hex+'"></span>':'')+escH(t.name)+'</b><small>'+escH([t.bereich,t.ort,t.material,t.druckzeit].filter(Boolean).join(" · ")||"–")+'</small><small>'+t.versionen.length+' Version'+(t.versionen.length===1?"":"en")+' · zuletzt '+(t.geaendert?dDE(t.geaendert):"–")+'</small><small>'+escH(v.masse||"")+'</small></div></div>'; }).join("")
+    return '<div class="arow" data-id="'+escH(t.id)+'"><img alt="" src="'+(v.thumb||"")+'"><div><b>'+(bereich(t.bereich)?'<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:'+bereich(t.bereich).hex+'"></span>':'')+escH(t.name)+((+t.nachdruck)?' <span style="color:#ffd23f;font-weight:600">↻ '+(+t.nachdruck)+'×</span>':'')+'</b><small>'+escH([t.bereich,t.ort,t.material,t.druckzeit].filter(Boolean).join(" · ")||"–")+'</small><small>'+t.versionen.length+' Version'+(t.versionen.length===1?"":"en")+' · zuletzt '+(t.geaendert?dDE(t.geaendert):"–")+'</small><small>'+escH(v.masse||"")+'</small></div></div>'; }).join("")
     : '<p style="color:var(--muted)">'+(all.length?"Nichts gefunden.":"Noch leer. Beim Messen unten „Ins Archiv“ tippen.")+'</p>';
   $("archList").querySelectorAll(".arow").forEach(el=>el.onclick=()=>openArchTeil(el.dataset.id));
 }
 async function openArchTeil(id){
   const t=await aGet(id); if (!t) return; ARCH.cur=t;
-  $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; berOptions($("atBer"),t.bereich); $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||"";
+  $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; berOptions($("atBer"),t.bereich); $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||""; $("atNach").value=+t.nachdruck||0;
   $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn primary" data-o="'+v.zipId+'">Öffnen</button><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.nr+'">Löschen</button></div></div></div>').join("");
   $("atVers").querySelectorAll("[data-z]").forEach(b=>b.onclick=async()=>{ const v=t.versionen.find(x=>x.zipId===b.dataset.z), blob=await fGet(v.zipId); if (!blob){ toast("Datei fehlt"); return; } await shareFiles([new File([blob],v.datei||"paket.zip",{type:"application/zip"})],"Paket"); });
   $("atVers").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>archOpen(t,b.dataset.o));
@@ -1914,7 +1976,7 @@ async function archOpen(t,zipId){ // Version aus dem Archiv wieder in die App la
   toast(st?"Geöffnet. Foto antippen → Messen: Umriss und Maße sind wieder da.":"Geöffnet (altes Paket: nur Fotos, Messung neu machen).",4000);
 }
 async function closeArchTeil(){
-  const t=ARCH.cur; if (t){ t.name=$("atName").value.trim()||t.name; t.ort=$("atOrt").value.trim(); t.bereich=$("atBer").value; t.material=$("atMat").value.trim(); t.druckzeit=$("atZeit").value.trim(); t.notiz=$("atNotiz").value.trim(); await aPut(t); }
+  const t=ARCH.cur; if (t){ t.name=$("atName").value.trim()||t.name; t.ort=$("atOrt").value.trim(); t.bereich=$("atBer").value; t.material=$("atMat").value.trim(); t.druckzeit=$("atZeit").value.trim(); t.notiz=$("atNotiz").value.trim(); t.nachdruck=Math.max(0,+$("atNach").value|0); await aPut(t); }
   $("archTeil").hidden=true; ARCH.cur=null; renderArch();
 }
 async function archBackup(){
@@ -1971,7 +2033,7 @@ $("archLoad").onclick=()=>$("archFile").click();
 $("archFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) archRestore(f); };
 
 /* ---- Bedienung Messansicht ---- */
-["line","circle","poly"].forEach(k=>$("mt_"+k).onclick=()=>setTool(k));
+["line","circle","poly","del"].forEach(k=>$("mt_"+k).onclick=()=>setTool(k));
 $("mClose").onclick=()=>{ if (M.pending.length>=3){ M.items.push({type:"poly",pts:M.pending}); M.pending=[]; saveMeas(); drawM(); updMeasList(); } else toast("Mindestens 3 Ecken"); };
 $("mUndo").onclick=()=>{ if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; } saveMeas(); drawM(); updMeasList(); };
 $("mOutline").onclick=()=>{ toast("Umriss wird gesucht …",1200); setTimeout(autoOutline,50); };
@@ -2309,16 +2371,18 @@ function bbP(P){ const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]); return [Math.min(..
 $("m3mf").onclick=()=>{
   if (!M.plate || !M.outline){ toast("Erst „Umriss auto“ machen",2500); return; }
   const hs=sideHeight(); $("s3H").value=hs?hs.h.toFixed(1):($("s3H").value||10); $("s3HQ").textContent=hs?"aus Foto „"+hs.src+"“":"bitte eintragen";
-  const b=bereich(); $("s3Info").textContent=allParts().length+" Teil(e)"+(b?" · Farbe "+b.name+" ("+b.farbe+")":""); $("s3mf").hidden=false; };
+  const b=bereich(); $("s3Info").textContent=allParts().length+" Teil(e)"+(b?" · Farbe "+b.name+" ("+b.farbe+")":""); $("s3Spg").checked=!!M.spg; $("s3SpgRow").hidden=$("s3Art").value!=="stufen"; if ($("s3Art").value==="stufen") $("s3Art").onchange(); $("s3mf").hidden=false; };
 $("s3Cancel").onclick=()=>{ $("s3mf").hidden=true; };
 $("s3Ok").onclick=async()=>{
   const art=$("s3Art").value, h=+$("s3H").value, sp=+$("s3Sp").value, rand=+$("s3Rand").value, boden=+$("s3Boden").value, tiefe=+$("s3Tiefe").value;
-  if (!(h>0)){ toast("Höhe fehlt"); return; }
+  if (art==="stufen" && !sideProfile()){ toast("Erst im Foto „Lange Seite“ den Umriss messen",3500); return; }
+  if (!(h>0) && art!=="stufen"){ toast("Höhe fehlt"); return; }
   const b=bereich(), col=b?b.hex:"#9a9a9a", objs=[]; let x=0;
   allParts().forEach((pp,k)=>{
     const O=yUp(rdp(pp.outline.map(mm),0.03)), Hl=(pp.holes||[]).map(hh=>yUp(rdp(hh.map(mm),0.03)));
     const nm=(S.prefs.part||"Teil")+(allParts().length>1?"_"+(k+1):"");
-    if (art==="teil"){ const bb=bbP(O), m=extrude(O,Hl,0,h); shift3(m,x-bb[0],-bb[1]); x+=bb[2]-bb[0]+10; objs.push({name:nm, color:col, mesh:m}); }
+    if (art==="stufen"){ const prof=sideProfile(); if (!prof){ return; } const B=stepBody(pp.outline.map(mm),(pp.holes||[]).map(hh=>hh.map(mm)),prof,!!M.spg); if (B.warn) toast(B.warn,4000); shift3(B.mesh,x,0); x+=B.L+10; objs.push({name:nm, color:col, mesh:B.mesh}); }
+    else if (art==="teil"){ const bb=bbP(O), m=extrude(O,Hl,0,h); shift3(m,x-bb[0],-bb[1]); x+=bb[2]-bb[0]+10; objs.push({name:nm, color:col, mesh:m}); }
     else { const pk=offsetPoly(O,sp), bb=bbP(pk), R=[[bb[0]-rand,bb[1]-rand],[bb[2]+rand,bb[1]-rand],[bb[2]+rand,bb[3]+rand],[bb[0]-rand,bb[3]+rand]];
       const t=Math.min(tiefe||h*0.7, h), dx=x-(bb[0]-rand), dy=-(bb[1]-rand);
       objs.push({name:nm+"_Aufnahme_Boden", color:kontrast(col), mesh:shift3(extrude(R,[],0,boden),dx,dy)});
@@ -2403,6 +2467,339 @@ $("brFusion").onclick=async()=>{ // Paket wie aus der Messung: Fusion baut je Br
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   await shareFiles([new File([await makeZip(files)],"Schattenbrett_paket_"+stamp+".zip",{type:"application/zip"})],"Paket");
 };
+/* ========== Version 2.6: Zeichnung, Stufenkörper, Halter-Vorlagen, Nachdruck ========== */
+const pip=(p,P)=>{ let c=false; for (let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i], b=P[j]; if ((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
+const f1=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+const circ=(cx,cy,r,n)=>{ n=n||48; const P=[]; for (let i=0;i<n;i++){ const a=2*Math.PI*i/n; P.push([cx+r*Math.cos(a), cy+r*Math.sin(a)]); } return P; };
+
+/* ---- Seitenfoto → Höhenprofil mit Stufen ---- */
+function profileSteps(P0, src){
+  if (!P0 || P0.length<8) return null;
+  let P=rotPts(P0, minRectAngle(P0), [0,0]), bb=bbP(P);
+  if (bb[3]-bb[1] > bb[2]-bb[0]){ P=rotPts(P, Math.PI/2, [0,0]); bb=bbP(P); }
+  const tol=0.6, nMin=P.filter(p=>p[1]-bb[1]<tol).length, nMax=P.filter(p=>bb[3]-p[1]<tol).length;
+  // Auflagekante = lange Kante mit den meisten Punkten (Teil liegt flach auf der Seite)
+  const Z = nMax>=nMin ? P.map(p=>[p[0]-bb[0], bb[3]-p[1]]) : P.map(p=>[p[0]-bb[0], p[1]-bb[1]]);
+  const L=bb[2]-bb[0], dx=0.5, n=Math.max(4, Math.ceil(L/dx)), hs=[];
+  for (let i=0;i<n;i++){ const x=(i+0.5)*L/n; let m=0;
+    for (let k=0;k<Z.length;k++){ const A=Z[k], B=Z[(k+1)%Z.length]; if ((A[0]<=x)!==(B[0]<=x)){ const t=(x-A[0])/(B[0]-A[0]); m=Math.max(m, A[1]+t*(B[1]-A[1])); } }
+    hs.push(m); }
+  const med=a=>{ const s=a.slice().sort((x,y)=>x-y); return s[s.length>>1]; }, stol=0.8;
+  let runs=[], s=0;
+  for (let i=1;i<=n;i++){
+    if (i===n){ runs.push([s,n]); break; }
+    const lv=med(hs.slice(s,i)), d=hs[i]-lv;
+    if (Math.abs(d)>stol){ let ok=true; for (let j=i+1;j<Math.min(n,i+3);j++) if (Math.abs(hs[j]-lv)<=stol || Math.sign(hs[j]-lv)!==Math.sign(d)) ok=false;
+      if (ok){ runs.push([s,i]); s=i; } }
+  }
+  let st=runs.map(([a,b])=>({x0:a*L/n, x1:b*L/n, h:med(hs.slice(a,b))}));
+  // kurze Stücke (Fasen, Rundungen) dem ähnlicheren Nachbarn zuschlagen
+  for (let guard=0; guard<50; guard++){ const k=st.findIndex(q=>q.x1-q.x0<2); if (k<0 || st.length<2) break;
+    const l=st[k-1], r=st[k+1], q=st[k]; const tgt = !l ? r : !r ? l : (Math.abs(l.h-q.h)<=Math.abs(r.h-q.h) ? l : r);
+    tgt.x0=Math.min(tgt.x0,q.x0); tgt.x1=Math.max(tgt.x1,q.x1); st.splice(k,1); }
+  for (let k=st.length-1;k>0;k--) if (Math.abs(st[k].h-st[k-1].h)<=stol){ st[k-1].x1=st[k].x1; st[k-1].h=Math.max(st[k-1].h,st[k].h); st.splice(k,1); }
+  st.forEach(q=>q.h=Math.round(q.h*10)/10);
+  return {L, H:Math.max(...st.map(q=>q.h)), steps:st, src:src||"Lange Seite"};
+}
+function sideProfile(){
+  const p=[...S.photos].reverse().find(x=>x.view==="seite" && x.meas && x.meas.outlineMM && x.meas.outlineMM.length>8);
+  return p ? profileSteps(p.meas.outlineMM, p.viewN) : null;
+}
+// Polygon an senkrechter Linie x=c teilen: Teil links (keepLeft) oder rechts, ggf. mehrere Stücke
+function clipHalf(P, c, keepLeft){
+  const ins=p=>keepLeft ? p[0]<=c : p[0]>=c, n=P.length;
+  let st=-1; for (let i=0;i<n;i++) if (!ins(P[i])){ st=i; break; }
+  if (st<0) return [P.slice()];
+  if (!P.some(ins)) return [];
+  const X=(A,B)=>{ const t=(c-A[0])/(B[0]-A[0]); return [c, A[1]+t*(B[1]-A[1])]; };
+  const ch=[]; let cur=null;
+  for (let k=0;k<n;k++){ const A=P[(st+k)%n], B=P[(st+k+1)%n], ia=ins(A), ib=ins(B);
+    if (!ia && ib){ cur=[X(A,B), B]; } else if (ia && ib){ if (cur) cur.push(B); } else if (ia && !ib){ if (cur){ cur.push(X(A,B)); ch.push(cur); cur=null; } } }
+  if (!ch.length) return [];
+  // Ein-/Austrittspunkte entlang der Linie paaren → geschlossene Stücke
+  const ends=[]; ch.forEach((q,i)=>{ ends.push({y:q[0][1], i, ein:true}); ends.push({y:q[q.length-1][1], i, ein:false}); });
+  ends.sort((a,b)=>a.y-b.y); const next=new Map();
+  for (let k=0;k+1<ends.length;k+=2){ const a=ends[k], b=ends[k+1]; if (a.ein===b.ein) return ch.map(q=>q); if (!a.ein) next.set(a.i,b.i); else next.set(b.i,a.i); }
+  const used=new Set(), out=[];
+  for (let i=0;i<ch.length;i++){ if (used.has(i)) continue; const poly=[]; let j=i, g=0;
+    while (!used.has(j) && g++<ch.length+2){ used.add(j); poly.push(...ch[j]); j=next.has(j)?next.get(j):j; }
+    out.push(poly.filter((p,k)=>k===0 || Math.hypot(p[0]-poly[k-1][0],p[1]-poly[k-1][1])>1e-6)); }
+  return out;
+}
+// Draufsicht (mm, y unten) + Profil → Stufenkörper (y oben, lange Seite = x, Ursprung 0/0)
+function stepBody(polyMM, holesMM, prof, mirror){
+  let O=yUp(rdp(polyMM,0.03)), Hl=(holesMM||[]).map(h=>yUp(rdp(h,0.03)));
+  let a=minRectAngle(O), R=rotPts(O,a,[0,0]), bb=bbP(R);
+  if (bb[3]-bb[1] > bb[2]-bb[0]){ a+=Math.PI/2; R=rotPts(O,a,[0,0]); bb=bbP(R); }
+  const tr=P=>rotPts(P,a,[0,0]).map(p=>[p[0]-bb[0], p[1]-bb[1]]);
+  O=tr(O); Hl=Hl.map(tr); const Lt=bb[2]-bb[0], W=bb[3]-bb[1];
+  let steps=[{x0:0,x1:Lt,h:prof?prof.H:0}], warn="";
+  if (prof){ const k=Lt/prof.L; steps=prof.steps.map(q=>({x0:q.x0*k, x1:q.x1*k, h:q.h}));
+    if (mirror) steps=steps.map(q=>({x0:Lt-q.x1, x1:Lt-q.x0, h:q.h})).reverse();
+    if (Math.abs(Lt-prof.L)>Math.max(2,0.05*prof.L)) warn="Länge Draufsicht "+f1(Lt)+" mm, Seitenfoto "+f1(prof.L)+" mm: passen die Fotos zusammen?"; }
+  steps[0].x0=-0.01; steps[steps.length-1].x1=Lt+0.01;
+  // Stufengrenzen nicht durch Löcher legen
+  for (let k=0;k+1<steps.length;k++){ let xb=steps[k].x1;
+    for (const h of Hl){ const b=bbP(h); if (b[0]<xb && b[2]>xb) xb = (xb-b[0] < b[2]-xb) ? b[0]-0.05 : b[2]+0.05; }
+    steps[k].x1=steps[k+1].x0=Math.max(steps[k].x0+0.1, Math.min(xb, steps[k+1].x1-0.1)); }
+  const ms=[];
+  steps.forEach(q=>{ const polys=clipHalf(O,q.x0,false).flatMap(p=>clipHalf(p,q.x1,true)).filter(p=>p.length>=3 && Math.abs(pArea(p))>0.05);
+    polys.forEach(pp=>{ const hh=Hl.filter(h=>{ const b=bbP(h); return b[0]>=q.x0-1e-6 && b[2]<=q.x1+1e-6 && pip(h[0],pp); }); if (q.h>0) ms.push(extrude(pp,hh,0,q.h)); }); });
+  return {mesh:merge3(...ms), steps, O, Hl, L:Lt, W, warn};
+}
+
+/* ---- Zeichnung: Elemente in mm auf A4 quer (y oben) → PDF, DXF, Vorschau ---- */
+const HW={" ":278,",":278,".":278,"-":333,"(":333,")":333,"/":278,":":278,"%":889,"×":584,"±":584,"Ø":778,"°":400,i:222,l:222,j:222,f:278,t:278,r:333,m:833,w:722,I:278,M:833,W:944,"1":556};
+const tW=(s,sz,b)=>{ let w=0; for (const ch of String(s)) w+=HW[ch]|| (/[A-ZÄÖÜ]/.test(ch)?667:/[0-9]/.test(ch)?556:556); return w/1000*sz*(b?1.06:1); };
+function Zg(){ const it=[];
+  return { it,
+    L:(x1,y1,x2,y2,w,dash)=>it.push({k:"L",p:[x1,y1,x2,y2],w:w||0.25,dash}),
+    P:(pts,w,closed,dash)=>{ for (let i=0;i<pts.length-(closed?0:1);i++){ const a=pts[i], b=pts[(i+1)%pts.length]; it.push({k:"L",p:[a[0],a[1],b[0],b[1]],w:w||0.25,dash}); } },
+    C:(x,y,r,w)=>it.push({k:"C",p:[x,y],r,w:w||0.25}),
+    F:(pts)=>it.push({k:"F",pts}),
+    T:(x,y,s,sz,o)=>it.push(Object.assign({k:"T",p:[x,y],s:String(s),sz:sz||3.5,rot:0,al:"l",b:false},o||{})) }; }
+function arrowHead(z,tip,dir){ const ux=dir[0], uy=dir[1], l=3, w=0.55; z.F([tip,[tip[0]-ux*l-uy*w, tip[1]-uy*l+ux*w],[tip[0]-ux*l+uy*w, tip[1]-uy*l-ux*w]]); }
+function dimH(z,x1,x2,y,ya,yb,txt){ // waagerecht: Hilfslinien von ya/yb bis y
+  const e=y>ya?1.5:-1.5; z.L(x1,ya+(y>ya?1:-1),x1,y+e); z.L(x2,yb+(y>yb?1:-1),x2,y+e); z.L(x1,y,x2,y);
+  if (x2-x1>7){ arrowHead(z,[x1,y],[-1,0]); arrowHead(z,[x2,y],[1,0]); } else { arrowHead(z,[x1,y],[1,0]); arrowHead(z,[x2,y],[-1,0]); }
+  z.T((x1+x2)/2,y+0.9,txt,3.5,{al:"c"}); }
+function dimV(z,y1,y2,x,xa,xb,txt){
+  const e=x>xa?1.5:-1.5; z.L(xa+(x>xa?1:-1),y1,x+e,y1); z.L(xb+(x>xb?1:-1),y2,x+e,y2); z.L(x,y1,x,y2);
+  if (y2-y1>7){ arrowHead(z,[x,y1],[0,-1]); arrowHead(z,[x,y2],[0,1]); } else { arrowHead(z,[x,y1],[0,1]); arrowHead(z,[x,y2],[0,-1]); }
+  z.T(x-0.9,(y1+y2)/2,txt,3.5,{al:"c",rot:90}); }
+const MST=[[10,"10:1"],[5,"5:1"],[2,"2:1"],[1,"1:1"],[0.5,"1:2"],[0.2,"1:5"],[0.1,"1:10"]];
+// Teil-Geometrie für die Zeichnung: Formen gedreht (lange Seite waagerecht), y oben, Ursprung links unten
+function zgPart(pp, prof, mirror){
+  const sh=partShapes(pp,0), pts=[]; sh.forEach(s=>{ if (s.circle) pts.push(s.circle.c); else if (s.arc) pts.push(...arcPtsMM(s.arc)); else pts.push(...s.pts); });
+  const outer=sh.filter(s=>s.layer.startsWith("UMRISS")), op=[]; outer.forEach(s=>{ if (s.arc) op.push(...arcPtsMM(s.arc)); else if (s.pts) op.push(...s.pts); });
+  let a=minRectAngle(op.length>3?op:pts); const t0=P=>rotPts(yUp(P),a,[0,0]); let bb=bbP(t0(pts));
+  if (bb[3]-bb[1]>bb[2]-bb[0]){ a+=Math.PI/2; bb=bbP(t0(pts)); }
+  const T=P=>t0(P).map(p=>[p[0]-bb[0], p[1]-bb[1]]);
+  const geo=sh.map(s=>s.circle?{layer:s.layer, c:T([s.circle.c])[0], r:s.circle.r}:{layer:s.layer, pts:T(s.arc?arcPtsMM(s.arc):s.pts), closed:!!(s.closed||s.arc&&false)});
+  geo.forEach(g=>{ if (g.pts && !g.closed && g.pts.length>2 && Math.hypot(g.pts[0][0]-g.pts[g.pts.length-1][0], g.pts[0][1]-g.pts[g.pts.length-1][1])<1e-3) g.closed=true; });
+  const L=bb[2]-bb[0], W=bb[3]-bb[1];
+  // Bohrungen: Kreise (CAD) oder geschlossene Loch-Konturen
+  const holes=[]; geo.filter(g=>g.layer==="LOECHER").forEach(g=>{ if (g.c) holes.push({c:g.c, d:2*g.r, rund:true}); else { const b=bbP(g.pts), bw=b[2]-b[0], bh=b[3]-b[1]; const rund=Math.abs(bw-bh)<=Math.max(0.6,0.08*Math.max(bw,bh)); holes.push({c:[(b[0]+b[2])/2,(b[1]+b[3])/2], d:rund?(bw+bh)/2:0, bw, bh, rund}); } });
+  holes.sort((p,q)=>p.c[0]-q.c[0] || p.c[1]-q.c[1]);
+  let steps=null; if (prof){ const k=L/prof.L; steps=prof.steps.map(q=>({x0:q.x0*k, x1:q.x1*k, h:q.h})); if (mirror) steps=steps.map(q=>({x0:L-q.x1, x1:L-q.x0, h:q.h})).reverse(); steps[0].x0=0; steps[steps.length-1].x1=L; }
+  return {geo, L, W, holes, steps};
+}
+function zgPage(opt, pp, prof, mirror, nr, von){
+  const z=Zg(), G=zgPart(pp, prof, mirror), Hh=G.steps?Math.max(...G.steps.map(q=>q.h)):(opt.hoehe||0);
+  // Rahmen nach ISO 5457 (A4 quer), Schriftfeld 180 × 36
+  z.P([[20,10],[287,10],[287,200],[20,200]],0.7,true);
+  const tb=(x0,y0,x1,y1,lab,val,sz,b)=>{ z.P([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],0.35,true); z.T(x0+1,y1-2.3,lab,1.8); if (val!=null) z.T(x0+1.5,y0+1.8,val,sz||3.5,{b:!!b}); };
+  const sk=MST, tab=G.holes.length?72:0, aw=267-tab-38, ah=(200-46)-(Hh?42:24);
+  let sc=MST[MST.length-1];
+  for (const m of sk){ if (G.L*m[0]<=aw && (G.W+Hh)*m[0]<=ah){ sc=m; break; } }
+  const s=sc[0], x0=20+12+Math.max(0,(aw-G.L*s)/2)+8, yTop=Hh?(46+18+G.W*s+14):0, yPl=46+18;
+  // Draufsicht
+  const map=p=>[x0+p[0]*s, yPl+p[1]*s];
+  G.geo.forEach(g=>{ const w=g.layer==="MESSUNG"||g.layer==="KREIS"||g.layer==="FLAECHE"?null:0.5; if (!w) return;
+    if (g.c){ const c=map(g.c); z.C(c[0],c[1],g.r*s,w); } else z.P(g.pts.map(map),w,g.closed); });
+  G.holes.forEach((h,i)=>{ const c=map(h.c), r=(h.rund?h.d/2:Math.max(h.bw,h.bh)/2)*s+2; z.L(c[0]-r,c[1],c[0]+r,c[1],0.18,"m"); z.L(c[0],c[1]-r,c[0],c[1]+r,0.18,"m");
+    z.T(c[0]+r*0.75,c[1]+r*0.75,String(i+1),2.5,{b:true}); });
+  dimH(z,x0,x0+G.L*s,yPl-9,yPl,yPl,f1(G.L));
+  dimV(z,yPl,yPl+G.W*s,x0-9,x0,x0,f1(G.W));
+  z.T(x0,yPl+G.W*s+3,"Draufsicht",3.5,{b:true});
+  // Vorderansicht (Projektionsmethode 1: Draufsicht unter der Vorderansicht)
+  if (Hh){ const yb=yTop, mp=p=>[x0+p[0]*s, yb+p[1]*s];
+    let prof2=G.steps?[[0,0],[G.L,0]].concat(G.steps.slice().reverse().flatMap(q=>[[q.x1,q.h],[q.x0,q.h]])):[[0,0],[G.L,0],[G.L,Hh],[0,Hh]];
+    prof2=prof2.filter((p,i)=>i===0 || Math.hypot(p[0]-prof2[i-1][0],p[1]-prof2[i-1][1])>1e-6);
+    z.P(prof2.map(mp),0.5,true);
+    G.holes.forEach(h=>{ const hw=h.rund?h.d/2:h.bw/2, hx=h.c[0], q=G.steps?G.steps.find(t=>hx>=t.x0&&hx<=t.x1):null, hh=q?q.h:Hh;
+      [hx-hw,hx+hw].forEach(x=>z.L(mp([x,0])[0],yb,mp([x,0])[0],yb+hh*s,0.25,"v")); z.L(mp([hx,0])[0],yb-2,mp([hx,0])[0],yb+hh*s+2,0.18,"m"); });
+    dimV(z,yb,yb+Hh*s,x0+G.L*s+9,x0+G.L*s,G.steps?mp([G.steps[G.steps.length-1].x1,0])[0]:x0+G.L*s,f1(Hh));
+    if (G.steps && G.steps.length>1){
+      const lv=[...new Set(G.steps.map(q=>q.h))].filter(h=>h<Hh).sort((a,b)=>a-b); lv.forEach((h,i)=>dimV(z,yb,yb+h*s,x0-9-i*8,x0,x0,f1(h)));
+      G.steps.forEach(q=>dimH(z,mp([q.x0,0])[0],mp([q.x1,0])[0],yb+Hh*s+8,yb+q.h*s,yb+q.h*s,f1(q.x1-q.x0))); }
+    z.T(x0,yb+Hh*s+(G.steps&&G.steps.length>1?14:4),"Vorderansicht",3.5,{b:true}); }
+  // Bohrungstabelle (Koordinaten ab Nullpunkt links unten der Draufsicht)
+  if (G.holes.length){ const tx=287-tab, cw=[9,15,15,13,20], hd=["Pos","X","Y","Ø","Norm"]; let ty=200;
+    const row=(cells,b)=>{ let cx=tx; ty-=5; cells.forEach((c,i)=>{ z.P([[cx,ty],[cx+cw[i],ty],[cx+cw[i],ty+5],[cx,ty+5]],0.25,true); z.T(cx+1,ty+1.4,c,2.5,{b}); cx+=cw[i]; }); };
+    row(hd,true); G.holes.forEach((h,i)=>{ const nm=h.rund?normHole(h.d):null; row([String(i+1),f1(h.c[0]),f1(h.c[1]),h.rund?f1(h.d):f1(h.bw)+"×"+f1(h.bh),nm?nm.txt.replace(/^.*≈\s*/,""):"–"],false); });
+    z.T(tx,ty-4,"Nullpunkt: linke untere Ecke Draufsicht",2); z.C(x0,yPl,0.8,0.25); }
+  // Hinweise links vom Schriftfeld
+  const hin=["Hinweise:","1. Maße aus Foto auf "+(opt.quelle||"Messplatte")+", ca. ±0,2 mm.","2. Nicht bemaßte Radien und Fasen wie Foto/Modell.","3. Bohrungs-Norm = nächstes Normmaß (prüfen)."];
+  if (opt.druck) hin.push("4. Druck: "+(opt.werkstoff||"PETG")+", Schicht 0,2 mm, Lage wie Draufsicht.");
+  if (G.steps && G.steps.length>1) hin.push((opt.druck?"5":"4")+". Stufen aus Seitenfoto „"+(prof?prof.src:"")+"“.");
+  hin.forEach((t,i)=>z.T(22,43-i*4.4,t,i?2.3:2.6,{b:!i}));
+  // Schriftfeld (DIN EN ISO 7200)
+  const X=107; tb(X,37,227,46,"Benennung",opt.benennung,4.5,true); tb(227,37,287,46,"Zeichnungs-Nr.",opt.nr,3.5);
+  tb(X,28,167,37,"Werkstoff",opt.werkstoff||"–"); tb(167,28,197,37,"Maßstab",sc[1]); tb(197,28,227,37,"Projektion","Methode 1",3); tb(227,28,257,37,"Blatt",nr+"/"+von); tb(257,28,287,37,"Index",opt.index||"–");
+  tb(X,19,167,28,"Allgemeintoleranz","ISO 2768-m",3.5); tb(167,19,227,28,"Oberfläche","wie gedruckt",3.5); tb(227,19,287,28,"Datum",new Date().toLocaleDateString("de-DE"),3.5);
+  tb(X,10,167,19,"Erstellt",opt.erstellt||"–",3.5); tb(167,10,227,19,"Quelle","Messplatten-Kamera "+APP_VER,3); tb(227,10,257,19,"Format","A4",3.5); tb(257,10,287,19,"Einheit","mm",3.5);
+  if (G.steps==null && !Hh) z.T(x0,yPl+G.W*s+9,"Höhe unbekannt: Foto „Lange Seite“ messen oder Höhe eintragen",2.5);
+  return {z, sc, G, warn:""};
+}
+// WinAnsi-Text für PDF
+const WIN={"–":150,"—":151,"€":128,"„":132,"“":147,"”":148,"‚":130,"‘":145,"’":146,"•":149,"…":133,"≈":126};
+const winS=s=>{ let o=""; for (const ch of String(s)){ const c=ch.charCodeAt(0); o+= WIN[ch]!=null?String.fromCharCode(WIN[ch]) : (c<256?ch:"?"); } return o.replace(/[\\()]/g,m=>"\\"+m); };
+function zgPDF(pages){
+  const k=72/25.4, f=v=>(v*k).toFixed(2), objs=[], pageIds=[];
+  const content=z=>{ const o=["0 J 0 j"]; let lw=-1, ld="";
+    for (const e of z.it){
+      if (e.k==="L"||e.k==="C"){ if (e.w!==lw){ o.push((e.w*k).toFixed(2)+" w"); lw=e.w; } const d=e.dash==="m"?"[7 1.5 1 1.5] 0 d":e.dash==="v"?"[3 1.5] 0 d":"[] 0 d"; if (d!==ld){ o.push(d); ld=d; } }
+      if (e.k==="L") o.push(f(e.p[0])+" "+f(e.p[1])+" m "+f(e.p[2])+" "+f(e.p[3])+" l S");
+      else if (e.k==="C"){ const [x,y]=e.p, r=e.r, c=0.5523*r; o.push(f(x+r)+" "+f(y)+" m "+[[x+r,y+c,x+c,y+r,x,y+r],[x-c,y+r,x-r,y+c,x-r,y],[x-r,y-c,x-c,y-r,x,y-r],[x+c,y-r,x+r,y-c,x+r,y]].map(q=>q.map(f).join(" ")+" c").join(" ")+" S"); }
+      else if (e.k==="F") o.push(e.pts.map((p,i)=>f(p[0])+" "+f(p[1])+(i?" l":" m")).join(" ")+" h f");
+      else if (e.k==="T"){ const w=tW(e.s,e.sz,e.b), dx=e.al==="c"?w/2:e.al==="r"?w:0, a=e.rot*Math.PI/180, co=Math.cos(a), si=Math.sin(a);
+        const x=e.p[0]-dx*co, y=e.p[1]-dx*si; o.push("BT /"+(e.b?"F2":"F1")+" "+(e.sz*k*1.4).toFixed(2)+" Tf "+[co,si,-si,co].map(v=>v.toFixed(4)).join(" ")+" "+f(x)+" "+f(y)+" Tm ("+winS(e.s)+") Tj ET"); }
+    }
+    return o.join("\n"); };
+  // Objekte: 1 Katalog, 2 Seiten, 3/4 Schriften, ab 5 Seite+Inhalt
+  pages.forEach((pg,i)=>{ const c=content(pg.z); pageIds.push(5+2*i);
+    objs[5+2*i]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*i)+" 0 R >>";
+    objs[6+2*i]="<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream"; });
+  objs[1]="<< /Type /Catalog /Pages 2 0 R >>"; objs[2]="<< /Type /Pages /Kids ["+pageIds.map(i=>i+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"; objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  let s="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const off=[];
+  for (let i=1;i<objs.length;i++){ off[i]=s.length; s+=i+" 0 obj\n"+objs[i]+"\nendobj\n"; }
+  const xr=s.length; s+="xref\n0 "+objs.length+"\n0000000000 65535 f \n"+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n";
+  const u=new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i)&255; return new Blob([u],{type:"application/pdf"});
+}
+function zgDXF(pages){
+  const L=["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$DWGCODEPAGE","3","ANSI_1252","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","ENTITIES"], g=v=>v.toFixed(3);
+  const lay=e=>e.k==="T"?"TEXT":e.dash==="m"?"MITTE":e.dash==="v"?"VERDECKT":e.w>=0.5?"KONTUR":"MASS";
+  const tx=s=>{ let o=""; for (const ch of String(s)){ if (ch==="Ø") o+="%%c"; else if (ch==="±") o+="%%p"; else if (ch==="°") o+="%%d"; else { const c=ch.charCodeAt(0); o+=WIN[ch]!=null?String.fromCharCode(WIN[ch]):c<256?ch:"?"; } } return o; };
+  pages.forEach((pg,i)=>{ const ox=i*310;
+    for (const e of pg.z.it){
+      if (e.k==="L") L.push("0","LINE","8",lay(e),"10",g(e.p[0]+ox),"20",g(e.p[1]),"11",g(e.p[2]+ox),"21",g(e.p[3]));
+      else if (e.k==="C") L.push("0","CIRCLE","8",lay(e),"10",g(e.p[0]+ox),"20",g(e.p[1]),"40",g(e.r));
+      else if (e.k==="F"){ const p=e.pts; L.push("0","SOLID","8","MASS","10",g(p[0][0]+ox),"20",g(p[0][1]),"11",g(p[1][0]+ox),"21",g(p[1][1]),"12",g(p[2][0]+ox),"22",g(p[2][1]),"13",g(p[2][0]+ox),"23",g(p[2][1])); }
+      else if (e.k==="T"){ const al=e.al==="c"?1:e.al==="r"?2:0; L.push("0","TEXT","8","TEXT","10",g(e.p[0]+ox),"20",g(e.p[1]),"40",g(e.sz),"1",tx(e.s),"50",g(e.rot||0)); if (al) L.push("72",String(al),"11",g(e.p[0]+ox),"21",g(e.p[1])); }
+    } });
+  L.push("0","ENDSEC","0","EOF"); const s=L.join("\r\n")+"\r\n", u=new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i)&255; return new Blob([u],{type:"application/dxf"});
+}
+function zgDraw(cv, z){ // Vorschau im Browser
+  const d=devicePixelRatio||1, W=cv.clientWidth||360, H=W*210/297; cv.width=W*d; cv.height=H*d; cv.style.height=H+"px";
+  const x=cv.getContext("2d"), k=W/297*d; x.fillStyle="#fff"; x.fillRect(0,0,cv.width,cv.height); x.strokeStyle=x.fillStyle="#000"; x.lineCap="butt";
+  const P=(a,b)=>[a*k,(210-b)*k];
+  for (const e of z.it){
+    if (e.k==="L"||e.k==="C"){ x.lineWidth=Math.max(0.6*d,e.w*k); x.setLineDash(e.dash==="m"?[7*k,1.5*k,1*k,1.5*k]:e.dash==="v"?[3*k,1.5*k]:[]); }
+    if (e.k==="L"){ x.beginPath(); x.moveTo(...P(e.p[0],e.p[1])); x.lineTo(...P(e.p[2],e.p[3])); x.stroke(); }
+    else if (e.k==="C"){ x.beginPath(); x.arc(...P(e.p[0],e.p[1]),e.r*k,0,7); x.stroke(); }
+    else if (e.k==="F"){ x.beginPath(); e.pts.forEach((p,i)=>i?x.lineTo(...P(p[0],p[1])):x.moveTo(...P(p[0],p[1]))); x.closePath(); x.fill(); }
+    else if (e.k==="T"){ x.save(); x.translate(...P(e.p[0],e.p[1])); x.rotate(-e.rot*Math.PI/180); x.font=(e.b?"700 ":"400 ")+(e.sz*1.4*k)+"px Helvetica,Arial,sans-serif"; x.textAlign=e.al==="c"?"center":e.al==="r"?"right":"left"; x.textBaseline="alphabetic"; x.fillText(e.s,0,0); x.restore(); }
+  }
+  x.setLineDash([]);
+}
+const ZG={pages:[]};
+function zgBuild(){
+  const parts=allParts(), prof=sideProfile(), hs=sideHeight(), opt={benennung:$("zgBen").value.trim()||"Teil", nr:$("zgNr").value.trim(), werkstoff:$("zgMat").value.trim(), erstellt:$("zgVon").value.trim(), index:$("zgIdx").value.trim(), druck:$("zgDruck").checked, hoehe:+$("zgH").value||(hs?hs.h:0), quelle:M.plate?M.pl.name:"Referenz"};
+  S.prefs.zgVon=opt.erstellt; savePrefs();
+  ZG.pages=parts.map((pp,i)=>zgPage(Object.assign({},opt,{benennung:opt.benennung+(parts.length>1?" – Teil "+(i+1):"")}), pp, parts.length===1?prof:null, M.spg, i+1, parts.length));
+  zgDraw($("zgCv"), ZG.pages[0].z);
+  const pg=ZG.pages[0]; $("zgInfo").textContent=parts.length+" Blatt · Maßstab "+pg.sc[1]+(pg.G.steps&&pg.G.steps.length>1?" · "+pg.G.steps.length+" Stufen aus Seitenfoto":"")+(pg.G.holes.length?" · "+pg.G.holes.length+" Bohrung(en)":"");
+}
+$("mZg").onclick=()=>{
+  if (!M.plate || !M.outline){ toast("Erst „Umriss auto“ machen",2500); return; }
+  saveMeas(); const hs=sideHeight(), prof=sideProfile();
+  $("zgBen").value=(S.prefs.part||"Teil").trim(); $("zgNr").value=$("zgNr").value||((S.prefs.part||"T").replace(/[^\w-]+/g,"").slice(0,12).toUpperCase()+"-"+new Date().toISOString().slice(2,10).replace(/-/g,""));
+  $("zgVon").value=S.prefs.zgVon||""; $("zgH").value=prof?f1(prof.H).replace(",","."):(hs?hs.h.toFixed(1):($("zgH").value||""));
+  $("zgHQ").textContent=prof?"aus Seitenfoto, "+prof.steps.length+" Stufe(n)":hs?"aus Foto „"+hs.src+"“":"unbekannt, bitte eintragen";
+  $("zgSpgRow").hidden=!(prof && prof.steps.length>1); $("zgSpg").checked=!!M.spg;
+  $("zg").hidden=false; requestAnimationFrame(zgBuild); };
+["zgBen","zgNr","zgMat","zgVon","zgIdx","zgH"].forEach(id=>$(id).onchange=zgBuild); $("zgDruck").onchange=zgBuild;
+$("zgSpg").onchange=()=>{ M.spg=$("zgSpg").checked; zgBuild(); };
+$("zgClose").onclick=()=>{ $("zg").hidden=true; };
+const zgName=()=>($("zgNr").value||$("zgBen").value||"Zeichnung").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
+$("zgPdf").onclick=async()=>{ if (!ZG.pages.length) zgBuild(); await shareFiles([new File([zgPDF(ZG.pages)],zgName()+".pdf",{type:"application/pdf"})],"Zeichnung"); };
+$("zgDxf").onclick=async()=>{ if (!ZG.pages.length) zgBuild(); await shareFiles([new File([zgDXF(ZG.pages)],zgName()+"_zeichnung.dxf",{type:"application/dxf"})],"DXF"); };
+
+/* ---- 3MF: Stufenkörper ---- */
+$("s3Art").onchange=()=>{ const st=$("s3Art").value==="stufen", prof=sideProfile(); $("s3SpgRow").hidden=!st;
+  if (st) $("s3Info").textContent=prof?"Seitenfoto: "+prof.steps.length+" Stufe(n): "+prof.steps.map(q=>f1(q.x1-q.x0)+" mm × "+f1(q.h)).join(", "):"Kein gemessenes Foto „Lange Seite“. Erst dort „Umriss auto“ machen."; };
+$("s3Spg").onchange=()=>{ M.spg=$("s3Spg").checked; };
+
+/* ---- Halter-Vorlagen ---- */
+const VORL={
+  koecher:{n:"Köcher (rund, an die Wand)", f:[["d","Teil-Ø",20],["sp","Spiel",0.5],["H","Höhe",80],["w","Wand",2],["b","Boden",2],["t","Rückwand",4],["s","Schraube Ø",4.5]]},
+  clip:{n:"Clip für Rundteil (Rohr, Griff)", f:[["d","Teil-Ø",20],["L","Breite",20],["w","Wand",2.4],["o","Öffnung % vom Ø",80],["t","Fuß",4],["s","Schraube Ø",4.5]]},
+  wand:{n:"Wandhaken mit Lippe", f:[["B","Breite",30],["A","Armlänge",40],["Hw","Höhe Wandplatte",50],["t","Stärke",4],["lh","Lippe",8],["s","Schraube Ø",4.5]]}
+};
+function axisExt(outer, holes, a0, a1, axis){ const m=extrude(outer, holes, a0, a1);
+  if (axis==="y"){ m.v=m.v.map(p=>[p[0],p[2],p[1]]); m.t=m.t.map(q=>[q[0],q[2],q[1]]); } else if (axis==="x"){ m.v=m.v.map(p=>[p[2],p[0],p[1]]); } return m; }
+const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+function vlMesh(k, v){
+  const ms=[]; let info="";
+  if (k==="koecher"){ const ri=v.d/2+v.sp, ro=ri+v.w, ear=v.s+7, bw=2*ro+2*ear;
+    ms.push(extrude(circ(0,0,ro,64),[],0,v.b), extrude(circ(0,0,ro,64),[circ(0,0,ri,64)],v.b,v.H));
+    const hz=[v.H*0.3, v.H*0.75];
+    ms.push(axisExt(rect(-bw/2,0,bw/2,v.H), [-1,1].flatMap(sg=>hz.map(z=>circ(sg*(ro+ear/2),z,v.s/2+0.15,32))), -ro-v.t, -ro+Math.min(1,v.w*0.5), "y"));
+    info="Außen "+f1(bw)+" × "+f1(2*ro+v.t)+" × "+f1(v.H)+" mm, Innen-Ø "+f1(2*ri)+" mm, 4 Schrauben seitlich"; }
+  if (k==="clip"){ const ri=v.d/2-0.1, ro=ri+v.w, th=2*Math.asin(Math.min(0.98,v.o/100)), a0=Math.PI/2+th/2, a1=Math.PI/2-th/2+2*Math.PI, P=[], n=72;
+    for (let i=0;i<=n;i++){ const a=a0+(a1-a0)*i/n; P.push([ro*Math.cos(a),ro*Math.sin(a)]); }
+    for (let i=n;i>=0;i--){ const a=a0+(a1-a0)*i/n; P.push([ri*Math.cos(a),ri*Math.sin(a)]); }
+    ms.push(extrude(P,[],0,v.L)); const ear=v.s+7, bw=2*ro+2*ear;
+    ms.push(axisExt(rect(-bw/2,0,bw/2,v.L), [-1,1].map(sg=>circ(sg*(ro+ear/2),v.L/2,v.s/2+0.15,32)), -ro-v.t, -ro+v.w*0.6, "y"));
+    info="Für Ø "+f1(v.d)+" mm (klemmt 0,1 mm), Öffnung "+f1(2*ri*Math.sin(th/2))+" mm, Fuß "+f1(bw)+" × "+f1(v.L)+" mm"; }
+  if (k==="wand"){ const t=v.t, A=v.A, lip=t+v.lh;
+    ms.push(extrude([[t-0.5,0],[t+A,0],[t+A,lip],[A,lip],[A,t],[t-0.5,t]],[],0,v.B));
+    const hy=v.Hw>=t+2*v.s+18?[t+v.s+6, v.Hw-v.s-4]:[(t+v.Hw)/2];
+    ms.push(axisExt(rect(0,0,v.Hw,v.B), hy.map(y=>circ(y,v.B/2,v.s/2+0.15,32)), 0, t, "x"));
+    info="Platte "+f1(v.Hw)+" × "+f1(v.B)+" mm, Arm "+f1(A)+" mm, "+hy.length+" Schraube(n), liegend drucken"; }
+  const m=merge3(...ms), xs=m.v.map(p=>p[0]), ys=m.v.map(p=>p[1]), zs=m.v.map(p=>p[2]), dx=20-Math.min(...xs), dy=20-Math.min(...ys), dz=-Math.min(...zs);
+  m.v.forEach(p=>{ p[0]+=dx; p[1]+=dy; p[2]+=dz; }); return {mesh:m, info};
+}
+function vlVals(){ const k=$("vlArt").value, v={}; VORL[k].f.forEach(([id,,def])=>{ const x=+String($("vl_"+id).value).replace(",","."); v[id]=x>0||id==="sp"&&x===0?x:def; }); return v; }
+function vlForm(){ const k=$("vlArt").value, std=(S.prefs.vorlagen||{})[k]||{};
+  $("vlFelder").innerHTML=VORL[k].f.map(([id,lab,def])=>'<label class="row"><span>'+escH(lab)+'</span><span><input type="number" id="vl_'+id+'" step="0.1" inputmode="decimal" value="'+(std[id]??def)+'" style="width:80px"> '+(id==="o"?"%":"mm")+'</span></label>').join("");
+  $("vlFelder").querySelectorAll("input").forEach(i=>i.oninput=vlInfo); vlInfo(); }
+function vlInfo(){ try { $("vlInfo").textContent=vlMesh($("vlArt").value, vlVals()).info; } catch(e){ $("vlInfo").textContent="Maße prüfen"; } }
+function messD(){ // Durchmesser aus der aktuellen Messung: Kreis-Messung, sonst erstes rundes Loch
+  if (M.base){ const c=[...M.items].reverse().find(it=>it.type==="circle"); if (c){ const cc=circle3(...c.pts.map(mm)); if (cc) return 2*cc.r; }
+    if (M.plate && M.outline){ const d=partDims()[0]; if (d && d.d.length) return d.d[0]; } }
+  return null; }
+$("vlStart").onclick=()=>{ berOptions($("vlBer"),S.prefs.bereich); vlForm(); $("vlMess").disabled=!messD(); $("vl").hidden=false; };
+$("vlArt").onchange=vlForm; $("vlClose").onclick=()=>{ $("vl").hidden=true; };
+$("vlMess").onclick=()=>{ const d=messD(), el=$("vl_d"); if (!d){ toast("Keine Kreis-Messung gefunden"); return; } if (!el){ toast("Diese Vorlage hat kein Ø-Feld"); return; } el.value=d.toFixed(1); vlInfo(); toast("Ø "+f1(d)+" mm übernommen"); };
+$("vlStd").onclick=()=>{ const k=$("vlArt").value; S.prefs.vorlagen=Object.assign({},S.prefs.vorlagen||{}); S.prefs.vorlagen[k]=vlVals(); savePrefs(); toast("Als deine Standardmaße gespeichert"); };
+$("vl3mf").onclick=async()=>{ const k=$("vlArt").value, v=vlVals(), b=bereich($("vlBer").value), r=vlMesh(k,v);
+  const nm=(k==="koecher"?"Koecher_D":k==="clip"?"Clip_D":"Wandhaken_B")+String(k==="wand"?v.B:v.d).replace(".",",");
+  await shareFiles([new File([await make3MF([{name:nm, color:b?b.hex:"#8a8a8a", mesh:r.mesh}])],nm+".3mf",{type:"model/3mf"})],"3MF"); };
+
+/* ---- Nachdruck-Liste: Teile im Archiv markieren → Druckplatte(n) ---- */
+async function archZustand(t){ const v=t.versionen[t.versionen.length-1]; if (!v) return null; const blob=await fGet(v.zipId); if (!blob) return null;
+  try { const z=await unzipStore(blob); return z["zustand.json"]?JSON.parse(new TextDecoder().decode(z["zustand.json"])):null; } catch(e){ return null; } }
+const ND={plates:[]};
+async function ndOpen(){
+  const all=(await aAll()).filter(t=>(+t.nachdruck||0)>0).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  if (!all.length){ $("ndList").innerHTML='<p style="color:var(--muted)">Noch nichts markiert. Im Archiv ein Teil öffnen und bei „Nachdruck“ die Anzahl eintragen.</p>'; }
+  else { const rows=[]; for (const t of all){ const st=await archZustand(t), h=t.hoehe||(st&&st.hoehe_mm)||(st&&st.stufen&&st.stufen.H)||"";
+      rows.push('<label class="row"><span>'+escH(t.name)+'<small>'+escH((st&&st.teileMM?st.teileMM.length+" Kontur(en)":"keine Kontur – neu messen")+(st&&st.stufen?" · Stufenkörper":""))+'</small></span><span style="white-space:nowrap"><input type="number" min="0" max="50" value="'+(+t.nachdruck)+'" data-nn="'+escH(t.id)+'" style="width:52px">× <input type="number" step="0.1" placeholder="Höhe" value="'+h+'" data-nh="'+escH(t.id)+'" style="width:64px"> mm</span></label>'); }
+    $("ndList").innerHTML=rows.join(""); }
+  $("ndInfo").textContent=""; $("nd3mf").disabled=true; const cv=$("ndCv"); cv.width=cv.height=0; $("nd").hidden=false;
+}
+$("archNach").onclick=ndOpen; $("ndClose").onclick=()=>{ $("nd").hidden=true; renderArch(); };
+$("ndPlan").onclick=async()=>{
+  const bed=+$("ndBett").value, gap=+$("ndAb").value, items=[], fehlt=[];
+  $("ndInfo").textContent="Wird angeordnet …";
+  for (const inp of $("ndList").querySelectorAll("[data-nn]")){ const id=inp.dataset.nn, n=+inp.value|0, hEl=$("ndList").querySelector('[data-nh="'+id+'"]'), h=+String(hEl.value).replace(",",".");
+    const t=await aGet(id); t.nachdruck=n; if (h>0) t.hoehe=h; await aPut(t); if (n<=0) continue;
+    const st=await archZustand(t); if (!st || !st.teileMM){ fehlt.push(t.name+" (keine Kontur)"); continue; }
+    if (!(h>0) && !st.stufen){ fehlt.push(t.name+" (Höhe fehlt)"); continue; }
+    st.teileMM.forEach((tm,k)=>{ const prof=st.stufen&&st.teileMM.length===1?st.stufen:null;
+      const B=stepBody(tm.poly, tm.holes, prof?prof:{L:1,H:h,steps:[{x0:0,x1:1,h}]}, prof?!!st.stufen.spiegeln:false);
+      for (let i=0;i<n;i++) items.push({name:t.name+(st.teileMM.length>1?"_"+(k+1):"")+(n>1?"_"+(i+1):""), mesh:B.mesh, w:B.L, h:B.W, col:bereich(t.bereich)?bereich(t.bereich).hex:"#8a8a8a"}); }); }
+  if (!items.length){ $("ndInfo").textContent=fehlt.length?"Nichts druckbar: "+fehlt.join(", "):"Erst bei mindestens einem Teil eine Anzahl eintragen."; return; }
+  const {boards, zu}=packBoards(items, bed, gap, 5); ND.plates=boards;
+  $("ndInfo").textContent=boards.length+" Druckplatte"+(boards.length>1?"n":"")+": "+boards.map((B,i)=>(i+1)+") "+B.items.length+" Teil"+(B.items.length>1?"e":"")).join(" · ")+(zu.length?" · Zu groß: "+zu.map(z=>z.name).join(", "):"")+(fehlt.length?" · Fehlt: "+fehlt.join(", "):"");
+  const cv=$("ndCv"), cw=cv.clientWidth||360, sc=(cw-8)/bed, hh=boards.length*(bed*sc+12), d=devicePixelRatio||1; cv.width=cw*d; cv.height=hh*d; cv.style.height=hh+"px";
+  const x=cv.getContext("2d"); x.scale(d,d); let oy=0;
+  boards.forEach(B=>{ x.strokeStyle="#5a6b63"; x.strokeRect(4,oy+4,bed*sc,bed*sc);
+    B.items.forEach(it=>{ const w=it.rot?it.h:it.w, h=it.rot?it.w:it.h; x.fillStyle=it.col; x.fillRect(4+(5+it.x)*sc, oy+4+(bed-5-it.y-h)*sc, w*sc, h*sc); });
+    oy+=bed*sc+12; });
+  $("nd3mf").disabled=!boards.length;
+};
+$("nd3mf").onclick=async()=>{
+  const bed=+$("ndBett").value, files=[], stamp=new Date().toISOString().slice(0,10);
+  for (let i=0;i<ND.plates.length;i++){ const B=ND.plates[i];
+    const objs=B.items.map(it=>{ const m={v:it.mesh.v.map(p=>it.rot?[5+it.x+(it.h-p[1]), 5+it.y+p[0], p[2]]:[5+it.x+p[0], 5+it.y+p[1], p[2]]), t:it.mesh.t.map(q=>q.slice())}; return {name:it.name, color:it.col, mesh:m}; });
+    files.push(new File([await make3MF(objs)],"Nachdruck_"+stamp+(ND.plates.length>1?"_Platte"+(i+1):"")+".3mf",{type:"model/3mf"})); }
+  if (await shareFiles(files,"Nachdruck") && confirm("Nachdruck-Liste leeren?")){ for (const t of await aAll()) if (t.nachdruck){ t.nachdruck=0; await aPut(t); } $("nd").hidden=true; renderArch(); }
+};
+
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
