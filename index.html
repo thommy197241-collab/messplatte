@@ -192,7 +192,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.8</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.9</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.8</small>
+  <small id="verStart" style="color:var(--muted)">Version 2.9</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -248,7 +248,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <span id="mRefHint"></span>
   </div>
   <div class="mbar" id="mToolBar">
-    <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button><button class="btn" id="mt_del">Löschen</button>
+    <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button><button class="btn" id="mt_del">Löschen</button><button class="btn" id="mt_edit">Korrigieren</button>
     <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mSnap">Einrasten</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
   </div>
   <div class="mbar" id="cmpBar" hidden><span>Soll (Original):</span><select id="cmpSel"></select><button class="btn primary" id="cmpGo">Vergleichen</button><button class="btn" id="cmpX">✕</button></div>
@@ -885,6 +885,7 @@ function draw(r, ev){
     const c=P(r.ctr); octx.strokeStyle="rgba(255,255,255,.7)"; octx.lineWidth=1.5;
     octx.beginPath(); octx.moveTo(c[0]-10,c[1]); octx.lineTo(c[0]+10,c[1]); octx.moveTo(c[0],c[1]-10); octx.lineTo(c[0],c[1]+10); octx.stroke();
   }
+  try{ guideDraw(r,L); }catch(e){}
 }
 function renderUI(ev){
   const chips=$("chips"); chips.innerHTML="";
@@ -1172,7 +1173,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.8";
+const APP_VER="2.9";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1242,8 +1243,9 @@ async function openMeasurePlate(photo){
   const pl=r.fit.pl, base=rectify(src,Hs,0,0,pl.size,pl.size,scale);
   Object.assign(M,{photo, plate:true, pl, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
   M.parts=null;
-  if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; }
-  showMeasure();
+  if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; } }
+  M.ustack=[]; if (M.tool==="edit") M.tool="line";
+  showMeasure(); setTimeout(autoStart,400);
 }
 /* ---- Öffnen: Foto ohne Platte (Referenzobjekt) ---- */
 async function openMeasureRef(photo){
@@ -1316,7 +1318,7 @@ function itemValue(it){
 function showMeasure(){
   $("meas").hidden=false; $("gallery").hidden=true;
   $("mRefBar").hidden=M.phase!=="ref"; $("mToolBar").hidden=M.phase==="ref";
-  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("mSnap").hidden=!M.plate; $("mZg").hidden=!M.plate; $("m3mf").hidden=!M.plate; $("cmpBar").hidden=true;
+  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("mSnap").hidden=!M.plate; $("mt_edit").hidden=!M.plate; $("mZg").hidden=!M.plate; $("m3mf").hidden=!M.plate; $("cmpBar").hidden=true;
   $("mH").value=M.h||0; $("mCamH").textContent=M.camH?("Kamerahöhe "+Math.round(M.camH)+" mm (aus Höhenklotz)"):(M.plate?"Höhenklotz nicht erkannt – Höhenkorrektur aus":"");
   $("measTitle").textContent=M.phase==="ref"?"Referenz markieren":"Messen";
   requestAnimationFrame(()=>{ sizeM(); fitView(); if (M.phase==="ref") setRefHint(); else setTool(M.tool); drawM(); updMeasList(); });
@@ -1348,6 +1350,7 @@ function drawM(){
     const v=itemValue(it), cp=it.pts.reduce((a,p)=>[a[0]+p[0]/it.pts.length,a[1]+p[1]/it.pts.length],[0,0]);
     label(toScr(it.type==="circle"&&v.c? [ (v.c.c[0]-M.x0)*0+cp[0], cp[1]] : cp), v.txt.split(",")[0]===v.txt?v.txt:v.txt.split(", Fläche")[0]);
   }
+  if (M.tool==="edit" && M.outline) editLoops().forEach(P=>P.forEach(q=>{ const s=toScr(q); mctx.beginPath(); mctx.arc(s[0],s[1],5,0,7); mctx.fillStyle="#ff4fd8"; mctx.fill(); mctx.lineWidth=1.5; mctx.strokeStyle="#fff"; mctx.stroke(); }));
   if (M.pending.length){
     if (M.tool==="poly"||M.phase==="ref") path(M.pending,col2,2);
     M.pending.forEach(p=>dot(p,col2));
@@ -1357,7 +1360,7 @@ function drawM(){
 function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
-  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen. Zum Schließen auf den ersten Punkt tippen oder „Schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
+  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen. Zum Schließen auf den ersten Punkt tippen oder „Schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen.",edit:"Korrigieren: Punkt ziehen = verschieben, Punkt antippen = löschen, auf die Linie tippen = Punkt einfügen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
   const PD=partDims();
   allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
     const r=document.createElement("div"); r.className="mrow";
@@ -1390,7 +1393,7 @@ function avgRows(){
   return ["Mittelwert aus "+A.n+" Fotos ("+(VIEWS.find(v=>v.k===M.photo.view)||{n:M.photo.view}).n+")"].concat(A.parts.map((P,k)=>(A.parts.length>1?"Teil "+(k+1):"Umriss")+": "+f2(P.b.m)+pm(P.b)+" × "+f2(P.h.m)+pm(P.h)+" mm"+(P.d.length?", "+P.d.map(d=>"Ø"+f2(d.m)+pm(d)).join(", "):"")),
     A.parts.some(P=>P.b.s>0.3||P.h.s>0.3)?"Streuung über 0,3 mm: Fotos prüfen (Höhe der Messebene, Teil verrutscht?)":"Streuung klein, Messung ist stabil");
 }
-function setTool(t){ M.tool=t; M.pending=t==="del"?M.pending:[]; ["line","circle","poly","del"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
+function setTool(t){ M.tool=t; M.pending=t==="del"?M.pending:[]; ["line","circle","poly","del","edit"].forEach(k=>$("mt_"+k).classList.toggle("on",k===t)); $("mClose").hidden=t!=="poly"; updMeasList(); drawM(); }
 function setRefHint(){ const R=REFS[M.ref]; $("mRefHint").textContent = R.pts===2 ? "Zwei Punkte gegenüber am Münzrand antippen (Durchmesser)." : "Die 4 Ecken von „"+R.n+"“ antippen."; $("refEigen").hidden=M.ref!=="eigen"; $("mkEigen").hidden=M.ref!=="mkarte"; $("mkW").value=mkDim()[0]; $("mkH").value=mkDim()[1]; }
 
 /* ---- Gesten ---- */
@@ -1411,7 +1414,8 @@ mcv.addEventListener("pointerdown",e=>{
   mcv.setPointerCapture(e.pointerId); const r=mcv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
   PT.set(e.pointerId,{x,y});
   if (PT.size===2){ const [a,b]=[...PT.values()]; G={type:"pinch", d:Math.hypot(a.x-b.x,a.y-b.y), z:M.zoom, mx:(a.x+b.x)/2, my:(a.y+b.y)/2, px:M.panX, py:M.panY}; lp.hidden=true; return; }
-  const h=M.tool==="del"?null:hitHandle(x,y);
+  const h=M.tool==="del"?null:M.tool==="edit"?hitOutline(x,y):hitHandle(x,y);
+  if (h && h.edit) editSnap();
   G = h ? {type:"drag", h, sx:x, sy:y} : {type:"pan", sx:x, sy:y, px:M.panX, py:M.panY, t:performance.now(), moved:false};
   if (h) drawLoupe(h.pts[h.i], x, y);
 });
@@ -1427,6 +1431,7 @@ function endPtr(e){
   if (!G) return;
   if (G.type==="drag"){ lp.hidden=true; const r=mcv.getBoundingClientRect(), still=Math.hypot(e.clientX-r.left-G.sx,e.clientY-r.top-G.sy)<8;
     if (still && M.tool==="poly" && G.h.pts===M.pending && G.h.i===0 && M.pending.length>=3){ G=null; $("mClose").onclick(); return; } // Tipp auf ersten Punkt = Kontur schließen
+    if (G.h.edit){ if (still){ if (G.h.pts.length>3){ G.h.pts.splice(G.h.i,1); toast("Punkt gelöscht",1200); } else { M.ustack.pop(); toast("Mindestens 3 Punkte"); } } G=null; editRefit(); return; }
     saveMeas(); updMeasList(); G=null; return; }
   if (G.type==="pinch"){ if (PT.size===0) G=null; return; }
   if (G.type==="pan" && !G.moved && performance.now()-G.t<500){ addPoint(toBase(G.sx,G.sy)); }
@@ -1443,12 +1448,13 @@ function delAt(p){ // Messung oder Punkt unter dem Finger löschen
     if (it.type==="circle"){ const c=circle3(...it.pts); if (c) d=Math.min(d,Math.abs(Math.hypot(p[0]-c.c[0],p[1]-c.c[1])-c.r)); }
     if (d<bd){ bd=d; best=i; } });
   if (best>=0){ const v=itemValue(M.items[best]); M.items.splice(best,1); saveMeas(); drawM(); updMeasList(); toast("Gelöscht: "+v.lab+" "+v.txt.split(", Fläche")[0]); return; }
-  if (M.outline && inPoly(p,M.outline)){ if (confirm("Umriss (und Teile/Bohrungen) löschen?")){ M.outline=null; M.holes=[]; M.parts=null; M.cmp=null; saveMeas(); drawM(); updMeasList(); toast("Umriss gelöscht"); } return; }
+  if (M.outline && inPoly(p,M.outline)){ if (confirm("Umriss (und Teile/Bohrungen) löschen?")){ M.outline=null; M.holes=[]; M.parts=null; M.cmp=null; if (M.tool==="edit") setTool("line"); saveMeas(); drawM(); updMeasList(); toast("Umriss gelöscht"); } return; }
   toast("Hier ist keine Messung. Auf eine Linie, einen Kreis oder einen Punkt tippen.");
 }
 function addPoint(p){
   if (p[0]<0||p[1]<0||p[0]>M.base.width||p[1]>M.base.height) return;
   if (M.tool==="del" && M.phase!=="ref"){ delAt(p); return; }
+  if (M.tool==="edit" && M.phase!=="ref"){ editTap(p); return; }
   if (M.tool==="poly" && M.phase!=="ref" && M.pending.length>=3 && Math.hypot(p[0]-M.pending[0][0],p[1]-M.pending[0][1])<26/M.zoom){ $("mClose").onclick(); return; }
   M.pending.push(p);
   if (M.phase==="ref"){ const need=REFS[M.ref].pts; $("mRefOk").disabled=M.pending.length!==need; if (M.pending.length>need) M.pending.shift(); drawM(); return; }
@@ -2036,9 +2042,10 @@ $("archLoad").onclick=()=>$("archFile").click();
 $("archFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) archRestore(f); };
 
 /* ---- Bedienung Messansicht ---- */
-["line","circle","poly","del"].forEach(k=>$("mt_"+k).onclick=()=>setTool(k));
+["line","circle","poly","del","edit"].forEach(k=>$("mt_"+k).onclick=()=>{ if (k==="edit" && !M.outline){ toast("Erst „Umriss auto“ tippen"); return; } setTool(k); });
 $("mClose").onclick=()=>{ if (M.pending.length>=3){ M.items.push({type:"poly",pts:M.pending}); M.pending=[]; saveMeas(); drawM(); updMeasList(); } else toast("Mindestens 3 Ecken"); };
-$("mUndo").onclick=()=>{ if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; } saveMeas(); drawM(); updMeasList(); };
+$("mUndo").onclick=()=>{ if (M.tool==="edit" && M.ustack && M.ustack.length){ const u=JSON.parse(M.ustack.pop()); M.parts=u.parts; M.outline=u.outline; M.holes=u.holes||[]; if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; } saveMeas(); drawM(); updMeasList(); toast("Korrektur zurückgenommen",1200); return; }
+  if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; } saveMeas(); drawM(); updMeasList(); };
 $("mOutline").onclick=()=>{ toast("Umriss wird gesucht …",1200); setTimeout(autoOutline,50); };
 $("mFit").onclick=()=>{ fitView(); drawM(); };
 $("mH").oninput=e=>{ M.h=Math.max(0,+e.target.value||0); saveMeas(); drawM(); updMeasList(); };
@@ -2802,6 +2809,76 @@ $("nd3mf").onclick=async()=>{
     files.push(new File([await make3MF(objs)],"Nachdruck_"+stamp+(ND.plates.length>1?"_Platte"+(i+1):"")+".3mf",{type:"model/3mf"})); }
   if (await shareFiles(files,"Nachdruck") && confirm("Nachdruck-Liste leeren?")){ for (const t of await aAll()) if (t.nachdruck){ t.nachdruck=0; await aPut(t); } $("nd").hidden=true; renderArch(); }
 };
+
+
+/* ---- Richtungspfeile beim Fotografieren (2.9) ---- */
+const GD={k:null, hist:[], okT:0};
+function guideCalc(r){
+  if (!r || !r.fit) return null;
+  const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
+  const dm=Math.max(Math.abs(r.dv),Math.abs(r.dh));
+  if (!r.inside) return {k:"ab", typ:"hoch", v:1, txt:"höher gehen"};
+  if (r.fill<0.72) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"näher ran"};
+  if (om>0.05){ const L=Math.hypot(ox,oy)||1; const txt=Math.abs(ox)>Math.abs(oy)?(ox<0?"nach links":"nach rechts"):(oy<0?"nach oben":"nach unten"); return {k:"mi", typ:"move", dx:ox/L, dy:oy/L, v:om, txt}; }
+  if (r.fill<0.80) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"etwas näher"};
+  if (r.fill>0.96) return {k:"ab", typ:"hoch", v:r.fill-0.88, txt:"etwas höher"};
+  if (dm>0.015){ const v=Math.abs(r.dv)>Math.abs(r.dh); const neg=v?r.dv>0:r.dh>0;
+    return {k:"wi", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:dm, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; }
+  if (S.beta!=null){ const tilt=Math.hypot(S.beta,S.gamma); if (tilt>2.5){ const v=Math.abs(S.beta)>Math.abs(S.gamma); const neg=v?S.beta>0:S.gamma<0;
+    return {k:"wa", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:tilt/100, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; } }
+  return {k:"ok", typ:"ok", v:0};
+}
+function guideDraw(r, L){
+  if (S.prefs.pfeile===false) return;
+  const g=guideCalc(r); if (!g) return;
+  const t=performance.now();
+  if (g.k!==GD.k){ GD.k=g.k; GD.hist=[]; }
+  GD.hist.push([t,g.v]); GD.hist=GD.hist.filter(h=>t-h[0]<700);
+  const old=GD.hist[0], besser = old && t-old[0]>200 && g.v < old[1]-Math.max(0.004, old[1]*0.06);
+  const col = g.typ==="ok" ? "#2fd27a" : besser ? "#2fd27a" : "#ff4b3e";
+  const W=L.vw*L.s, H=L.vh*L.s, cx=L.ox+W/2, cy=L.oy+H/2, u=Math.min(W,H);
+  const c=octx; c.save(); c.lineJoin="round"; c.lineCap="round";
+  const pfeil=(x,y,dx,dy,len,dick)=>{ const ex=x+dx*len, ey=y+dy*len, hx=-dy, hy=dx, k=dick*1.9;
+    c.beginPath(); c.moveTo(x-hx*dick/2,y-hy*dick/2); c.lineTo(ex-dx*k-hx*dick/2,ey-dy*k-hy*dick/2); c.lineTo(ex-dx*k-hx*k,ey-dy*k-hy*k); c.lineTo(ex,ey);
+    c.lineTo(ex-dx*k+hx*k,ey-dy*k+hy*k); c.lineTo(ex-dx*k+hx*dick/2,ey-dy*k+hy*dick/2); c.lineTo(x+hx*dick/2,y+hy*dick/2); c.closePath();
+    c.fillStyle=col; c.globalAlpha=0.85; c.fill(); c.globalAlpha=1; c.lineWidth=2; c.strokeStyle="rgba(0,0,0,.55)"; c.stroke(); };
+  const text=(s,x,y)=>{ c.font="700 "+Math.round(u*0.055)+"px -apple-system,sans-serif"; c.textAlign="center"; c.textBaseline="middle"; const w=c.measureText(s).width;
+    c.fillStyle="rgba(0,0,0,.6)"; c.fillRect(x-w/2-8,y-u*0.04,w+16,u*0.08); c.fillStyle=col; c.fillText(s,x,y); };
+  const d=u*0.05;
+  if (g.typ==="ok"){ c.beginPath(); c.arc(cx,cy,u*0.07,0,7); c.fillStyle="rgba(0,0,0,.45)"; c.fill(); c.lineWidth=u*0.018; c.strokeStyle=col;
+    c.beginPath(); c.moveTo(cx-u*0.035,cy); c.lineTo(cx-u*0.008,cy+u*0.028); c.lineTo(cx+u*0.04,cy-u*0.03); c.stroke(); }
+  else if (g.typ==="move"){ pfeil(cx-g.dx*u*0.12,cy-g.dy*u*0.12,g.dx,g.dy,u*0.26,d); text("Handy "+g.txt,cx,cy+u*0.24); }
+  else if (g.typ==="nah"||g.typ==="hoch"){ const aus=g.typ==="nah"; // nah: Pfeile nach außen (Platte größer), hoch: nach innen
+    for (const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ const n=Math.SQRT1_2, dx=sx*n*(aus?1:-1), dy=sy*n*(aus?1:-1), r0=aus?u*0.12:u*0.36; pfeil(cx+sx*n*r0,cy+sy*n*r0,dx,dy,u*0.16,d*0.8); }
+    text(g.txt,cx,cy); }
+  else if (g.typ==="kipp"){ const ex=g.seite==="oben"?cx:L.ox+W-u*0.1, ey=g.seite==="oben"?L.oy+u*0.14:cy, dy=g.runter?1:-1;
+    pfeil(ex,ey-dy*u*0.1,0,dy,u*0.2,d); text("Handy "+g.txt,cx,cy+u*0.24); }
+  c.restore();
+}
+
+/* ---- Umriss korrigieren (2.9) ---- */
+function editLoops(){ const L=[]; allParts().forEach(pp=>{ L.push(pp.outline); (pp.holes||[]).forEach(h=>L.push(h)); }); return L; }
+function hitOutline(x,y){ for (const pts of editLoops()) for (let i=0;i<pts.length;i++){ const s=toScr(pts[i]); if (Math.hypot(s[0]-x,s[1]-y)<16) return {pts,i,edit:true}; } return null; }
+function editSnap(){ M.ustack=M.ustack||[]; M.ustack.push(JSON.stringify({parts:M.parts, outline:M.outline, holes:M.holes})); if (M.ustack.length>30) M.ustack.shift(); }
+function editRefit(){
+  const s=M.scale;
+  if (M.parts) M.parts.forEach(pp=>{ try{ pp.cad={outer:fitCAD(densify(pp.outline,s*0.3),s).prims, holes:(pp.holes||[]).map(h=>fitCAD(densify(h,s*0.3),s).prims)}; }catch(e){ pp.cad=null; } delete pp.cadRaw; });
+  if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; }
+  $("mSnap").classList.remove("on"); saveMeas(); drawM(); updMeasList();
+}
+function editTap(p){ // Tipp auf eine Kante: Punkt einfügen
+  const tol=26/M.zoom; let best=null;
+  for (const pts of editLoops()) for (let i=0;i<pts.length;i++){ const a=pts[i], b=pts[(i+1)%pts.length], dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy;
+    let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0; t=Math.max(0,Math.min(1,t)); const q=[a[0]+t*dx,a[1]+t*dy], d=Math.hypot(p[0]-q[0],p[1]-q[1]);
+    if (d<tol && (!best||d<best.d)) best={pts,i,q,d}; }
+  if (!best){ toast("Auf die Umrisslinie tippen = Punkt einfügen. Punkt ziehen = verschieben, Punkt antippen = löschen.",3500); return; }
+  editSnap(); best.pts.splice(best.i+1,0,best.q); editRefit(); toast("Punkt eingefügt, jetzt an die richtige Stelle ziehen",2200);
+}
+function autoStart(){ // Umriss beim Öffnen automatisch suchen
+  if (!M.plate || M.outline || M.items.length || S.prefs.autoUmriss===false) return;
+  toast("Umriss wird automatisch gesucht …",1500);
+  setTimeout(()=>{ try{ autoOutline(); }catch(e){ console.warn(e); } if (M.outline) toast("Umriss erkannt. Fehler? „Korrigieren“ tippen und Punkte ziehen.",3500); },60);
+}
 
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
