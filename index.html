@@ -202,7 +202,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Sprachansage</span><input type="checkbox" id="sprache" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
-    <div class="row"><span>Kalibrierung<small id="kalInfo">nicht kalibriert</small><small>Messkarte flach in die Mitte der Platte legen (Höhenklotz mit ins Bild), Foto von oben machen, dann „Kalibrieren“ und das Foto wählen. Kartendicke:</small><span style="white-space:nowrap"><input type="number" id="setMkD" step="0.05" inputmode="decimal" style="width:64px"> mm</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" id="kalGo">Kalibrieren</button><button class="btn" id="kalReset">Zurücksetzen</button></span></div>
+    <div class="row"><span>Kalibrierung<small id="kalInfo">nicht kalibriert</small><small>Messkarte flach in die Mitte der Platte legen (Höhenklotz mit ins Bild), Foto von oben machen, dann „Kalibrieren“ und das Foto wählen. Kartendicke:</small><span style="white-space:nowrap"><input type="number" id="setMkD" step="0.05" inputmode="decimal" style="width:64px"> mm</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" id="kalGo">Kalibrieren</button><button class="btn" id="kalChk" style="margin-left:6px">Prüfen</button><button class="btn" id="kalReset">Zurücksetzen</button></span></div>
     <label class="row"><span>5S-Bereiche<small>Je Zeile „Bereich: Farbe“. Farben: rot, gelb, grün, blau, orange, weiß, schwarz, grau, violett, braun</small><textarea id="setBer" rows="5" style="width:100%;margin-top:6px;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea></span></label>
     <label class="row"><span>Bereich fürs nächste Teil<small>Farbe geht ins Paket, Archiv, Schattenbrett und 3MF</small></span><select id="setBerSel"></select></label>
     <label class="row"><span>Fusion-Vorgabe<small>Steht im Paket. Das Fusion-Skript stellt den Dialog damit schon ein.</small></span><select id="setFm"><option value="">in Fusion wählen</option><option>Nur Teil</option><option>Teil + Aufnahme</option><option>Nur Aufnahme</option><option value="Schattenbrett (alle Teile in einer Platte)">Schattenbrett</option><option>Köcher</option><option>Wandhalter</option><option>Clip</option></select></label>
@@ -210,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.0</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.1</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -218,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.0</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.1</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -268,7 +268,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="mbar" id="mToolBar">
     <button class="btn on" id="mt_line">Strecke</button><button class="btn" id="mt_circle">Kreis</button><button class="btn" id="mt_poly">Kontur</button><button class="btn" id="mt_del">Löschen</button><button class="btn" id="mt_edit">Korrigieren</button>
-    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mSnap">Einrasten</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
+    <button class="btn" id="mClose" hidden>Schließen</button><button class="btn" id="mOutline">Umriss auto</button><button class="btn" id="mHoles">Bohrungen</button><button class="btn" id="mRund">Rund</button><button class="btn" id="mSnap">Einrasten</button><button class="btn" id="mCmp">Soll-Ist</button><button class="btn" id="mFit">Ganz</button>
   </div>
   <div class="mbar" id="cmpBar" hidden><span>Soll (Original):</span><select id="cmpSel"></select><button class="btn primary" id="cmpGo">Vergleichen</button><button class="btn" id="cmpX">✕</button></div>
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
@@ -1160,6 +1160,7 @@ function logHistory(){
   try { localStorage.setItem("mpk-hist",JSON.stringify(h)); } catch(e) {}
   renderHist();
 }
+setTimeout(()=>{ try{ const t=kalFaellig(); if (t) toast("Kalibrier-Check fällig (letzter vor "+t+" Tagen): Einstellungen → Prüfen",5000); }catch(e){} },1500);
 function renderHist(){
   const h=loadHist(), el=$("hist"); el.innerHTML="";
   $("histWrap").hidden=!h.length;
@@ -1198,7 +1199,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.0";
+const APP_VER="3.1";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1270,8 +1271,9 @@ async function openMeasurePlate(photo){
   Object.assign(M,{photo, plate:true, pl, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
   M.parts=null;
   if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; } }
-  M.ustack=[]; if (M.tool==="edit") M.tool="line";
-  showMeasure(); setTimeout(autoStart,400);
+  M.ustack=[]; if (M.tool==="edit") M.tool="line"; M.rund=(photo.meas&&photo.meas.rund)||null;
+  let hsAuto=null; if (!(M.h>0) && photo.view!=="seite" && photo.view!=="enden" && photo.id!=="kal"){ const hs=sideHeight(); if (hs && hs.h>0.5){ M.h=Math.round(hs.h*10)/10; hsAuto=hs; } }
+  showMeasure(); setTimeout(autoStart,400); if (hsAuto) setTimeout(()=>toast("Teilhöhe "+fmt(M.h)+" mm aus „"+hsAuto.src+"“ übernommen (Höhenkorrektur)",3000),2200);
 }
 /* ---- Öffnen: Foto ohne Platte (Referenzobjekt) ---- */
 async function openMeasureRef(photo){
@@ -1334,7 +1336,7 @@ function circle3(a,b,c){
 function itemValue(it){
   const P=it.pts.map(mm);
   if (it.type==="line") return {txt:fmt(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]))+" mm", lab:"Strecke"};
-  if (it.type==="circle"){ const c=circle3(...P); return c?{txt:"Ø "+fmt(2*c.r)+" mm", lab:"Kreis", c}:{txt:"–",lab:"Kreis"}; }
+  if (it.type==="circle"){ const c=circle3(...P); if (it.bogen) return c?{txt:"R "+fmt(c.r)+" mm", lab:"Bogen", c}:{txt:"–",lab:"Bogen"}; return c?{txt:"Ø "+fmt(2*c.r)+" mm", lab:"Kreis", c}:{txt:"–",lab:"Kreis"}; }
   if (it.type==="poly"){ let a=0,u=0; for (let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length]; a+=p[0]*q[1]-q[0]*p[1]; u+=Math.hypot(q[0]-p[0],q[1]-p[1]); }
     const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
     return {txt:fmt(Math.max(...xs)-Math.min(...xs))+" × "+fmt(Math.max(...ys)-Math.min(...ys))+" mm, Fläche "+fmt(Math.abs(a)/2/100)+" cm²", lab:"Fläche"}; }
@@ -1344,7 +1346,7 @@ function itemValue(it){
 function showMeasure(){
   $("meas").hidden=false; $("gallery").hidden=true;
   $("mRefBar").hidden=M.phase!=="ref"; $("mToolBar").hidden=M.phase==="ref";
-  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("mSnap").hidden=!M.plate; $("mt_edit").hidden=!M.plate; $("mZg").hidden=!M.plate; $("m3mf").hidden=!M.plate; $("cmpBar").hidden=true;
+  $("mHeightRow").hidden=!M.plate; $("mOutline").hidden=!M.plate; $("mHoles").hidden=!M.plate; $("mRund").hidden=!M.plate; $("mCmp").hidden=!M.plate; $("mSnap").hidden=!M.plate; $("mt_edit").hidden=!M.plate; $("mZg").hidden=!M.plate; $("m3mf").hidden=!M.plate; $("cmpBar").hidden=true;
   $("mH").value=M.h||0; $("mCamH").textContent=M.camH?("Kamerahöhe "+Math.round(M.camH)+" mm (aus Höhenklotz)"):(M.plate?"Höhenklotz nicht erkannt – Höhenkorrektur aus":"");
   $("measTitle").textContent=M.phase==="ref"?"Referenz markieren":"Messen";
   requestAnimationFrame(()=>{ sizeM(); fitView(); if (M.phase==="ref") setRefHint(); else setTool(M.tool); drawM(); updMeasList(); });
@@ -1387,6 +1389,7 @@ function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
   if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen. Zum Schließen auf den ersten Punkt tippen oder „Schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen.",edit:"Korrigieren: Punkt ziehen = verschieben, Punkt antippen = löschen, auf die Linie tippen = Punkt einfügen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
+  rundListe(L);
   const PD=partDims();
   allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
     const r=document.createElement("div"); r.className="mrow";
@@ -1399,7 +1402,7 @@ function updMeasList(){
   if (M.items.length>1){ const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Alle "+M.items.length+" Messungen löschen"; b.style.color="var(--bad)"; b.onclick=()=>{ if (!confirm("Alle "+M.items.length+" Messungen löschen? Der Umriss bleibt.")) return; M.items=[]; M.pending=[]; saveMeas(); drawM(); updMeasList(); }; r.appendChild(b); L.appendChild(r); }
   M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
 }
-function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
+function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, rund:M.rund||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
 // Maße je Teil (mm): Außenbox und Kreisloch-Durchmesser
 function partDims(){ return allParts().map(p=>{ let b, h; if (p.cad){ const bb=bboxOf(partShapes(p,0)); b=bb[2]-bb[0]; h=bb[3]-bb[1]; } else { const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); b=Math.max(...xs)-Math.min(...xs); h=Math.max(...ys)-Math.min(...ys); }
   const d=p.cad?p.cad.holes.filter(x=>x.length===1&&x[0].t==="C").map(x=>{ const c=mm(x[0].c), e=mm([x[0].c[0]+x[0].r,x[0].c[1]]); return 2*Math.hypot(e[0]-c[0],e[1]-c[1]); }):[];
@@ -2104,13 +2107,15 @@ function minRect(P){ // kleinstes umschließendes Rechteck: [lange Seite, kurze 
   for (let st=Math.PI/720; st>1e-5; st/=2) for (const d of [-st,st]){ const r=ev(best+d), A=r[0]*r[1]; if (A<bA){ bA=A; best+=d; } }
   const r=ev(best); return [Math.max(...r), Math.min(...r)];
 }
-$("kalGo").onclick=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
+$("kalChk").onclick=()=>{ S.kalMode="check"; const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
+$("kalGo").onclick=()=>{ S.kalMode="kal"; const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
 $("kalReset").onclick=()=>{ ["kal","kalDat","kal150","kal150Dat"].forEach(k=>delete S.prefs[k]); savePrefs(); kalInfo(); toast("Kalibrierung zurückgesetzt"); };
 $("setMkD").onchange=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } };
 $("kalFile").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if (!f) return;
   const photo={id:"kal", blob:f, url:URL.createObjectURL(f), view:"oben", viewN:"Kalibrierung", name:"Kalibrierung.jpg", check:null, imported:true};
-  $("settings").hidden=true; S.kalOff=true;
+  const pruefen=S.kalMode==="check"; S.kalMode=null;
+  $("settings").hidden=true; S.kalOff=!pruefen;
   const fertig=()=>{ S.kalOff=false; URL.revokeObjectURL(photo.url); $("meas").hidden=true; M.photo=null; M.parts=null; M.outline=null; $("settings").hidden=false; kalInfo(); };
   try {
     M.photo=null; await openMeasurePlate(photo);
@@ -2122,6 +2127,9 @@ $("kalFile").onchange=async e=>{
     const [L,B]=minRect(P), [sL,sB]=mkDim().slice().sort((a,b)=>b-a), kL=sL/L, kB=sB/B, k=(kL+kB)/2;
     const f2=v=>v.toFixed(2).replace(".",","), pc=v=>(v>=1?"+":"")+((v-1)*100).toFixed(2).replace(".",",")+" %";
     S.kalLast={L,B,kL,kB,k};
+    if (pruefen){ const dL=L-sL, dB=B-sB, mx=Math.max(Math.abs(dL),Math.abs(dB)), ok=mx<=0.15, f3=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",");
+      S.prefs.kalChkDat=new Date().toISOString(); savePrefs(); drawM(); await new Promise(r=>setTimeout(r,300));
+      alert((ok?"✓ Kalibrierung passt.":"✗ Abweichung zu groß – bitte neu kalibrieren.")+"\n\nGemessen: "+f2(L)+" × "+f2(B)+" mm\nSoll: "+f2(sL)+" × "+f2(sB)+" mm\nAbweichung: lang "+f3(dL)+" mm, kurz "+f3(dB)+" mm\n(Grenze ±0,15 mm)"); fertig(); return; }
     if (Math.abs(k-1)>0.03 || Math.abs(kL-kB)>0.01){ toast("Messung unsicher: gemessen "+f2(L)+" × "+f2(B)+" mm, Soll "+f2(sL)+" × "+f2(sB)+". Karte richtig erkannt? Bitte neu fotografieren.",6000); await new Promise(r=>setTimeout(r,2500)); fertig(); return; }
     drawM(); await new Promise(r=>setTimeout(r,300));
     const txt="Gemessen: "+f2(L)+" × "+f2(B)+" mm\nSoll (Messkarte): "+f2(sL)+" × "+f2(sB)+" mm\n\nKorrektur: "+pc(k)+" (lang "+pc(kL)+", kurz "+pc(kB)+")"+(Math.abs(kL-kB)>0.003?"\nHinweis: lang/kurz weichen ab. Karte um 90° drehen und nochmal prüfen.":"")+(M.camH?"":"\nHöhenklotz nicht im Bild: Kartendicke nicht berücksichtigt.")+"\n\nÜbernehmen?";
@@ -2217,6 +2225,7 @@ function findHoles(){
 }
 $("mSnap").onclick=snapParts;
 $("mBild").onclick=exportMassBild;
+$("mRund").onclick=()=>{ toast("Rundungen werden gesucht …",1200); setTimeout(rundModus,50); };
 $("mHoles").onclick=()=>{ toast("Bohrungen werden gesucht …",1200); setTimeout(findHoles,50); };
 
 // Soll-Ist-Vergleich zweier Umrisse (beide in Platten-mm)
@@ -2981,7 +2990,7 @@ async function mixBase(base, photo, pl, scale){
 /* ---- 3.0: Sollmaß je Messung ---- */
 function itemNum(it){ const P=it.pts.map(mm);
   if (it.type==="line") return Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
-  if (it.type==="circle"){ const c=circle3(...P); return c?2*c.r:null; } return null; }
+  if (it.type==="circle"){ const c=circle3(...P); return c?(it.bogen?c.r:2*c.r):null; } return null; }
 function sollTxt(it){ if (it.soll==null) return null; const v=itemNum(it); if (v==null) return null; const d=v-it.soll, ok=Math.abs(d)<=it.tol;
   return {ok, txt:"Soll "+fmt(it.soll)+" ±"+fmt(it.tol)+": "+(d>=0?"+":"")+d.toFixed(2).replace(".",",")+(ok?" ✓":" ✗")}; }
 function sollSetzen(it){
@@ -2998,6 +3007,37 @@ function polyFix(P){ if (!$("s3Mir").checked) return P; return P.slice().reverse
 function massTreffer(t,q){ const z=q.replace(",",".").match(/^(ø|d)?\s*(\d+(\.\d+)?)$/i); if (!z) return false; const soll=+z[2], tol=+(S.prefs.suchTol||0.5);
   const txt=[...t.versionen.map(v=>v.masse||"")].join(" ").replace(/(\d),(\d)/g,"$1.$2"); const nums=(txt.match(/\d+(\.\d+)?/g)||[]).map(Number);
   return nums.some(n=>Math.abs(n-soll)<=tol); }
+
+
+/* ---- 3.1: Rund-Modus ---- */
+function rundModus(){
+  if (!M.plate){ toast("Rund-Modus geht nur mit Platte"); return; }
+  if (!M.outline){ try{ autoOutline(); }catch(e){} }
+  if (!M.outline){ toast("Kein Umriss gefunden"); return; }
+  const seite = M.photo && (M.photo.view==="seite" || M.photo.view==="enden");
+  if (seite){ // Welle/Bolzen liegt: jeder Absatz = Durchmesser und Länge
+    const pr=profileSteps(M.outline.map(mm),"Seite"); if (!pr){ toast("Profil nicht erkennbar"); return; }
+    M.rund={steps:pr.steps.map(q=>({d:q.h, l:Math.round((q.x1-q.x0)*10)/10})), L:Math.round(pr.L*10)/10};
+    saveMeas(); updMeasList(); toast(pr.steps.length+" Absätze erkannt, Gesamtlänge "+fmt(pr.L)+" mm",3000); return;
+  }
+  M.items=M.items.filter(it=>it.auto!=="rund"); let n=0;
+  allParts().forEach(pp=>{ const cad=pp.cad; if (!cad) return;
+    const add=(q)=>{ if (q.t==="C"){ M.items.push({type:"circle", pts:[0,2.094,4.189].map(a=>[q.c[0]+q.r*Math.cos(a), q.c[1]+q.r*Math.sin(a)]), auto:"rund"}); n++; }
+      else if (q.t==="A"){ const c=circle3(q.a,q.m,q.b); if (c && c.r/M.scale>=1){ M.items.push({type:"circle", pts:[q.a,q.m,q.b], auto:"rund", bogen:true}); n++; } } };
+    cad.outer.forEach(add); (cad.holes||[]).forEach(h=>h.forEach(add)); });
+  M.rund=null; saveMeas(); drawM(); updMeasList();
+  toast(n? n+" Kreise/Bögen eingepasst (Ø und Mitte)": "Keine Kreise oder Bögen gefunden",2600);
+}
+function rundListe(L){
+  if (!M.rund || !M.rund.steps) return;
+  const h=document.createElement("div"); h.className="mrow"; h.innerHTML="<b>Rund-Profil · Länge "+fmt(M.rund.L)+" mm</b>"; L.appendChild(h);
+  M.rund.steps.forEach((q,i)=>{ const r=document.createElement("div"); r.className="mrow"; r.textContent="Absatz "+(i+1)+": Ø "+fmt(q.d)+" mm · Länge "+fmt(q.l)+" mm"; L.appendChild(r); });
+}
+/* ---- 3.1: Kalibrier-Check ---- */
+function kalFaellig(){
+  const d=[S.prefs.kalDat,S.prefs.kal150Dat,S.prefs.kalChkDat].filter(Boolean).map(x=>+new Date(x)); if (!d.length) return null;
+  const tage=Math.floor((Date.now()-Math.max(...d))/864e5); return tage>=30?tage:null;
+}
 
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
