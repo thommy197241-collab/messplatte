@@ -134,6 +134,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #mList .mi{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 #mList .mi b{font-variant-numeric:tabular-nums}
 #mList button{min-height:30px;padding:2px 8px;font-size:12px}
+#stage.einfach #chips{display:none}
+#stage.einfach #top{padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:4px;gap:6px;background:linear-gradient(rgba(13,20,17,.75),rgba(13,20,17,0))}
+#stage.einfach #hint b{font-size:16px}
+#stage.einfach #hint span{display:none}
+#stage.einfach #level{width:40px;height:40px}
+#stage.einfach #level::before{width:12px;height:12px;margin:-6px}
+#stage.einfach #bubble{width:10px;height:10px;margin:-5px}
+#stage.einfach #lvtxt{display:none}
+#stage.einfach #bottom{padding-top:4px;gap:6px;background:linear-gradient(rgba(13,20,17,0),rgba(13,20,17,.75) 40%)}
+#stage.einfach .vw{padding:4px 9px;font-size:12px}
+#stage.einfach #shoot{width:60px;height:60px}
+#stage.einfach #bar .btn{min-height:38px;padding:4px 10px;font-size:14px}
+#stage.einfach #detbtn,#stage.einfach #mutebtn,#stage.einfach #quitbtn{min-height:32px;padding:2px 8px;font-size:13px}
+#detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
+#detbtn.on{background:var(--ok);color:#000}
+.soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -144,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="top">
     <div id="hint"><b id="hintT">Kamera startet …</b><span id="hintS"></span></div>
     <div id="level"><div id="bubble"></div><div id="lvtxt">–</div></div>
-    <button id="quitbtn" class="btn" aria-label="App beenden">✕</button>
+    <button id="detbtn" class="btn" aria-label="Details zeigen">Details</button><button id="mutebtn" class="btn" aria-label="Sprache an/aus">🔊</button><button id="quitbtn" class="btn" aria-label="App beenden">✕</button>
   </div>
   <div id="toast"></div>
   <div id="bottom">
@@ -182,6 +198,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Höhenklotz ist Pflicht<small>Auto-Auslöser wartet, bis der Klotz erkannt ist</small></span><input type="checkbox" id="klotzReq"></label>
     <label class="row"><span>Wasserwaage ist Pflicht<small>Aus, wenn der Tisch selbst schief steht. Dann zählt nur der Winkel im Bild.</small></span><input type="checkbox" id="levelReq" checked></label>
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
+    <label class="row"><span>Dreifach-Foto bei „Oben“<small>3 Fotos, beim Messen gemittelt: genauer, 2 s länger</small></span><input type="checkbox" id="dreifach" checked></label>
+    <label class="row"><span>Sprachansage</span><input type="checkbox" id="sprache" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <div class="row"><span>Kalibrierung<small id="kalInfo">nicht kalibriert</small><small>Messkarte flach in die Mitte der Platte legen (Höhenklotz mit ins Bild), Foto von oben machen, dann „Kalibrieren“ und das Foto wählen. Kartendicke:</small><span style="white-space:nowrap"><input type="number" id="setMkD" step="0.05" inputmode="decimal" style="width:64px"> mm</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" id="kalGo">Kalibrieren</button><button class="btn" id="kalReset">Zurücksetzen</button></span></div>
@@ -192,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 2.9</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.0</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -200,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 2.9</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.0</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -214,11 +232,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
+  <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
   <button class="btn" id="archStart">Teile-Archiv</button>
   <button class="btn" id="vlStart">Halter-Vorlagen</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
-  <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px">Letzte Teile</h3><div id="hist"></div></div>
+  <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center">Letzte Teile<button class="btn" id="histClear" style="min-height:30px;padding:2px 10px;font-size:13px">Verlauf löschen</button></h3><div id="hist"></div></div>
   <p id="endnote" hidden>Kamera ist aus. Zum ganz Schließen vom unteren Rand nach oben wischen.</p>
 </section>
 
@@ -261,7 +280,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="arch" class="sheet" hidden style="z-index:36">
   <header><h2>Teile-Archiv <small id="archCount" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="archClose">Zurück</button></header>
   <div id="bkBar" hidden style="background:#3a2f10;border:1px solid #ffd23f;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:center"><span id="bkTxt" style="flex:1;font-size:14px"></span><button class="btn primary" id="bkGo">Jetzt sichern</button></div>
-  <input type="search" id="archSearch" placeholder="Suchen: Name, Ort, Material, Notiz" autocomplete="off">
+  <input type="search" id="archSearch" placeholder="Suchen: Name, Ort, Material, Notiz oder Maß (z. B. 25 oder Ø8)" autocomplete="off">
   <div class="scroll" id="archList" style="margin-top:8px"></div>
   <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">Das Archiv liegt nur auf diesem iPhone, nichts geht ins Internet. Die App erinnert ans Sichern (Einstellungen). Beim Sichern im Teilen-Menü „In Dateien sichern“ → Ordner „Scanner“.</p>
   <div class="foot"><button class="btn" id="archNach">Nachdruck</button><button class="btn" id="archBrett">Schattenbrett</button><button class="btn" id="archLoad">Laden</button><button class="btn primary" id="archBackup">Sichern</button></div>
@@ -351,6 +370,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row" id="s3SpgRow" hidden><span>Seitenansicht spiegeln<small>wenn die Stufen auf der falschen Seite sind</small></span><input type="checkbox" id="s3Spg"></label>
     <label class="row"><span>Höhe Teil<small id="s3HQ"></small></span><span><input type="number" id="s3H" step="0.1" inputmode="decimal" style="width:80px"> mm</span></label>
     <label class="row"><span>Spiel je Seite</span><span><input type="number" id="s3Sp" step="0.05" value="0.3" inputmode="decimal" style="width:80px"> mm</span></label>
+    <label class="row"><span>Spiegeln<small>linkes/rechtes Teil</small></span><input type="checkbox" id="s3Mir"></label>
+    <label class="row"><span>Skalieren<small>Schrumpfausgleich, z. B. 100,3 %</small></span><span><input type="number" id="s3Sk" step="0.1" value="100" inputmode="decimal" style="width:80px"> %</span></label>
     <label class="row"><span>Rand / Boden / Taschentiefe</span><span style="white-space:nowrap"><input type="number" id="s3Rand" value="8" step="0.5" style="width:56px"> <input type="number" id="s3Boden" value="2" step="0.2" style="width:52px"> <input type="number" id="s3Tiefe" value="8" step="0.5" style="width:56px"></span></label>
     <p id="s3Info" style="color:var(--muted);font-size:13px;margin:0"></p>
   </div>
@@ -885,7 +906,7 @@ function draw(r, ev){
     const c=P(r.ctr); octx.strokeStyle="rgba(255,255,255,.7)"; octx.lineWidth=1.5;
     octx.beginPath(); octx.moveTo(c[0]-10,c[1]); octx.lineTo(c[0]+10,c[1]); octx.moveTo(c[0],c[1]-10); octx.lineTo(c[0],c[1]+10); octx.stroke();
   }
-  try{ guideDraw(r,L); }catch(e){}
+  try{ guideDraw(r,L,ev); }catch(e){}
 }
 function renderUI(ev){
   const chips=$("chips"); chips.innerHTML="";
@@ -943,26 +964,19 @@ async function shoot(auto){
     const vw=vid.videoWidth, vh=vid.videoHeight, c=$("grab"); c.width=vw; c.height=vh;
     const cx=c.getContext("2d",{willReadFrequently:true});
     // 3 Bilder kurz hintereinander, das schärfste behalten
-    let best=null;
-    for (let i=0;i<3;i++){
-      if (i) await new Promise(r=>setTimeout(r,90));
-      cx.drawImage(vid,0,0,vw,vh);
-      const k=1000/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k), pc=document.createElement("canvas"); pc.width=W; pc.height=H;
-      const p2=pc.getContext("2d",{willReadFrequently:true}); p2.drawImage(c,0,0,W,H);
-      const g=toGray(p2,W,H); let s=0,s2=0,n=0;
-      for (let y=1;y<H-1;y+=2) for (let x=1;x<W-1;x+=2){ const j=y*W+x, l=4*g[j]-g[j-1]-g[j+1]-g[j-W]-g[j+W]; s+=l; s2+=l*l; n++; }
-      const sh=s2/n-(s/n)**2;
-      if (!best || sh>best.sh) { best={sh, blob:await new Promise(res=>c.toBlob(res,"image/jpeg",0.95))}; }
-    }
+    const best=await grabBest(c,cx,vw,vh), extra=[];
     $("flash").style.opacity=.8; setTimeout(()=>$("flash").style.opacity=0,90); beep();
+    if (VIEWS[S.view].k==="oben" && S.prefs.dreifach!==false){ // Dreifach-Foto: noch 2 Aufnahmen zum Mitteln
+      $("hintT").textContent="Ruhig halten – Foto 2 von 3"; say("Ruhig halten",true);
+      for (let j=0;j<2;j++){ await new Promise(r=>setTimeout(r,450)); $("hintT").textContent="Ruhig halten – Foto "+(j+2)+" von 3"; const b2=await grabBest(c,cx,vw,vh); extra.push(b2.blob); beep(); }
+    }
     const v=VIEWS[S.view], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
     const nSame=S.photos.filter(p=>p.view===v.k).length+1;
     const ts=new Date(), stamp=ts.toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
-    const photo={id:Date.now(), blob:best.blob, url:URL.createObjectURL(best.blob), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.jpg`, check:null, w:vw, h:vh};
+    const photo={id:Date.now(), blob:best.blob, extra, url:URL.createObjectURL(best.blob), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.jpg`, check:null, w:vw, h:vh};
     S.photos.push(photo); updThumb();
-    quickCheck(photo).then(()=>{ if (S.photos.includes(photo)) announce(photo); });
-    // nächste Ansicht
-    if (S.view<VIEWS.length-1 && v.k!=="detail") { S.view++; renderViews(); }
+    const nx=nextView(v);
+    quickCheck(photo).then(()=>{ if (!S.photos.includes(photo)) return; announce(photo); if (nx==="fertig" && photo.check && photo.check.verdict!=="bad") ablaufFertig(); });
   } finally { S.busy=false; }
 }
 async function quickCheck(photo){
@@ -996,6 +1010,7 @@ function announce(p){
   const bad=c.items.find(i=>i[0]===c.verdict && c.verdict!=="ok");
   const nxt = VIEWS[S.view];
   toast(v+(bad?": "+bad[1]:"")+(c.verdict!=="bad"?" · Weiter: "+nxt.n+" – "+nxt.tip:""), 3200);
+  say(v+". "+(c.verdict!=="bad"?(ablaufAn()&&ABL.indexOf(p.view)===ABL.length-1?"":"Jetzt "+nxt.n+". "+nxt.tip):(bad?bad[1]:"")),true);
   if (c.verdict==="bad") { const i=VIEWS.findIndex(x=>x.k===p.view); if (i>=0){ S.view=i; renderViews(); } }
 }
 
@@ -1064,7 +1079,10 @@ async function sharePhotos(list){
 $("go").onclick=async()=>{
   $("err").textContent="";
   { const v=$("partStart").value.trim(); if (v!==S.prefs.part){ S.prefs.part=v; savePrefs(); S.session=null; } }
+  if (ablaufAn() && !S.prefs.part){ $("err").textContent="Für den Objekt-Ablauf bitte oben einen Teil-Namen eingeben."; $("partStart").focus(); return; }
   try { S.audio=new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
+  try { if (window.speechSynthesis && !S.prefs.stumm){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } } catch(e) {}
+  if (ablaufAn()){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); }
   await startSensors();
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Kamera geht nur über eine https-Adresse in Safari.");
@@ -1072,7 +1090,7 @@ $("go").onclick=async()=>{
   } catch(e) { $("err").textContent="Kamera nicht verfügbar: "+(e.message||e.name)+". In Einstellungen → Safari → Kamera auf „Erlauben“ stellen."; return; }
   $("start").hidden=true; $("endnote").hidden=true;
   try { if (navigator.wakeLock) { S.wl=await navigator.wakeLock.request("screen"); } } catch(e) {}
-  renderViews(); toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); if (!S.looping){ S.looping=true; requestAnimationFrame(loop); }
+  renderViews(); toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); say(VIEWS[S.view].n+". "+VIEWS[S.view].tip,true); if (!S.looping){ S.looping=true; requestAnimationFrame(loop); }
 };
 document.addEventListener("visibilitychange",async()=>{ if (!document.hidden && navigator.wakeLock && S.stream) { try { S.wl=await navigator.wakeLock.request("screen"); } catch(e) {} } });
 $("shoot").onclick=()=>shoot(false);
@@ -1137,7 +1155,7 @@ function logHistory(){
   const views=VIEWS.filter(v=>ph.some(p=>p.view===v.k&&p.check.verdict!=="bad")).length;
   const cnt={ok:0,warn:0,bad:0}; ph.forEach(p=>cnt[p.check.verdict]++);
   const rms=ph.map(p=>p.check.rms).filter(x=>x!=null);
-  const entry={...S.session, views, total:VIEWS.length, n:ph.length, ok:cnt.ok, warn:cnt.warn, bad:cnt.bad, rms:rms.length?rms.reduce((a,b)=>a+b,0)/rms.length:null};
+  const entry={...S.session, views, total:ablaufAn()?ABL.length:VIEWS.length, n:ph.length, ok:cnt.ok, warn:cnt.warn, bad:cnt.bad, rms:rms.length?rms.reduce((a,b)=>a+b,0)/rms.length:null};
   let h=loadHist().filter(x=>x.id!==entry.id); h.unshift(entry); h=h.slice(0,20);
   try { localStorage.setItem("mpk-hist",JSON.stringify(h)); } catch(e) {}
   renderHist();
@@ -1152,7 +1170,7 @@ function renderHist(){
     const a=document.createElement("b"); a.textContent=e.part;
     const b=document.createElement("span"); b.textContent=ds+" · "+e.views+"/"+e.total+" Ansichten · "+e.n+" Fotos"+(e.rms!=null?" · Ø "+e.rms.toFixed(2).replace(".",",")+" mm":"");
     const v=document.createElement("span"); v.className="verdict "+verdict; v.textContent={ok:"vollständig",warn:"teilweise",bad:"lückenhaft"}[verdict];
-    a.appendChild(v); row.append(a,b); el.appendChild(row);
+    a.appendChild(v); const x=document.createElement("button"); x.className="btn"; x.textContent="✕"; x.style.cssText="float:right;min-height:28px;padding:0 9px;font-size:12px"; x.onclick=()=>{ if (!confirm("„"+e.part+"“ aus dem Verlauf löschen?")) return; try{ localStorage.setItem("mpk-hist",JSON.stringify(loadHist().filter(y=>y.id!==e.id))); }catch(err){} renderHist(); }; row.prepend(x); row.append(a,b); el.appendChild(row);
   }
 }
 renderHist();
@@ -1165,6 +1183,13 @@ $("klotzReq").onchange=e=>{ S.prefs.klotzReq=e.target.checked; savePrefs(); };
 $("levelReq").onchange=e=>{ S.prefs.levelReq=e.target.checked; savePrefs(); };
 $("beep").onchange=e=>{ S.prefs.beep=e.target.checked; savePrefs(); };
 $("readyTone").onchange=e=>{ S.prefs.readyTone=e.target.checked; savePrefs(); };
+$("histClear").onclick=()=>{ if (!confirm("Ganzen Verlauf löschen? Fotos im Archiv und im Scanner-Ordner bleiben.")) return; try{ localStorage.removeItem("mpk-hist"); }catch(e){} renderHist(); toast("Verlauf gelöscht"); };
+$("dreifach").onchange=e=>{ S.prefs.dreifach=e.target.checked; savePrefs(); };
+$("sprache").onchange=e=>setStumm(!e.target.checked);
+$("ablauf").onchange=e=>{ S.prefs.ablauf=e.target.checked; savePrefs(); };
+$("mutebtn").onclick=()=>{ setStumm(!S.prefs.stumm); toast(S.prefs.stumm?"Sprache aus":"Sprache an"); if (!S.prefs.stumm) say("Sprache an",true); };
+$("detbtn").onclick=()=>setDetails(!S.prefs.details);
+setTimeout(()=>{ try{ $("ablauf").checked=S.prefs.ablauf!==false; $("dreifach").checked=S.prefs.dreifach!==false; $("sprache").checked=!S.prefs.stumm; $("mutebtn").textContent=S.prefs.stumm?"🔇":"🔊"; setDetails(!!S.prefs.details); }catch(e){} },0);
 $("zoom").oninput=e=>{ S.prefs.zoom=+e.target.value; savePrefs(); $("zoomVal").textContent=(+e.target.value).toFixed(1).replace(".",",")+"×"; if (S.track) S.track.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{}); };
 $("camSel").onchange=async e=>{ S.prefs.cam=e.target.value; savePrefs(); try { await openCam(e.target.value); } catch(er) { toast("Kamera ging nicht: "+er.message); } };
 // Tippen: Fokus auf Punkt (wo unterstützt)
@@ -1173,7 +1198,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="2.9";
+const APP_VER="3.0";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1241,6 +1266,7 @@ async function openMeasurePlate(photo){
   const nadir=ap(r.fit.Hi,[W/2,H/2]);
   const scale=Math.min(6, Math.max(3, r.pxmm*0.9));
   const pl=r.fit.pl, base=rectify(src,Hs,0,0,pl.size,pl.size,scale);
+  if (photo.extra && photo.extra.length){ toast("3 Fotos werden gemittelt …",2500); const n=await mixBase(base,photo,pl,scale); if (n>1) setTimeout(()=>toast(n+" Fotos gemittelt",1800),2600); }
   Object.assign(M,{photo, plate:true, pl, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
   M.parts=null;
   if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; } }
@@ -1371,7 +1397,7 @@ function updMeasList(){
   { const sh=sideHeight(); if (sh && M.photo && M.photo.view!=="seite"){ const r=document.createElement("div"); r.className="mrow"; r.textContent="Teilhöhe aus Foto „"+sh.src+"“: "+fmt(sh.h)+" mm"; L.appendChild(r); } }
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   if (M.items.length>1){ const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Alle "+M.items.length+" Messungen löschen"; b.style.color="var(--bad)"; b.onclick=()=>{ if (!confirm("Alle "+M.items.length+" Messungen löschen? Der Umriss bleibt.")) return; M.items=[]; M.pending=[]; saveMeas(); drawM(); updMeasList(); }; r.appendChild(b); L.appendChild(r); }
-  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t,b); L.appendChild(r); });
+  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
 }
 function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
 // Maße je Teil (mm): Außenbox und Kreisloch-Durchmesser
@@ -1945,7 +1971,7 @@ async function saveToArch(){
 async function renderArch(){
   const q=$("archSearch").value.trim().toLowerCase(), all=await aAll();
   all.sort((a,b)=>(b.geaendert||"").localeCompare(a.geaendert||""));
-  const hits=all.filter(t=>!q || [t.name,t.bereich,t.ort,t.material,t.druckzeit,t.notiz,...t.versionen.map(v=>v.notiz+" "+v.masse)].join(" ").toLowerCase().includes(q));
+  const hits=all.filter(t=>!q || massTreffer(t,q) || [t.name,t.bereich,t.ort,t.material,t.druckzeit,t.notiz,...t.versionen.map(v=>v.notiz+" "+v.masse)].join(" ").toLowerCase().includes(q));
   $("archCount").textContent=all.length?"("+(q?hits.length+" von ":"")+all.length+")":"";
   $("archList").innerHTML=hits.length?hits.map(t=>{ const v=t.versionen[t.versionen.length-1]||{};
     return '<div class="arow" data-id="'+escH(t.id)+'"><img alt="" src="'+(v.thumb||"")+'"><div><b>'+(bereich(t.bereich)?'<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:'+bereich(t.bereich).hex+'"></span>':'')+escH(t.name)+((+t.nachdruck)?' <span style="color:#ffd23f;font-weight:600">↻ '+(+t.nachdruck)+'×</span>':'')+'</b><small>'+escH([t.bereich,t.ort,t.material,t.druckzeit].filter(Boolean).join(" · ")||"–")+'</small><small>'+t.versionen.length+' Version'+(t.versionen.length===1?"":"en")+' · zuletzt '+(t.geaendert?dDE(t.geaendert):"–")+'</small><small>'+escH(v.masse||"")+'</small></div></div>'; }).join("")
@@ -2389,8 +2415,9 @@ $("s3Ok").onclick=async()=>{
   if (!(h>0) && art!=="stufen"){ toast("Höhe fehlt"); return; }
   const b=bereich(), col=b?b.hex:"#9a9a9a", objs=[]; let x=0;
   allParts().forEach((pp,k)=>{
-    const O=yUp(rdp(pp.outline.map(mm),0.03)), Hl=(pp.holes||[]).map(hh=>yUp(rdp(hh.map(mm),0.03)));
-    const nm=(S.prefs.part||"Teil")+(allParts().length>1?"_"+(k+1):"");
+    const O0=rdp(pp.outline.map(mm),0.03), cc=bbP(O0), ce=[(cc[0]+cc[2])/2,(cc[1]+cc[3])/2];
+    const O=yUp(polyFix(mirScale(O0,ce))), Hl=(pp.holes||[]).map(hh=>yUp(polyFix(mirScale(rdp(hh.map(mm),0.03),ce))));
+    const nm=(S.prefs.part||"Teil")+(allParts().length>1?"_"+(k+1):"")+($("s3Mir").checked?"_gespiegelt":"")+((+$("s3Sk").value||100)!==100?"_"+String(+$("s3Sk").value).replace(".",",")+"pct":"");
     if (art==="stufen"){ const prof=sideProfile(); if (!prof){ return; } const B=stepBody(pp.outline.map(mm),(pp.holes||[]).map(hh=>hh.map(mm)),prof,!!M.spg); if (B.warn) toast(B.warn,4000); shift3(B.mesh,x,0); x+=B.L+10; objs.push({name:nm, color:col, mesh:B.mesh}); }
     else if (art==="teil"){ const bb=bbP(O), m=extrude(O,Hl,0,h); shift3(m,x-bb[0],-bb[1]); x+=bb[2]-bb[0]+10; objs.push({name:nm, color:col, mesh:m}); }
     else { const pk=offsetPoly(O,sp), bb=bbP(pk), R=[[bb[0]-rand,bb[1]-rand],[bb[2]+rand,bb[1]-rand],[bb[2]+rand,bb[3]+rand],[bb[0]-rand,bb[3]+rand]];
@@ -2828,9 +2855,11 @@ function guideCalc(r){
     return {k:"wa", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:tilt/100, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; } }
   return {k:"ok", typ:"ok", v:0};
 }
-function guideDraw(r, L){
-  if (S.prefs.pfeile===false) return;
-  const g=guideCalc(r); if (!g) return;
+function guideDraw(r, L, ev){
+  if (S.prefs.pfeile===false){ let g=guideCalc(r); if (g&&g.typ==="ok"&&ev&&!ev.ok&&ev.hints[0]) g={k:"info",typ:"info",v:0,txt:ev.hints[0].hint}; if (g) try{ sayGuide(g); }catch(e){} return; }
+  let g=guideCalc(r); if (!g) return;
+  if (g.typ==="ok" && ev && !ev.ok && ev.hints[0]) g={k:"info",typ:"info",v:0,txt:ev.hints[0].hint};
+  try{ sayGuide(g); }catch(e){}
   const t=performance.now();
   if (g.k!==GD.k){ GD.k=g.k; GD.hist=[]; }
   GD.hist.push([t,g.v]); GD.hist=GD.hist.filter(h=>t-h[0]<700);
@@ -2847,6 +2876,7 @@ function guideDraw(r, L){
   const d=u*0.05;
   if (g.typ==="ok"){ c.beginPath(); c.arc(cx,cy,u*0.07,0,7); c.fillStyle="rgba(0,0,0,.45)"; c.fill(); c.lineWidth=u*0.018; c.strokeStyle=col;
     c.beginPath(); c.moveTo(cx-u*0.035,cy); c.lineTo(cx-u*0.008,cy+u*0.028); c.lineTo(cx+u*0.04,cy-u*0.03); c.stroke(); }
+  else if (g.typ==="info"){ text(g.txt,cx,cy); }
   else if (g.typ==="move"){ pfeil(cx-g.dx*u*0.12,cy-g.dy*u*0.12,g.dx,g.dy,u*0.26,d); text("Handy "+g.txt,cx,cy+u*0.24); }
   else if (g.typ==="nah"||g.typ==="hoch"){ const aus=g.typ==="nah"; // nah: Pfeile nach außen (Platte größer), hoch: nach innen
     for (const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ const n=Math.SQRT1_2, dx=sx*n*(aus?1:-1), dy=sy*n*(aus?1:-1), r0=aus?u*0.12:u*0.36; pfeil(cx+sx*n*r0,cy+sy*n*r0,dx,dy,u*0.16,d*0.8); }
@@ -2879,6 +2909,95 @@ function autoStart(){ // Umriss beim Öffnen automatisch suchen
   toast("Umriss wird automatisch gesucht …",1500);
   setTimeout(()=>{ try{ autoOutline(); }catch(e){ console.warn(e); } if (M.outline) toast("Umriss erkannt. Fehler? „Korrigieren“ tippen und Punkte ziehen.",3500); },60);
 }
+
+
+/* ---- 3.0: Sprachansage ---- */
+const SP={last:"",t:0,cand:"",ct:0,okSaid:false};
+function say(t, force){
+  if (S.prefs.stumm || !window.speechSynthesis || !t) return;
+  const now=performance.now(); if (!force && ((t===SP.last && now-SP.t<6000) || now-SP.t<2500)) return;
+  SP.last=t; SP.t=now; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1.05; speechSynthesis.speak(u); }catch(e){}
+}
+function sayGuide(g){ // nur sprechen, wenn der Hinweis 0,8 s stabil ist
+  const t=g.typ==="ok"?"Passt, ruhig halten":g.typ==="move"?"Handy "+g.txt:g.typ==="kipp"?"Handy "+g.txt:g.txt;
+  const now=performance.now(); if (t!==SP.cand){ SP.cand=t; SP.ct=now; return; }
+  if (now-SP.ct<800) return;
+  if (g.typ==="ok"){ if (!SP.okSaid){ SP.okSaid=true; say(t,true); } return; }
+  SP.okSaid=false; say(t);
+}
+function setStumm(v){ S.prefs.stumm=v; savePrefs(); $("mutebtn").textContent=v?"🔇":"🔊"; if (v) try{ speechSynthesis.cancel(); }catch(e){} }
+function setDetails(v){ S.prefs.details=v; savePrefs(); $("stage").classList.toggle("einfach",!v); $("detbtn").classList.toggle("on",v); }
+/* ---- 3.0: Objekt-Ablauf ---- */
+const ABL=["oben","seite"];
+function ablaufAn(){ return S.prefs.ablauf!==false; }
+function nextView(v){ // nach einem Foto: nächste Ansicht oder fertig
+  if (ablaufAn()){
+    const i=ABL.indexOf(v.k);
+    if (i>=0 && i<ABL.length-1){ S.view=VIEWS.findIndex(x=>x.k===ABL[i+1]); renderViews(); return "weiter"; }
+    if (i===ABL.length-1) return "fertig";
+    return "weiter";
+  }
+  if (S.view<VIEWS.length-1 && v.k!=="detail") { S.view++; renderViews(); }
+  return "weiter";
+}
+function ablaufFertig(){
+  say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. Jetzt sichern oder messen.",4000);
+  S.auto=false; $("autobtn").classList.remove("on"); renderGallery(); $("gallery").hidden=false;
+}
+/* ---- 3.0: Dreifach-Foto ---- */
+async function grabBest(c,cx,vw,vh){
+  let best=null;
+  for (let i=0;i<3;i++){
+    if (i) await new Promise(r=>setTimeout(r,90));
+    cx.drawImage(vid,0,0,vw,vh);
+    const k=1000/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k), pc=document.createElement("canvas"); pc.width=W; pc.height=H;
+    const p2=pc.getContext("2d",{willReadFrequently:true}); p2.drawImage(c,0,0,W,H);
+    const g=toGray(p2,W,H); let s=0,s2=0,n=0;
+    for (let y=1;y<H-1;y+=2) for (let x=1;x<W-1;x+=2){ const j=y*W+x, l=4*g[j]-g[j-1]-g[j+1]-g[j-W]-g[j+W]; s+=l; s2+=l*l; n++; }
+    const sh=s2/n-(s/n)**2;
+    if (!best || sh>best.sh) best={sh, blob:await new Promise(res=>c.toBlob(res,"image/jpeg",0.95))};
+  }
+  return best;
+}
+async function rectBase(blob, pl, scale){ // weiteres Foto derselben Serie entzerren
+  const src=await loadSource(blob,3200);
+  const k=Math.min(1,2000/Math.max(src.W,src.H)), W=Math.round(src.W*k), H=Math.round(src.H*k);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(src.c,0,0,W,H);
+  const r=analyze(toGray(x,W,H),W,H,{tol:1});
+  if (!r.fit || r.fit.pl.size!==pl.size || r.fit.rms>0.6) return null;
+  const f=src.W/W, Sm=[[f,0,0],[0,f,0],[0,0,1]], Hs=mul3(Sm,r.fit.H);
+  return rectify(src,Hs,0,0,pl.size,pl.size,scale);
+}
+async function mixBase(base, photo, pl, scale){
+  if (!photo.extra || !photo.extra.length) return 1;
+  const ctx=base.getContext("2d",{willReadFrequently:true}), D=ctx.getImageData(0,0,base.width,base.height), acc=new Float32Array(D.data.length);
+  for (let i=0;i<acc.length;i++) acc[i]=D.data[i];
+  let n=1;
+  for (const b of photo.extra){ try{ const B=await rectBase(b,pl,scale); if (!B||B.width!==base.width||B.height!==base.height) continue;
+    const E=B.getContext("2d",{willReadFrequently:true}).getImageData(0,0,B.width,B.height).data; for (let i=0;i<acc.length;i++) acc[i]+=E[i]; n++; }catch(e){} }
+  if (n>1){ for (let i=0;i<acc.length;i++) D.data[i]=acc[i]/n; ctx.putImageData(D,0,0); }
+  return n;
+}
+/* ---- 3.0: Sollmaß je Messung ---- */
+function itemNum(it){ const P=it.pts.map(mm);
+  if (it.type==="line") return Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
+  if (it.type==="circle"){ const c=circle3(...P); return c?2*c.r:null; } return null; }
+function sollTxt(it){ if (it.soll==null) return null; const v=itemNum(it); if (v==null) return null; const d=v-it.soll, ok=Math.abs(d)<=it.tol;
+  return {ok, txt:"Soll "+fmt(it.soll)+" ±"+fmt(it.tol)+": "+(d>=0?"+":"")+d.toFixed(2).replace(".",",")+(ok?" ✓":" ✗")}; }
+function sollSetzen(it){
+  const v=itemNum(it); if (v==null){ toast("Sollmaß geht bei Strecke und Kreis"); return; }
+  const a=prompt("Sollmaß in mm, optional mit Toleranz (z. B. 25 0,1). Leer = entfernen.", it.soll!=null?(fmt(it.soll)+" "+fmt(it.tol)):fmt(v));
+  if (a===null) return; const z=a.replace(/,/g,".").match(/-?\d+(\.\d+)?/g);
+  if (!z){ delete it.soll; delete it.tol; } else { it.soll=+z[0]; it.tol=z[1]!=null?Math.abs(+z[1]):(S.prefs.tolStd||0.2); }
+  saveMeas(); updMeasList(); drawM();
+}
+/* ---- 3.0: Spiegeln / Skalieren für 3MF ---- */
+function mirScale(P,c){ const k=(+$("s3Sk").value||100)/100, m=$("s3Mir").checked?-1:1; return P.map(q=>[c[0]+(q[0]-c[0])*k*m, c[1]+(q[1]-c[1])*k]); }
+function polyFix(P){ if (!$("s3Mir").checked) return P; return P.slice().reverse(); }
+/* ---- 3.0: Archiv-Suche nach Maß ---- */
+function massTreffer(t,q){ const z=q.replace(",",".").match(/^(ø|d)?\s*(\d+(\.\d+)?)$/i); if (!z) return false; const soll=+z[2], tol=+(S.prefs.suchTol||0.5);
+  const txt=[...t.versionen.map(v=>v.masse||"")].join(" ").replace(/(\d),(\d)/g,"$1.$2"); const nums=(txt.match(/\d+(\.\d+)?/g)||[]).map(Number);
+  return nums.some(n=>Math.abs(n-soll)<=tol); }
 
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
