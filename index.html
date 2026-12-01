@@ -151,6 +151,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
 #macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}
+#ampel{display:flex;gap:12px;justify-content:center;font-size:12px;margin:2px 0 4px;color:#fff;text-shadow:0 1px 2px #000}#ampel .amp i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#666}#ampel .ok i{background:var(--ok)}#ampel .warn i{background:var(--warn)}#ampel .bad i{background:var(--bad)}#vidbtn.on,#sprGal.on{background:var(--bad);color:#fff}
 </style>
 </head>
 <body>
@@ -166,11 +167,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="toast"></div>
   <div id="bottom">
     <div id="viewsel"></div>
+    <div id="ampel"></div>
     <div id="chips"></div>
     <div id="bar">
       <div class="side">
         <button id="thumbbtn" class="btn" aria-label="Fotos ansehen"><em id="cnt" hidden>0</em></button>
-        <button id="autobtn" class="btn on">Auto</button>
+        <button id="autobtn" class="btn on">Auto</button><button id="vidbtn" class="btn">Video</button>
       </div>
       <button id="shoot" aria-label="Foto aufnehmen"><svg id="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="35" fill="none" stroke="#2fd27a" stroke-width="4" stroke-dasharray="220" stroke-dashoffset="220" id="ringc"/></svg></button>
       <div class="side r">
@@ -181,10 +183,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </div>
 
+<section id="fcheck" class="sheet" hidden style="z-index:39">
+  <header><h2>Fehlteil-Check</h2><button class="btn" id="fcClose">Zurück</button></header>
+  <div class="scroll">
+  <p style="color:var(--muted);margin:0 0 10px">Schattenbrett auf die Messplatte legen, alle 4 Ecken im Bild. Einmal voll bestückt als Referenz fotografieren, später prüfen. Fotos bleiben auf dem iPhone.</p>
+  <select id="fcSel" style="width:100%;margin-bottom:8px;font-size:16px;padding:8px;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:10px"></select>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn primary" id="fcChk">Prüfen (Foto jetzt)</button><button class="btn" id="fcNeu">Neues Brett (Foto voll)</button><button class="btn" id="fcDel" style="color:var(--bad)">Brett löschen</button></div>
+  <p id="fcInfo" style="margin:6px 0"></p><div id="fcImg"></div>
+  </div>
+  <input type="file" id="fcFile" accept="image/*" hidden><input type="file" id="fcRefFile" accept="image/*" hidden>
+</section>
 <section id="gallery" class="sheet" hidden>
   <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
   <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="statusGal">Status an Mac</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
   <div class="scroll" id="galList"></div>
   <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
 </section>
@@ -211,7 +223,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.4</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.5</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -219,7 +231,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.4</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.5</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -236,6 +248,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
   <div id="macBox" hidden></div>
   <button class="btn" id="macLoad">Mac-Stand laden</button>
+  <button class="btn" id="fcStart">Fehlteil-Check Schattenbrett</button>
   <button class="btn" id="archStart">Teile-Archiv</button>
   <button class="btn" id="vlStart">Halter-Vorlagen</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
@@ -397,7 +410,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="foot"><button class="btn" id="brFusion" disabled>Fusion-Paket</button><button class="btn primary" id="br3mf" disabled>3MF</button></div>
 </section>
 <input type="file" id="refFile" accept="image/*" hidden>
-<input type="file" id="impFile" accept="image/*" multiple hidden><input type="file" id="macFile" accept="application/json,.json" hidden><input type="file" id="einFile" accept="image/*" hidden>
+<input type="file" id="impFile" accept="image/*" multiple hidden><input type="file" id="vidFile" accept="video/*" hidden><input type="file" id="macFile" accept="application/json,.json" hidden><input type="file" id="einFile" accept="image/*" hidden>
 <input type="file" id="kalFile" accept="image/*" hidden>
 <canvas id="proc" hidden></canvas>
 <canvas id="grab" hidden></canvas>
@@ -915,6 +928,7 @@ function draw(r, ev){
   try{ guideDraw(r,L,ev); }catch(e){}
 }
 function renderUI(ev){
+  try{ ampelUpd(ev); }catch(e){}
   const chips=$("chips"); chips.innerHTML="";
   for (const c of ev.chips){ const s=document.createElement("span"); s.className="chip "+c.st; s.innerHTML="<i></i>"; s.appendChild(document.createTextNode(c.label)); chips.appendChild(s); }
   const h=ev.hints[0];
@@ -970,9 +984,9 @@ async function shoot(auto){
     const vw=vid.videoWidth, vh=vid.videoHeight, c=$("grab"); c.width=vw; c.height=vh;
     const cx=c.getContext("2d",{willReadFrequently:true});
     // 3 Bilder kurz hintereinander, das schärfste behalten
-    const best=await grabBest(c,cx,vw,vh), extra=[];
+    let best, extra=[]; if (S.prefs.video){ const fr=await grabVideo(c,cx,vw,vh,2500); best=fr[0]; if (VIEWS[S.view].k==="oben") extra=fr.slice(1).map(x=>x.blob); } else best=await grabBest(c,cx,vw,vh);
     $("flash").style.opacity=.8; setTimeout(()=>$("flash").style.opacity=0,90); beep();
-    if (VIEWS[S.view].k==="oben" && S.prefs.dreifach!==false){ // Dreifach-Foto: noch 2 Aufnahmen zum Mitteln
+    if (VIEWS[S.view].k==="oben" && S.prefs.dreifach!==false && !S.prefs.video){ // Dreifach-Foto: noch 2 Aufnahmen zum Mitteln
       $("hintT").textContent="Ruhig halten – Foto 2 von 3"; say("Ruhig halten",true);
       for (let j=0;j<2;j++){ await new Promise(r=>setTimeout(r,450)); $("hintT").textContent="Ruhig halten – Foto "+(j+2)+" von 3"; const b2=await grabBest(c,cx,vw,vh); extra.push(b2.blob); beep(); }
     }
@@ -1047,6 +1061,7 @@ function renderGallery(){
   renderChecklist();
   const L=$("galList"); L.innerHTML="";
   if (!S.photos.length){ const p=document.createElement("p"); p.style.color="var(--muted)"; p.textContent="Noch keine Fotos. Wenn alles grün ist, löst die App selbst aus."; L.appendChild(p); }
+  try{ sprachListe(L); }catch(e){}
   for (const p of [...S.photos].reverse()){
     const d=document.createElement("div"); d.className="ph";
     const img=document.createElement("img"); img.src=p.url; img.alt=p.viewN; d.appendChild(img);
@@ -1206,7 +1221,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.4";
+const APP_VER="3.5";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1276,7 +1291,7 @@ async function openMeasurePlate(photo){
   const pl=r.fit.pl, base=rectify(src,Hs,0,0,pl.size,pl.size,scale);
   if (photo.extra && photo.extra.length){ toast("3 Fotos werden gemittelt …",2500); const n=await mixBase(base,photo,pl,scale); if (n>1) setTimeout(()=>toast(n+" Fotos gemittelt",1800),2600); }
   Object.assign(M,{photo, plate:true, pl, phase:"measure", base, scale, x0:0, y0:0, camH, nadir, items:photo.meas?photo.meas.items:[], pending:[], outline:null, holes:[], cmp:photo.meas&&photo.meas.cmp||null, h:photo.meas?photo.meas.h:0, klotzMM: km? ap(r.fit.Hi,[km.c.reduce((a,p)=>a+p[0],0)/4, km.c.reduce((a,p)=>a+p[1],0)/4]) : null});
-  M.parts=null;
+  M.parts=null; M.qual={pxmm:r.pxmm||null, rms:r.fit.rms||0};
   if (photo.meas && photo.meas.outlineRaw){ M.outline=photo.meas.outlineRaw; M.holes=photo.meas.holesRaw||[]; M.parts=photo.meas.parts||null; if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; } }
   M.ustack=[]; if (M.tool==="edit") M.tool="line"; M.rund=(photo.meas&&photo.meas.rund)||null;
   if (pl.wand && !(M.h>0)){ const t=wandTiefe(photo.view); if (t){ M.h=Math.round(t*5)/10; setTimeout(()=>toast("Messwinkel: Abstand zur Wand "+fmt(M.h)+" mm (halbe Teiltiefe aus Draufsicht)"+(camH?"":". Für die Tiefenkorrektur den Höhenklotz liegend an die Wand legen."),4000),2200); } else setTimeout(()=>toast(camH?"Messwinkel erkannt. Erst Draufsicht messen, dann stimmt die Tiefenkorrektur.":"Messwinkel erkannt. Für genaue Maße den Höhenklotz liegend an die Wand legen.",4000),2200); }
@@ -1409,7 +1424,7 @@ function updMeasList(){
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   macSollRow(L);
   if (M.items.length>1){ const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Alle "+M.items.length+" Messungen löschen"; b.style.color="var(--bad)"; b.onclick=()=>{ if (!confirm("Alle "+M.items.length+" Messungen löschen? Der Umriss bleibt.")) return; M.items=[]; M.pending=[]; saveMeas(); drawM(); updMeasList(); }; r.appendChild(b); L.appendChild(r); }
-  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt; const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
+  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt+unsTxt(it); const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
 }
 function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, wand:!!(M.pl&&M.pl.wand), outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, rund:M.rund||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
 // Maße je Teil (mm): Außenbox und Kreisloch-Durchmesser
@@ -1906,6 +1921,7 @@ async function buildPackage(){
     const png=await new Promise(r=>M.base.toBlob(r,"image/jpeg",0.92)); files.push({name:"messung/"+b+"_draufsicht.jpg", data:png});
     try { const mb=await massBild(); if (mb) files.push({name:"messung/"+b+"_masse.jpg", data:mb}); } catch(e){}
   }
+  for (const a of (S.sprache||[])) if (!a.part||objKey(a.part)===objKey(S.prefs.part||"")) files.push({name:"notiz/"+a.name, data:a.blob});
   // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
   if (M.photo && M.base) saveMeas();
   const teileMM=(M.photo&&M.base&&M.plate&&M.outline)?allParts().map((pp,k)=>({shapes:partShapes(pp,0), poly:pp.outline.map(mm), holes:(pp.holes||[]).map(h=>h.map(mm))})):null;
@@ -3086,7 +3102,7 @@ function macSollRow(L){
   r.appendChild(b); L.appendChild(r);
 }
 function macZustand(){ const part=S.prefs.part||"", ob=macObj(part), views=new Set(S.photos.map(p=>p.view));
-  return {objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
+  return {notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
 function bildInfo(b){ return M.base?{datei:"messung/"+b+"_draufsicht.jpg", x0:M.x0||0, y0:M.y0||0, scale:M.scale, platte:M.pl?M.pl.size:null, kal:kalF(), camH:M.camH||null, h_mm:M.h||0, nadir:M.nadir||null, formel:"px=(P-x0)*scale; P=nadir+(Q-nadir)/((camH-h)/camH) wenn camH&&h&&nadir; Q=c+(mm-c)/kal, c=platte/2"}:null; }
 async function statusSenden(){
   const part=(S.prefs.part||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
@@ -3115,6 +3131,159 @@ function wandTiefe(view){ // Teiltiefe senkrecht zur Wand aus der Draufsicht: La
   const p=[...S.photos].reverse().find(x=>x.view==="oben" && x.meas && x.meas.outlineMM && !x.meas.wand); if (!p) return null;
   const xs=p.meas.outlineMM.map(q=>q[0]), ys=p.meas.outlineMM.map(q=>q[1]), a=Math.max(...xs)-Math.min(...xs), b=Math.max(...ys)-Math.min(...ys);
   return view==="enden"?Math.max(a,b):Math.min(a,b); }
+
+/* ---- 3.5: Videomodus ---- */
+function schaerfe(c){ const vw=c.width, vh=c.height, k=1000/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k), pc=document.createElement("canvas"); pc.width=W; pc.height=H;
+  const p2=pc.getContext("2d",{willReadFrequently:true}); p2.drawImage(c,0,0,W,H); const g=toGray(p2,W,H); let s=0,s2=0,n=0;
+  for (let y=1;y<H-1;y+=2) for (let x=1;x<W-1;x+=2){ const j=y*W+x, l=4*g[j]-g[j-1]-g[j+1]-g[j-W]-g[j+W]; s+=l; s2+=l*l; n++; }
+  return {sh:s2/n-(s/n)**2, g, W, H}; }
+async function grabVideo(c,cx,vw,vh,dauer){ // Live-Video: dauer ms filmen, die 3 schärfsten Bilder behalten
+  const t0=performance.now(), top=[]; let n=0;
+  while (performance.now()-t0<dauer){
+    cx.drawImage(vid,0,0,vw,vh); n++;
+    const q=schaerfe(c); const r=analyze(q.g,q.W,q.H,{}); const sc=r.fit?q.sh*(r.fit.ids.length===4?1:0.8):q.sh*0.2;
+    if (top.length<3 || sc>top[top.length-1].sc){ const kc=document.createElement("canvas"); kc.width=vw; kc.height=vh; kc.getContext("2d").drawImage(c,0,0); top.push({sc,c:kc}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
+    setRing(Math.min(1,(performance.now()-t0)/dauer)); $("hintT").textContent="Video läuft – langsam und ruhig halten";
+    await new Promise(r=>setTimeout(r,60));
+  }
+  setRing(0); const out=[]; for (const t of top) out.push({sh:t.sc, blob:await new Promise(res=>t.c.toBlob(res,"image/jpeg",0.95))});
+  S.videoN=n; return out; }
+async function videoDatei(f){ // Video aus der Kamera-App: schärfstes Bild mit Platte suchen
+  toast("Video wird durchsucht …",60000); const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.preload="auto"; v.src=URL.createObjectURL(f);
+  try { await new Promise((res,rej)=>{ v.onloadeddata=res; v.onerror=()=>rej(new Error("Video lässt sich nicht öffnen")); setTimeout(()=>rej(new Error("Zeitüberschreitung")),15000); });
+    const dur=v.duration||0; if (!(dur>0)) throw new Error("Video ist leer");
+    const vw=v.videoWidth, vh=v.videoHeight, c=document.createElement("canvas"); c.width=vw; c.height=vh; const cx=c.getContext("2d",{willReadFrequently:true});
+    const step=Math.max(0.12, dur/80), top=[];
+    for (let t=Math.min(0.05,dur/2); t<dur; t+=step){
+      await new Promise(res=>{ v.onseeked=res; v.currentTime=t; setTimeout(res,1500); });
+      cx.drawImage(v,0,0,vw,vh); const q=schaerfe(c), r=analyze(q.g,q.W,q.H,{}); if (!r.fit) continue;
+      const sc=q.sh*(r.fit.ids.length===4?1:0.8)/(1+3*Math.max(Math.abs(r.dv||0),Math.abs(r.dh||0))*10);
+      if (top.length<3 || sc>top[top.length-1].sc){ const kc=document.createElement("canvas"); kc.width=vw; kc.height=vh; kc.getContext("2d").drawImage(c,0,0); top.push({sc,c:kc,t}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
+      toast("Video wird durchsucht … "+Math.round(100*t/dur)+" %",60000);
+    }
+    if (!top.length) throw new Error("In keinem Bild war die Platte zu sehen");
+    const blobs=[]; for (const t of top) blobs.push(await new Promise(res=>t.c.toBlob(res,"image/jpeg",0.95)));
+    const vv=VIEWS[S.view], part=(S.prefs.part||$("partStart").value||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_"), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+    const photo={id:Date.now()+Math.random(), blob:blobs[0], extra:vv.k==="oben"?blobs.slice(1):[], url:URL.createObjectURL(blobs[0]), view:vv.k, viewN:vv.n, name:part+"_"+vv.k+"_"+stamp+".jpg", check:null, w:vw, h:vh, video:true};
+    if (!S.session) S.session={id:Date.now(), part:S.prefs.part||"Teil", date:new Date().toISOString()};
+    S.photos.push(photo); updThumb(); await quickCheck(photo);
+    toast("Bestes Bild bei "+top[0].t.toFixed(1).replace(".",",")+" s gewählt ("+vw+"×"+vh+")"+(vw*vh<8e6?". Tipp: in 4K filmen, das ist genauer.":""),4500);
+    if (!$("gallery").hidden) renderGallery(); return photo;
+  } catch(e){ toast("Video: "+e.message,4000); } finally { URL.revokeObjectURL(v.src); }
+}
+/* ---- 3.5: Ampel ---- */
+function ampelUpd(ev){
+  const a=$("ampel"); if (!a) return; const by=k=>(ev.chips.find(c=>c.k===k)||{}).st;
+  const r=S.res||{}, worst=(...x)=>x.includes("bad")?"bad":x.includes("warn")?"warn":x.some(Boolean)?"ok":"off";
+  const L=[["Schärfe",worst(by("sh"))],["Neigung",worst(by("wa"),by("wi"))],["Schatten",worst(by("sc"))],["Spiegelung",r.glare==null?"off":r.glare>0.01?"bad":r.glare>0.004?"warn":"ok"]];
+  a.innerHTML=L.map(([n,st])=>'<span class="amp '+st+'"><i></i>'+n+'</span>').join("");
+}
+/* ---- 3.5: Genauigkeit ± ---- */
+function unsicher(L){ if (L==null||!isFinite(L)) return null;
+  if (!M.plate) return Math.max(0.1, 0.015*L);
+  const q=M.qual||{}, e=0.5/Math.max(2,q.pxmm||5), rms=q.rms||0.1, k=kalF()!==1?0.0008:0.003, hk=(M.h>0 && !(M.camH&&M.nadir))?0.005:0.001;
+  return Math.max(0.05, Math.sqrt(2*e*e + rms*rms + (k*L)**2 + (hk*L)**2)); }
+function unsTxt(it){ const v=itemNum(it); const u=unsicher(v); return u==null?"":" ±"+u.toFixed(2).replace(".",","); }
+/* ---- 3.5: Sprachnotiz (Audio bleibt auf dem Gerät, geht nur ins Paket) ---- */
+S.sprache=S.sprache||[];
+async function sprachNotiz(){
+  const b=$("sprGal");
+  if (S.rec){ S.rec.stop(); return; }
+  if (!window.MediaRecorder){ toast("Aufnahme geht hier nicht. Notiz über die Diktiertaste der Tastatur sprechen.",4000); return; }
+  let st; try { st=await navigator.mediaDevices.getUserMedia({audio:true}); } catch(e){ toast("Mikrofon nicht erlaubt",3000); return; }
+  const mt=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"audio/webm", ch=[];
+  const rec=new MediaRecorder(st,{mimeType:mt}); S.rec=rec; rec.ondataavailable=e=>{ if (e.data&&e.data.size) ch.push(e.data); };
+  rec.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); S.rec=null; b.textContent="Sprachnotiz"; b.classList.remove("on");
+    const blob=new Blob(ch,{type:mt}); if (!blob.size){ toast("Aufnahme leer"); return; }
+    const part=((S.prefs.part||$("partStart").value||"Teil").trim()).replace(/[^\wäöüÄÖÜß-]+/g,"_"), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+    S.sprache.push({name:part+"_sprachnotiz_"+stamp+(mt==="audio/mp4"?".m4a":".webm"), blob, url:URL.createObjectURL(blob), part:S.prefs.part||""});
+    toast("Sprachnotiz gespeichert, kommt ins Paket",2500); if (!$("gallery").hidden) renderGallery(); };
+  rec.start(); b.textContent="■ Stopp"; b.classList.add("on"); toast("Aufnahme läuft – nochmal tippen zum Beenden",3000);
+  setTimeout(()=>{ if (S.rec===rec) rec.stop(); },120000);
+}
+function sprachListe(L){
+  S.sprache.forEach(a=>{ const d=document.createElement("div"); d.className="ph"; d.style.alignItems="center";
+    const r=document.createElement("div"); r.style.flex="1"; const t=document.createElement("div"); t.className="t"; t.textContent="Sprachnotiz"; r.appendChild(t);
+    const au=document.createElement("audio"); au.controls=true; au.src=a.url; au.style.width="100%"; r.appendChild(au);
+    const ac=document.createElement("div"); ac.className="acts"; const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=()=>shareFiles([new File([a.blob],a.name,{type:a.blob.type})],"Sprachnotiz");
+    const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ URL.revokeObjectURL(a.url); S.sprache=S.sprache.filter(x=>x!==a); renderGallery(); };
+    ac.append(sh,dl); r.appendChild(ac); d.appendChild(r); L.prepend(d); });
+}
+/* ---- 3.5: Fehlteil-Check Schattenbrett ---- */
+function bretter(){ try{ return JSON.parse(localStorage.getItem("mpk-bretter")||"{}"); }catch(e){ return {}; } }
+function bretterSet(b){ try{ localStorage.setItem("mpk-bretter",JSON.stringify(b)); return true; }catch(e){ toast("Speicher voll – ein altes Brett löschen",4000); return false; } }
+async function brettNorm(blob){ // Brett auf der Messplatte finden und gerade auf 2 px/mm bringen
+  const src=await loadSource(blob,3200);
+  const k=Math.min(1,2000/Math.max(src.W,src.H)), W=Math.round(src.W*k), H=Math.round(src.H*k);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(src.c,0,0,W,H);
+  const r=analyze(toGray(x,W,H),W,H,{tol:1}); if (!r.fit) throw new Error("Messplatte nicht erkannt – alle 4 Ecken ins Bild");
+  const f=src.W/W, Hs=mul3([[f,0,0],[0,f,0],[0,0,1]],r.fit.H), pl=r.fit.pl, sc=3, base=rectify(src,Hs,0,0,pl.size,pl.size,sc);
+  const BW=base.width, BH=base.height, d=base.getContext("2d").getImageData(0,0,BW,BH).data;
+  const [fx0,fy0,fx1,fy1]=pl.feld, X0=Math.ceil(fx0*sc), Y0=Math.ceil(fy0*sc), X1=Math.floor(fx1*sc), Y1=Math.floor(fy1*sc), w=X1-X0, h=Y1-Y0;
+  const ch=new Float32Array(w*h), smp=[]; for (let y=0;y<h;y++) for (let xx=0;xx<w;xx++){ const i=((y+Y0)*BW+xx+X0)*4, v=d[i+1]-Math.max(d[i],d[i+2]); ch[y*w+xx]=v; if (((xx*7+y*13)&63)===0) smp.push(v); }
+  smp.sort((a,b)=>a-b); const ref=smp[Math.floor(smp.length*0.9)]||40, thr=Math.max(8,0.35*ref);
+  const m=new Uint8Array(w*h); for (let i=0;i<w*h;i++) m[i]=ch[i]>thr?0:1;
+  const lab=new Int32Array(w*h), Q=new Int32Array(w*h); let best=null, L=0;
+  for (let i=0;i<w*h;i++){ if (!m[i]||lab[i]) continue; L++; let qh=0,qt=0; Q[qt++]=i; lab[i]=L; const pts=[];
+    while(qh<qt){ const p=Q[qh++], xx=p%w, y=(p-xx)/w; if ((xx+y)%3===0) pts.push([xx,y]); for (const nn of [xx>0?p-1:-1, xx<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1]) if (nn>=0&&m[nn]&&!lab[nn]){ lab[nn]=L; Q[qt++]=nn; } }
+    if (!best || qt>best.n) best={n:qt, pts}; }
+  if (!best || best.n<(40*sc)**2) throw new Error("Kein Brett auf der Platte gefunden (Brett darf nicht grün sein)");
+  const a=minRectAngle(best.pts), R=rotPts(best.pts,a,[0,0]), bb=bbP(R); let Lm=(bb[2]-bb[0])/sc, Bm=(bb[3]-bb[1])/sc, rot90=false;
+  if (Bm>Lm){ rot90=true; const t=Lm; Lm=Bm; Bm=t; }
+  const ps=2, NW=Math.round(Lm*ps), NH=Math.round(Bm*ps), out=document.createElement("canvas"); out.width=NW; out.height=NH; const oc=out.getContext("2d"), od=oc.createImageData(NW,NH);
+  const co=Math.cos(-a), si=Math.sin(-a);
+  for (let v=0;v<NH;v++) for (let u=0;u<NW;u++){
+    let rx, ry; const U=u/ps*sc, V=v/ps*sc; if (!rot90){ rx=bb[0]+U; ry=bb[1]+V; } else { rx=bb[0]+V; ry=bb[3]-U; }
+    const sx=Math.round(rx*co-ry*si)+X0, sy=Math.round(rx*si+ry*co)+Y0; const o=(v*NW+u)*4;
+    if (sx>=0&&sy>=0&&sx<BW&&sy<BH){ const i=(sy*BW+sx)*4; od.data[o]=d[i]; od.data[o+1]=d[i+1]; od.data[o+2]=d[i+2]; } od.data[o+3]=255; }
+  oc.putImageData(od,0,0);
+  const hist={}; for (let i=0;i<od.data.length;i+=16){ const kk=(od.data[i]>>4)+","+(od.data[i+1]>>4)+","+(od.data[i+2]>>4); hist[kk]=(hist[kk]||0)+1; }
+  const mode=Object.entries(hist).sort((a,b)=>b[1]-a[1])[0][0].split(",").map(v=>v*16+8);
+  return {c:out, w:+Lm.toFixed(1), h:+Bm.toFixed(1), farbe:mode};
+}
+function fcVergleich(ref, cur){ // beide 2 px/mm, Ausrichtung 0° oder 180° wählen
+  const W=ref.c.width, H=ref.c.height, rd=ref.c.getContext("2d").getImageData(0,0,W,H).data;
+  const mk=(flip)=>{ const t=document.createElement("canvas"); t.width=W; t.height=H; const tx=t.getContext("2d"); if (flip){ tx.translate(W,H); tx.rotate(Math.PI); } tx.drawImage(cur.c,0,0,W,H); return t; };
+  const g=[0,1,2].map(i=>Math.max(0.5,Math.min(2,(ref.farbe[i]+1)/(cur.farbe[i]+1))));
+  let best=null; for (const fl of [false,true]){ const t=mk(fl), cd=t.getContext("2d").getImageData(0,0,W,H).data; let s=0; for (let i=0;i<cd.length;i+=32) s+=Math.abs(rd[i]-cd[i]*g[0])+Math.abs(rd[i+1]-cd[i+1]*g[1])+Math.abs(rd[i+2]-cd[i+2]*g[2]); if (!best||s<best.s) best={s,t,cd}; }
+  const cd=best.cd, m=new Uint8Array(W*H), bf=ref.farbe, near=(a,b,c)=>Math.abs(a-bf[0])+Math.abs(b-bf[1])+Math.abs(c-bf[2])<75;
+  for (let i=0,j=0;i<W*H;i++,j+=4){ const dd=Math.abs(rd[j]-cd[j]*g[0])+Math.abs(rd[j+1]-cd[j+1]*g[1])+Math.abs(rd[j+2]-cd[j+2]*g[2]); m[i]=dd>110?1:0; }
+  const er=(src,mn)=>{ const o=new Uint8Array(W*H); for (let y=1;y<H-1;y++) for (let x=1;x<W-1;x++){ const i=y*W+x; let v=mn?1:0; for (const n of [i,i-1,i+1,i-W,i+W]){ if (mn&&!src[n]){v=0;break;} if (!mn&&src[n]){v=1;break;} } o[i]=v; } return o; };
+  const mm=er(er(er(er(m,true),true),false),false); const lab=new Int32Array(W*H), Q=new Int32Array(W*H), res=[]; let L=0;
+  for (let i=0;i<W*H;i++){ if (!mm[i]||lab[i]) continue; L++; let qh=0,qt=0,x0=W,y0=H,x1=0,y1=0,nb=0,rb=0; Q[qt++]=i; lab[i]=L;
+    while(qh<qt){ const p=Q[qh++], x=p%W, y=(p-x)/W, j=p*4; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; if (near(cd[j]*g[0],cd[j+1]*g[1],cd[j+2]*g[2])) nb++; if (near(rd[j],rd[j+1],rd[j+2])) rb++;
+      for (const nn of [x>0?p-1:-1,x<W-1?p+1:-1,y>0?p-W:-1,y<H-1?p+W:-1]) if (nn>=0&&mm[nn]&&!lab[nn]){ lab[nn]=L; Q[qt++]=nn; } }
+    if (qt<60*4) continue; res.push({x0,y0,x1,y1,n:qt, fehlt: nb/qt>0.5 && rb/qt<0.5}); }
+  const out=document.createElement("canvas"); out.width=W; out.height=H; const ox=out.getContext("2d"); ox.drawImage(best.t,0,0); ox.lineWidth=3;
+  res.forEach(q=>{ ox.strokeStyle=q.fehlt?"#ff3b30":"#ff9f0a"; ox.strokeRect(q.x0-3,q.y0-3,q.x1-q.x0+6,q.y1-q.y0+6); });
+  return {res, bild:out, dl:Math.abs(ref.w-cur.w)};
+}
+async function fcRun(f, neu){
+  const sel=$("fcSel"), info=$("fcInfo"), bb=bretter();
+  try { toast("Brett wird gesucht …",2500); const n=await brettNorm(f);
+    if (neu){ const name=(prompt("Name für dieses Brett (z. B. Werkbank 3, Instandhaltung):", "")||"").trim(); if (!name) return;
+      bb[name]={w:n.w, h:n.h, farbe:n.farbe, img:n.c.toDataURL("image/jpeg",0.85), datum:new Date().toISOString()}; if (!bretterSet(bb)) return; fcListe(name);
+      info.textContent="Referenz gespeichert: "+name+" ("+fmt(n.w)+" × "+fmt(n.h)+" mm). Jetzt kannst du jederzeit „Prüfen“."; $("fcImg").innerHTML=""; $("fcImg").appendChild(n.c); n.c.style.width="100%"; return; }
+    const name=sel.value, b=bb[name]; if (!b){ toast("Erst ein Brett anlegen (Foto voll bestückt)"); return; }
+    const im=new Image(); im.src=b.img; await im.decode(); const rc=document.createElement("canvas"); rc.width=im.width; rc.height=im.height; rc.getContext("2d").drawImage(im,0,0);
+    const v=fcVergleich({c:rc,w:b.w,h:b.h,farbe:b.farbe}, n), nf=v.res.filter(q=>q.fehlt).length, na=v.res.length-nf;
+    info.innerHTML=(v.dl>8?"<b style='color:var(--warn)'>Achtung: Brett ist "+fmt(n.w)+" mm lang, Referenz "+fmt(b.w)+" mm – richtiges Brett?</b><br>":"")+(nf? "<b style='color:var(--bad)'>"+nf+(nf>1?" Teile fehlen":" Teil fehlt")+"</b> (rot markiert)" : "<b style='color:var(--ok)'>✓ Alles da</b>")+(na?" · "+na+" Stelle(n) verändert (orange)":"");
+    $("fcImg").innerHTML=""; $("fcImg").appendChild(v.bild); v.bild.style.width="100%"; say(nf? (nf===1?"Ein Teil fehlt":nf+" Teile fehlen") : "Alles da", true);
+  } catch(e){ info.textContent=e.message; toast(e.message,4000); }
+}
+function fcListe(sel){ const s=$("fcSel"), bb=bretter(); s.innerHTML=""; Object.keys(bb).forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=k+" ("+fmt(bb[k].w)+" × "+fmt(bb[k].h)+" mm)"; s.appendChild(o); }); if (sel) s.value=sel; $("fcChk").disabled=$("fcDel").disabled=!s.options.length; }
+
+$("vidbtn").onclick=()=>{ S.prefs.video=!S.prefs.video; savePrefs(); $("vidbtn").classList.toggle("on",!!S.prefs.video); toast(S.prefs.video?"Videomodus: Auslösen filmt 2,5 s, die schärfsten Bilder werden genommen":"Videomodus aus",3000); };
+$("vidbtn").classList.toggle("on",!!S.prefs.video);
+$("vidGal").onclick=()=>$("vidFile").click();
+$("vidFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) videoDatei(f); };
+$("sprGal").onclick=sprachNotiz;
+$("fcStart").onclick=()=>{ fcListe(); $("fcInfo").textContent=Object.keys(bretter()).length?"Brett wählen und „Prüfen“.":"Noch kein Brett. „Neues Brett“: voll bestücktes Brett fotografieren."; $("fcImg").innerHTML=""; $("fcheck").hidden=false; };
+$("fcClose").onclick=()=>{ $("fcheck").hidden=true; };
+$("fcChk").onclick=()=>$("fcFile").click(); $("fcNeu").onclick=()=>$("fcRefFile").click();
+$("fcFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) fcRun(f,false); };
+$("fcRefFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) fcRun(f,true); };
+$("fcDel").onclick=()=>{ const n=$("fcSel").value; if (!n||!confirm("Brett „"+n+"“ löschen?")) return; const b=bretter(); delete b[n]; bretterSet(b); fcListe(); $("fcImg").innerHTML=""; $("fcInfo").textContent="Gelöscht."; };
 window.__mpk={analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
