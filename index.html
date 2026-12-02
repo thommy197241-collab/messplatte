@@ -153,6 +153,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}
 #ampel{display:flex;gap:12px;justify-content:center;font-size:12px;margin:2px 0 4px;color:#fff;text-shadow:0 1px 2px #000}#ampel .amp i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#666}#ampel .ok i{background:var(--ok)}#ampel .warn i{background:var(--warn)}#ampel .bad i{background:var(--bad)}#vidbtn.on,#sprGal.on{background:var(--bad);color:#fff}
 .sbl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}.sbl input,.sbrow input,.sbrow select{background:#1a2420;color:var(--fg,#eef3ef);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px}.sbrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.sbrow select{flex:0 0 auto}.sbrow .sbfrei{flex:1 1 60px;min-width:0}.sbrow .sbmm{flex:1 1 70px;min-width:0;width:80px}
+#setupBox{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 92px);background:rgba(13,20,17,.88);border:1px solid var(--line);border-radius:14px;padding:10px 12px;z-index:5;max-height:60vh;overflow:auto}#setupBox .suHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#setupBox .suHead .btn{min-height:32px;padding:2px 12px;font-size:14px}.su{display:grid;grid-template-columns:16px 1fr;column-gap:8px;margin:5px 0;font-size:15px}.su i{width:12px;height:12px;border-radius:50%;margin-top:4px;background:#666}.su.ok i{background:var(--ok)}.su.warn i{background:var(--warn)}.su.bad i{background:var(--bad)}.su b{font-weight:500}.su small{grid-column:2;color:var(--muted);font-size:13px}#suOk{margin-top:8px;padding:10px;border-radius:12px;background:rgba(47,210,122,.18);border:2px solid var(--ok);display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:center}#suOk[hidden]{display:none}#suOk b{font-size:19px;color:var(--ok)}
 </style>
 </head>
 <body>
@@ -165,6 +166,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div id="level"><div id="bubble"></div><div id="lvtxt">–</div></div>
     <button id="detbtn" class="btn" aria-label="Details zeigen">Details</button><button id="mutebtn" class="btn" aria-label="Sprache an/aus">🔊</button><button id="quitbtn" class="btn" aria-label="App beenden">✕</button>
   </div>
+  <div id="setupBox" hidden><div class="suHead"><b>Einrichtung prüfen</b><button class="btn" id="suDone">Fertig</button></div><div id="suList"></div><div id="suOk" hidden><b id="suOkT">✓ Alles richtig eingerichtet</b><button class="btn primary" id="suOkBtn">Weiter zur Aufnahme</button></div></div>
   <div id="toast"></div>
   <div id="bottom">
     <div id="viewsel"></div>
@@ -238,7 +240,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.7</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.8</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -246,7 +248,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.7</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.8</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -258,6 +260,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <label for="partHeight" style="display:flex;align-items:center;gap:10px">Teilhöhe ca. <input type="number" id="partHeight" min="0" step="1" inputmode="decimal" placeholder="mm" style="width:90px;background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px"> mm</label>
   <p id="zoomTip"></p>
   <button class="btn primary" id="go">Kamera starten</button>
+  <button class="btn" id="suStart">✓ Einrichtung prüfen <small style="color:var(--muted)">Platte, Marker, Höhenklotz, Licht</small></button>
   <button class="btn" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
@@ -976,6 +979,7 @@ function loop(){
   S.lastCtr=r.ctr||null;
   r=smoothRes(r,t); S.res=r; plateWatch(r);
   const ev=stabilize(evaluate(r,t),t); draw(r,ev); renderUI(ev);
+  if (S.setup){ setupCheck(r,t); setRing(0); S.okSince=0; return; }
   if (!ev.ok) { S.okSince=0; if (t-S.lastShot>1500) S.armed=true; setRing(0); return; }
   if (!S.auto || !S.armed) { setRing(0); return; }
   if (!S.okSince) { S.okSince=t; readySignal(); }
@@ -1116,10 +1120,10 @@ async function sharePhotos(list){
 
 /* ---------- Bedienung ---------- */
 $("go").onclick=async(ev)=>{
-  if (ev) S.quick=false;
+  if (ev){ S.quick=false; S.setup=false; }
   $("err").textContent="";
   { const v=$("partStart").value.trim(); if (v!==S.prefs.part){ S.prefs.part=v; savePrefs(); S.session=null; } }
-  if (ablaufAn() && !S.quick && !S.prefs.part){ $("err").textContent="Für den Objekt-Ablauf bitte oben einen Teil-Namen eingeben."; $("partStart").focus(); return; }
+  if (ablaufAn() && !S.quick && !S.setup && !S.prefs.part){ $("err").textContent="Für den Objekt-Ablauf bitte oben einen Teil-Namen eingeben."; $("partStart").focus(); return; }
   try { S.audio=new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
   try { if (window.speechSynthesis && !S.prefs.stumm){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } } catch(e) {}
   if (S.quick){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); } else if (S.macNext!=null){ S.view=S.macNext; S.macNext=null; } else if (ablaufAn()){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); }
@@ -1130,7 +1134,8 @@ $("go").onclick=async(ev)=>{
   } catch(e) { $("err").textContent="Kamera nicht verfügbar: "+(e.message||e.name)+". In Einstellungen → Safari → Kamera auf „Erlauben“ stellen."; return; }
   $("start").hidden=true; $("endnote").hidden=true;
   try { if (navigator.wakeLock) { S.wl=await navigator.wakeLock.request("screen"); } } catch(e) {}
-  renderViews(); if (S.quick){ toast("Schnell-Messung: Teil auf die Platte, von oben fotografieren",3000); say("Schnell-Messung. Von oben fotografieren.",true); } else { toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); say(VIEWS[S.view].n+". "+VIEWS[S.view].tip,true); } if (!S.looping){ S.looping=true; requestAnimationFrame(loop); }
+  $("setupBox").hidden=!S.setup;
+  renderViews(); if (S.setup){ toast("Platte, Höhenklotz und Licht einrichten. Die App sagt, wenn alles passt.",3500); say("Einrichtung prüfen. Ganze Platte ins Bild.",true); } else if (S.quick){ toast("Schnell-Messung: Teil auf die Platte, von oben fotografieren",3000); say("Schnell-Messung. Von oben fotografieren.",true); } else { toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); say(VIEWS[S.view].n+". "+VIEWS[S.view].tip,true); } if (!S.looping){ S.looping=true; requestAnimationFrame(loop); }
 };
 document.addEventListener("visibilitychange",async()=>{ if (!document.hidden && navigator.wakeLock && S.stream) { try { S.wl=await navigator.wakeLock.request("screen"); } catch(e) {} } });
 $("shoot").onclick=()=>shoot(false);
@@ -1239,7 +1244,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.7";
+const APP_VER="3.8";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -2975,6 +2980,7 @@ function say(t, force){
   SP.last=t; SP.t=now; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1.05; speechSynthesis.speak(u); }catch(e){}
 }
 function sayGuide(g){ // nur sprechen, wenn der Hinweis 0,8 s stabil ist
+  if (S.setup) return;
   const t=g.typ==="ok"?"Passt, ruhig halten":g.typ==="move"?"Handy "+g.txt:g.typ==="kipp"?"Handy "+g.txt:g.txt;
   const now=performance.now(); if (t!==SP.cand){ SP.cand=t; SP.ct=now; return; }
   if (now-SP.ct<800) return;
@@ -3352,7 +3358,57 @@ function sbZustand(part){ const v=sbGet(part); if (!v) return {};
   const o={}; const st={geraet:v.geraet||"", hersteller:v.hersteller||"", teilenummer:v.teilenummer||"", einbau:v.einbau||""};
   if (st.geraet||st.hersteller||st.teilenummer||st.einbau) o.steckbrief=st; if ((v.schieblehre||[]).length) o.schieblehre=v.schieblehre.map(r=>({was:r.was, mm:r.mm})); return o; }
 $("sbGal").onclick=sbOeffnen; $("sbAdd").onclick=()=>{ const d=sbZeile(null); d.querySelector(".sbmm").focus(); }; $("sbOk").onclick=sbSpeichern;
-window.__mpk={sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
+
+/* ---- 3.8: Einrichtungs-Check (Platte, Marker, plan, Höhenklotz, Messwinkel, Licht) ---- */
+function setupMed(k,v){ const H=S.setupH||(S.setupH={}); const a=H[k]||(H[k]=[]); if (v!=null&&isFinite(v)){ a.push(v); if (a.length>12) a.shift(); } if (!a.length) return null; const b=[...a].sort((x,y)=>x-y); return b[b.length>>1]; }
+function setupItems(r){
+  const it=[], add=(st,txt,tip)=>it.push({st,txt,tip:tip||""}), f1=x=>x.toFixed(1).replace(".",","), f2=x=>x.toFixed(2).replace(".",",");
+  if (!r || !r.fit){ S.setupH={}; const n=r?r.markers.filter(m=>MARK[m.id]).length:0; add("bad","Keine Platte erkannt ("+n+"/4 Ecken)","Ganze Platte ins Bild, alle 4 schwarzen Ecken sichtbar"); add("bad","Höhenklotz: erst Platte erkennen"); return it; }
+  const pl=r.pl, ids=r.fit.ids, soll=Object.keys(pl.mk).map(Number), fehlt=soll.filter(i=>ids.indexOf(i)<0);
+  add("ok", pl.name+" erkannt");
+  add(fehlt.length?(fehlt.length>1?"bad":"warn"):"ok", fehlt.length?(4-fehlt.length)+"/4 Eck-Marker – Marker "+fehlt.join(", ")+" fehlt":"Alle 4 Eck-Marker frei", fehlt.length?"Nichts auf die Ecken legen, Marker sauber und ganz im Bild":"");
+  add(r.inside?"ok":"bad", r.inside?"Platte ganz im Bild":"Platte am Bildrand abgeschnitten", r.inside?"":"Handy etwas höher halten");
+  const rms=setupMed("rms",r.fit.rms);
+  if (rms!=null) add(rms<0.5?"ok":rms<1?"warn":"bad", rms<0.5?"Platte liegt plan (Restfehler "+f2(rms)+" mm)":"Platte nicht plan oder Marker beschädigt ("+f2(rms)+" mm)", rms<0.5?"":"Platte flach auf festen Tisch, nicht gebogen, Marker nicht abgelöst");
+  if (pl.wand) add(fehlt.length?"bad":"ok", fehlt.length?"Messwinkel: Wand-Marker fehlen":"Messwinkel: Wand steht, Marker 21–24 frei", fehlt.length?"Wand senkrecht in die Füße stecken, Handy von vorn auf die Wand":"");
+  const km=r.markers.find(m=>m.id===KLOTZ);
+  if (!km) add("bad","Höhenklotz nicht erkannt", pl.wand?"Klotz liegend an die Wand legen, Marker zur Kamera":"Klotz hochkant ins grüne Feld stellen, Marker nach oben");
+  else {
+    const q=km.c.map(p=>ap(r.fit.Hi,p)), c=[q.reduce((a,p)=>a+p[0],0)/4, q.reduce((a,p)=>a+p[1],0)/4];
+    let sd=0; for (let i=0;i<4;i++) sd+=Math.hypot(q[(i+1)%4][0]-q[i][0],q[(i+1)%4][1]-q[i][1]); const kk=setupMed("kk",(sd/4)/klotzDim()[1]);
+    if (pl.wand) add("ok","Höhenklotz erkannt");
+    else {
+      const F=pl.feld, drin=c[0]>=F[0]&&c[0]<=F[2]&&c[1]>=F[1]&&c[1]<=F[3];
+      const ecke=Math.min(Math.abs(c[0]-F[0]),Math.abs(F[2]-c[0]))<45 && Math.min(Math.abs(c[1]-F[1]),Math.abs(F[3]-c[1]))<45;
+      add(drin?(ecke?"ok":"warn"):"bad", drin?(ecke?"Höhenklotz im grünen Feld, in der Ecke":"Höhenklotz im Feld, aber nicht in einer Ecke"):"Höhenklotz liegt nicht im grünen Feld", drin?(ecke?"":"In eine Ecke stellen, dann ist mehr Platz fürs Teil"):"Auf das grüne Feld stellen, nicht auf den Rand oder die Marker");
+      if (kk!=null) add(kk>=1.02?"ok":"warn", kk>=1.02?"Höhenklotz steht (Marker oben)":"Höhenklotz liegt flach?", kk>=1.02?"":"Hochkant hinstellen, 40 mm hoch, Marker nach oben");
+    }
+  }
+  let ls="ok", lt="Licht gut", lh="";
+  if (r.glare>0.01){ ls="bad"; lt="Spiegelung auf der Platte"; lh="Lampe anders stellen oder Handy leicht verschieben"; }
+  else if (r.bright!=null && r.bright<70){ ls="bad"; lt="Zu dunkel"; lh="Mehr Licht von oben"; }
+  else if ((r.hardShadow||0)>0.10){ ls="bad"; lt="Harter Schatten im Feld"; lh="Licht von oben, nicht mit dem Rücken zum Licht"; }
+  else if ((r.hardShadow||0)>0.04 || (r.shade||1)>1.45){ ls="warn"; lt="Licht etwas ungleichmäßig"; lh="Licht weicher oder mehr von oben"; }
+  add(ls,lt,lh);
+  if (!pl.wand){ const kd=pl.size===150?S.prefs.kal150Dat:S.prefs.kalDat, alt=kalFaellig();
+    add(kd?(alt?"warn":"ok"):"warn", kd?(alt?"Kalibrierung "+alt+" Tage alt":"Kalibriert"):"Platte noch nicht kalibriert", kd&&!alt?"":"Einstellungen → Kalibrierung mit der Messkarte"); }
+  return it;
+}
+function setupCheck(r,t){
+  const it=setupItems(r), bad=it.filter(x=>x.st==="bad").length, warn=it.filter(x=>x.st==="warn").length;
+  const L=$("suList"); L.innerHTML=""; for (const x of it){ const d=document.createElement("div"); d.className="su "+x.st; d.innerHTML="<i></i>"; const b=document.createElement("b"); b.textContent=x.txt; d.appendChild(b); if (x.tip&&x.st!=="ok"){ const sm=document.createElement("small"); sm.textContent=x.tip; d.appendChild(sm); } L.appendChild(d); }
+  if (bad){ S.setupOkSince=0; if (S.setupDone){ S.setupDone=false; } $("suOk").hidden=true; const b1=it.find(x=>x.st==="bad"); $("hintT").textContent="Einrichten: "+b1.txt; $("hintS").textContent=b1.tip||"";
+    if (b1.txt!==S.suCand){ S.suCand=b1.txt; S.suCandT=t; } else if (t-S.suCandT>1200 && t-(S.suSaidT||0)>8000){ S.suSaidT=t; say(b1.txt+". "+(b1.tip||"")); } return; }
+  if (!S.setupOkSince) S.setupOkSince=t;
+  if (t-S.setupOkSince<1500){ $("hintT").textContent="Einrichtung passt – kurz ruhig halten"; return; }
+  $("suOk").hidden=false; $("suOkT").textContent=warn?"✓ Richtig eingerichtet ("+warn+" Hinweis"+(warn>1?"e":"")+")":"✓ Alles richtig eingerichtet";
+  $("hintT").textContent=warn?"Eingerichtet – Hinweise beachten":"Alles richtig eingerichtet"; $("hintS").textContent="";
+  if (!S.setupDone){ S.setupDone=true; readySignal(); beep(); say(warn?"Richtig eingerichtet. "+warn+" Hinweis"+(warn>1?"e":""):"Alles richtig eingerichtet",true); }
+}
+function setupEnde(){ S.setup=false; S.setupDone=false; S.setupOkSince=0; $("setupBox").hidden=true; S.armed=true; S.okSince=0; toast("Einrichtung fertig – jetzt Teil auflegen und fotografieren",2600); }
+$("suStart").onclick=()=>{ S.quick=false; S.setup=true; S.setupH={}; S.setupDone=false; S.setupOkSince=0; $("go").onclick(); };
+$("suDone").onclick=setupEnde; $("suOkBtn").onclick=setupEnde;
+window.__mpk={setupItems,sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
 </html>
