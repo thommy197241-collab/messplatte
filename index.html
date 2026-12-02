@@ -152,6 +152,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
 #macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}
 #ampel{display:flex;gap:12px;justify-content:center;font-size:12px;margin:2px 0 4px;color:#fff;text-shadow:0 1px 2px #000}#ampel .amp i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#666}#ampel .ok i{background:var(--ok)}#ampel .warn i{background:var(--warn)}#ampel .bad i{background:var(--bad)}#vidbtn.on,#sprGal.on{background:var(--bad);color:#fff}
+.sbl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}.sbl input,.sbrow input,.sbrow select{background:#1a2420;color:var(--fg,#eef3ef);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px}.sbrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.sbrow select{flex:0 0 auto}.sbrow .sbfrei{flex:1 1 60px;min-width:0}.sbrow .sbmm{flex:1 1 70px;min-width:0;width:80px}
 </style>
 </head>
 <body>
@@ -183,6 +184,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </div>
 
+<section id="sbSheet" class="sheet" hidden style="z-index:39">
+  <header><h2>Steckbrief <small id="sbPart" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn primary" id="sbOk">Fertig</button></header>
+  <div class="scroll">
+  <p style="color:var(--muted);margin:0 0 10px">Angaben zum Ersatzteil. Bleiben auf dem iPhone und kommen ins Paket (zustand.json) für den Mac.</p>
+  <label class="sbl">Gerät / Maschine<input type="text" id="sbGeraet" autocomplete="off"></label>
+  <label class="sbl">Hersteller<input type="text" id="sbHersteller" autocomplete="off"></label>
+  <label class="sbl">Teilenummer<input type="text" id="sbNr" autocomplete="off"></label>
+  <label class="sbl">Einbauort<input type="text" id="sbEinbau" autocomplete="off"></label>
+  <h3 style="margin:14px 0 4px;font-size:16px">Schieblehre</h3>
+  <p style="color:var(--muted);margin:0 0 8px;font-size:14px">Mit der Schieblehre gemessene Maße. Der Mac richtet die Kontur danach aus.</p>
+  <div id="sbList"></div>
+  <button class="btn" id="sbAdd">+ Maß</button>
+  </div>
+</section>
 <section id="fcheck" class="sheet" hidden style="z-index:39">
   <header><h2>Fehlteil-Check</h2><button class="btn" id="fcClose">Zurück</button></header>
   <div class="scroll">
@@ -196,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="gallery" class="sheet" hidden>
   <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
   <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="sbGal">Steckbrief &amp; Schieblehre</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
   <div class="scroll" id="galList"></div>
   <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
 </section>
@@ -223,7 +238,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.6</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.7</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -231,7 +246,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.6</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.7</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1224,7 +1239,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.6";
+const APP_VER="3.7";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -3107,7 +3122,7 @@ function macSollRow(L){
   r.appendChild(b); L.appendChild(r);
 }
 function macZustand(){ const part=S.prefs.part||"", ob=macObj(part), views=new Set(S.photos.map(p=>p.view));
-  return {notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
+  return {...sbZustand(part), notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
 function bildInfo(b){ return M.base?{datei:"messung/"+b+"_draufsicht.jpg", x0:M.x0||0, y0:M.y0||0, scale:M.scale, platte:M.pl?M.pl.size:null, kal:kalF(), camH:M.camH||null, h_mm:M.h||0, nadir:M.nadir||null, formel:"px=(P-x0)*scale; P=nadir+(Q-nadir)/((camH-h)/camH) wenn camH&&h&&nadir; Q=c+(mm-c)/kal, c=platte/2"}:null; }
 async function statusSenden(){
   const part=(S.prefs.part||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
@@ -3305,7 +3320,39 @@ function quickWeiter(photo){
   photo.saved=true; updThumb(); M.quick=true; openMeasurePlate(photo); }
 function quickWeg(photo){ const i=S.photos.indexOf(photo); if (i>=0){ S.photos.splice(i,1); try{ URL.revokeObjectURL(photo.url); }catch(e){} } updThumb(); }
 $("qmStart").onclick=()=>{ S.quick=true; $("go").onclick(); };
-window.__mpk={holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
+
+/* ---- 3.7: Steckbrief + Schieblehre (fürs Mac-Tool, Ersatzteile) ---- */
+const SB_WAS=["Breite","Tiefe","Höhe","Ø Bohrung","frei"];
+function sbGet(part){ return ((S.prefs.steckbriefe||{})[objKey(part)])||null; }
+function sbSet(part,v){ S.prefs.steckbriefe=S.prefs.steckbriefe||{}; const leer=!v||(!v.geraet&&!v.hersteller&&!v.teilenummer&&!v.einbau&&!(v.schieblehre||[]).length); if (leer) delete S.prefs.steckbriefe[objKey(part)]; else S.prefs.steckbriefe[objKey(part)]=v; savePrefs(); }
+function sbZeile(r){ const d=document.createElement("div"); d.className="sbrow";
+  const sel=document.createElement("select"); SB_WAS.forEach(w=>{ const o=document.createElement("option"); o.value=w; o.textContent=w; sel.appendChild(o); });
+  const frei=document.createElement("input"); frei.type="text"; frei.placeholder="was?"; frei.className="sbfrei";
+  if (r && SB_WAS.indexOf(r.was)<0){ sel.value="frei"; frei.value=r.was||""; } else sel.value=(r&&r.was)||"Breite";
+  frei.hidden=sel.value!=="frei"; sel.onchange=()=>{ frei.hidden=sel.value!=="frei"; if (!frei.hidden) frei.focus(); };
+  const mm=document.createElement("input"); mm.type="text"; mm.inputMode="decimal"; mm.placeholder="mm"; mm.className="sbmm"; if (r&&r.mm!=null) mm.value=String(r.mm).replace(".",",");
+  const x=document.createElement("button"); x.className="btn"; x.textContent="✕"; x.onclick=()=>d.remove();
+  d.append(sel,frei,mm,x); $("sbList").appendChild(d); return d; }
+function sbOeffnen(){ const part=(S.prefs.part||$("partStart").value||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
+  S.sbPart=part; const v=sbGet(part)||{}; $("sbPart").textContent=part;
+  $("sbGeraet").value=v.geraet||""; $("sbHersteller").value=v.hersteller||""; $("sbNr").value=v.teilenummer||""; $("sbEinbau").value=v.einbau||"";
+  $("sbList").innerHTML=""; (v.schieblehre||[]).forEach(r=>sbZeile(r)); if (!(v.schieblehre||[]).length) sbZeile(null);
+  $("sbSheet").hidden=false; }
+function sbLesen(){ const rows=[]; let bad=0;
+  $("sbList").querySelectorAll(".sbrow").forEach(d=>{ const sel=d.querySelector("select"), fr=d.querySelector(".sbfrei"), t=d.querySelector(".sbmm").value.trim().replace(",",".");
+    if (!t) return; const n=parseFloat(t); if (!(n>0)||!isFinite(n)){ bad++; return; }
+    const was=sel.value==="frei"?(fr.value.trim()||"frei"):sel.value; rows.push({was, mm:Math.round(n*1000)/1000}); });
+  return {rows,bad}; }
+function sbSpeichern(){ const part=S.sbPart; if (!part){ $("sbSheet").hidden=true; return; } const {rows,bad}=sbLesen();
+  if (bad){ toast(bad+" Maß"+(bad>1?"e":"")+" ungültig, bitte Zahl in mm eingeben",3000); return; }
+  const v={geraet:$("sbGeraet").value.trim(), hersteller:$("sbHersteller").value.trim(), teilenummer:$("sbNr").value.trim(), einbau:$("sbEinbau").value.trim(), schieblehre:rows};
+  sbSet(part,v); $("sbSheet").hidden=true; const n=(v.geraet||v.hersteller||v.teilenummer||v.einbau)?1:0;
+  toast(n||rows.length?"Steckbrief gespeichert"+(rows.length?", "+rows.length+" Schieblehren-Maß"+(rows.length>1?"e":""):"")+", kommt ins Paket":"Steckbrief leer",2600); }
+function sbZustand(part){ const v=sbGet(part); if (!v) return {};
+  const o={}; const st={geraet:v.geraet||"", hersteller:v.hersteller||"", teilenummer:v.teilenummer||"", einbau:v.einbau||""};
+  if (st.geraet||st.hersteller||st.teilenummer||st.einbau) o.steckbrief=st; if ((v.schieblehre||[]).length) o.schieblehre=v.schieblehre.map(r=>({was:r.was, mm:r.mm})); return o; }
+$("sbGal").onclick=sbOeffnen; $("sbAdd").onclick=()=>{ const d=sbZeile(null); d.querySelector(".sbmm").focus(); }; $("sbOk").onclick=sbSpeichern;
+window.__mpk={sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
 </html>
