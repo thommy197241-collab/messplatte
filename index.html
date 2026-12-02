@@ -228,7 +228,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Höhenklotz ist Pflicht<small>Auto-Auslöser wartet, bis der Klotz erkannt ist</small></span><input type="checkbox" id="klotzReq"></label>
     <label class="row"><span>Wasserwaage ist Pflicht<small>Aus, wenn der Tisch selbst schief steht. Dann zählt nur der Winkel im Bild.</small></span><input type="checkbox" id="levelReq" checked></label>
     <label class="row"><span>Ton beim Auslösen</span><input type="checkbox" id="beep" checked></label>
-    <label class="row"><span>Dreifach-Foto bei „Oben“<small>3 Fotos, beim Messen gemittelt: genauer, 2 s länger</small></span><input type="checkbox" id="dreifach" checked></label>
+    <label class="row"><span>Serienfoto (3 Fotos)<small>Oben, Unterseite, Lange Seite, Enden: 3 Fotos, die App mittelt sie beim Messen, alle 3 gehen mit ins Paket. Genauer, 2 s länger</small></span><input type="checkbox" id="dreifach" checked></label>
+    <label class="row"><span>Schärfe-Check<small>Unscharfe Fotos werden sofort verworfen</small></span><input type="checkbox" id="schaerfeChk" checked></label>
     <label class="row"><span>Sprachansage</span><input type="checkbox" id="sprache" checked></label>
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
@@ -240,7 +241,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.8</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 3.9</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -248,7 +249,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 3.8</small>
+  <small id="verStart" style="color:var(--muted)">Version 3.9</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -869,9 +870,9 @@ function evaluate(r, t){
   }
   // Wasserwaage
   if (S.beta!=null) {
-    const tilt=Math.hypot(S.beta,S.gamma);
-    const st=tilt>4?(P.levelReq?"bad":"warn"):tilt>2.5?"warn":"ok";
-    let h=null; if (st!=="ok") h=Math.abs(S.beta)>Math.abs(S.gamma)?(S.beta>0?"Handy oben etwas absenken":"Handy oben etwas anheben"):(S.gamma>0?"Handy rechts etwas anheben":"Handy rechts etwas absenken");
+    const [bb,gg]=levelBG(), tilt=Math.hypot(bb,gg), wnd=!!(S.res&&S.res.pl&&S.res.pl.wand);
+    const st=tilt>3?(P.levelReq?"bad":"warn"):tilt>2?"warn":"ok";
+    let h=null; if (st!=="ok") h=wnd?"Handy senkrecht vor die Wand halten":Math.abs(bb)>Math.abs(gg)?(bb>0?"Handy oben etwas absenken":"Handy oben etwas anheben"):(gg>0?"Handy rechts etwas anheben":"Handy rechts etwas absenken");
     add("wa","Waage "+tilt.toFixed(1).replace(".",",")+"°",st,h,"Handy waagerecht halten");
   }
   // Auflösung der Kamera
@@ -956,9 +957,9 @@ function renderUI(ev){
   $("shoot").classList.toggle("ready", ev.ok);
   // Wasserwaage
   if (S.beta!=null) {
-    const k=2.2, x=Math.max(-25,Math.min(25,-S.gamma*k)), y=Math.max(-25,Math.min(25,-S.beta*k));
+    const [bb,gg]=levelBG(), k=2.2, x=Math.max(-25,Math.min(25,-gg*k)), y=Math.max(-25,Math.min(25,-bb*k));
     $("bubble").style.transform=`translate(${x}px,${y}px)`;
-    const tilt=Math.hypot(S.beta,S.gamma); $("bubble").style.background = tilt<=2.5?"var(--ok)":tilt<=4?"var(--warn)":"var(--bad)";
+    const tilt=Math.hypot(bb,gg); $("bubble").style.background = tilt<=2?"var(--ok)":tilt<=3?"var(--warn)":"var(--bad)";
     $("lvtxt").textContent=tilt.toFixed(1).replace(".",",")+"°";
   }
 }
@@ -1004,11 +1005,14 @@ async function shoot(auto){
     const vw=vid.videoWidth, vh=vid.videoHeight, c=$("grab"); c.width=vw; c.height=vh;
     const cx=c.getContext("2d",{willReadFrequently:true});
     // 3 Bilder kurz hintereinander, das schärfste behalten
-    let best, extra=[]; if (S.prefs.video){ const fr=await grabVideo(c,cx,vw,vh,2500); best=fr[0]; if (VIEWS[S.view].k==="oben") extra=fr.slice(1).map(x=>x.blob); } else best=await grabBest(c,cx,vw,vh);
+    let best, extra=[]; if (S.prefs.video){ const fr=await grabVideo(c,cx,vw,vh,2500); best=fr[0]; if (SERIE.includes(VIEWS[S.view].k)) extra=fr.slice(1).map(x=>x.blob); } else best=await grabBest(c,cx,vw,vh);
+    // 3.9: Schärfe-Check – unscharfes Foto sofort verwerfen
+    const shq=S.prefs.schaerfe===false?null:await fotoSchaerfe(best.blob), lb=liveBest();
+    if (shq!=null && (shq<25 || (lb && shq<0.6*lb))){ S.armed=true; S.okSince=0; toast("Foto unscharf ("+Math.round(100*shq/(lb||shq))+" % vom Bestwert) – verworfen. Ruhig halten, nochmal.",3000); say("Unscharf. Nochmal, ruhig halten.",true); S.sayHold=performance.now()+3000; S.sharpRej=(S.sharpRej||0)+1; return; }
     $("flash").style.opacity=.8; setTimeout(()=>$("flash").style.opacity=0,90); beep();
-    if (VIEWS[S.view].k==="oben" && S.prefs.dreifach!==false && !S.prefs.video && !S.quick){ // Dreifach-Foto: noch 2 Aufnahmen zum Mitteln
+    if (SERIE.includes(VIEWS[S.view].k) && S.prefs.dreifach!==false && !S.prefs.video && !S.quick){ // Dreifach-Foto: noch 2 Aufnahmen zum Mitteln
       $("hintT").textContent="Ruhig halten – Foto 2 von 3"; say("Ruhig halten",true);
-      for (let j=0;j<2;j++){ await new Promise(r=>setTimeout(r,450)); $("hintT").textContent="Ruhig halten – Foto "+(j+2)+" von 3"; const b2=await grabBest(c,cx,vw,vh); extra.push(b2.blob); beep(); }
+      for (let j=0;j<2;j++){ await new Promise(r=>setTimeout(r,450)); $("hintT").textContent="Ruhig halten – Foto "+(j+2)+" von 3"; const b2=await grabBest(c,cx,vw,vh); const s2=shq==null?null:await fotoSchaerfe(b2.blob); if (s2==null || s2>=0.75*shq) extra.push(b2.blob); else S.serieRej=(S.serieRej||0)+1; beep(); }
     }
     const v=VIEWS[S.view], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
     const nSame=S.photos.filter(p=>p.view===v.k).length+1;
@@ -1108,7 +1112,7 @@ function renderGallery(){
 function delPhoto(p){ URL.revokeObjectURL(p.url); S.photos=S.photos.filter(x=>x!==p); updThumb(); }
 async function sharePhotos(list){
   if (!list.length) return;
-  const files=list.map(p=>new File([p.blob],p.name,{type:"image/jpeg"}));
+  const files=[]; for (const p of list){ files.push(new File([p.blob],p.name,{type:"image/jpeg"})); (p.extra||[]).forEach((b,j)=>files.push(new File([b],serieName(p,j),{type:"image/jpeg"}))); }
   if (navigator.canShare && navigator.canShare({files})) {
     try { await navigator.share({files}); list.forEach(p=>p.saved=true); toast(files.length+" Fotos gesichert"); } catch(e) { if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); }
   } else {
@@ -1138,7 +1142,7 @@ $("go").onclick=async(ev)=>{
   renderViews(); if (S.setup){ toast("Platte, Höhenklotz und Licht einrichten. Die App sagt, wenn alles passt.",3500); say("Einrichtung prüfen. Ganze Platte ins Bild.",true); } else if (S.quick){ toast("Schnell-Messung: Teil auf die Platte, von oben fotografieren",3000); say("Schnell-Messung. Von oben fotografieren.",true); } else { toast(VIEWS[S.view].n+": "+VIEWS[S.view].tip); say(VIEWS[S.view].n+". "+VIEWS[S.view].tip,true); } if (!S.looping){ S.looping=true; requestAnimationFrame(loop); }
 };
 document.addEventListener("visibilitychange",async()=>{ if (!document.hidden && navigator.wakeLock && S.stream) { try { S.wl=await navigator.wakeLock.request("screen"); } catch(e) {} } });
-$("shoot").onclick=()=>shoot(false);
+$("shoot").onclick=()=>{ const t=levelTilt(); if (t!=null && t>4 && S.prefs.levelReq!==false && !S.setup){ toast("Handy "+t.toFixed(1).replace(".",",")+"° schief – erst gerade halten",2200); say("Handy gerade halten",true); return; } shoot(false); };
 $("quitbtn").onclick=()=>{
   const b=$("quitbtn"), un=S.photos.filter(p=>!p.saved).length;
   if (un && !b.dataset.sure){ b.dataset.sure="1"; toast(un+" Fotos noch nicht gesichert. Nochmal ✕ tippen zum Beenden.",3000); setTimeout(()=>delete b.dataset.sure,3500); return; }
@@ -1231,11 +1235,12 @@ $("beep").onchange=e=>{ S.prefs.beep=e.target.checked; savePrefs(); };
 $("readyTone").onchange=e=>{ S.prefs.readyTone=e.target.checked; savePrefs(); };
 $("histClear").onclick=()=>{ if (!confirm("Ganzen Verlauf löschen? Fotos im Archiv und im Scanner-Ordner bleiben.")) return; try{ localStorage.removeItem("mpk-hist"); }catch(e){} renderHist(); toast("Verlauf gelöscht"); };
 $("dreifach").onchange=e=>{ S.prefs.dreifach=e.target.checked; savePrefs(); };
+$("schaerfeChk").onchange=e=>{ S.prefs.schaerfe=e.target.checked; savePrefs(); };
 $("sprache").onchange=e=>setStumm(!e.target.checked);
 $("ablauf").onchange=e=>{ S.prefs.ablauf=e.target.checked; savePrefs(); };
 $("mutebtn").onclick=()=>{ setStumm(!S.prefs.stumm); toast(S.prefs.stumm?"Sprache aus":"Sprache an"); if (!S.prefs.stumm) say("Sprache an",true); };
 $("detbtn").onclick=()=>setDetails(!S.prefs.details);
-setTimeout(()=>{ try{ $("ablauf").checked=S.prefs.ablauf!==false; $("dreifach").checked=S.prefs.dreifach!==false; $("sprache").checked=!S.prefs.stumm; $("mutebtn").textContent=S.prefs.stumm?"🔇":"🔊"; setDetails(!!S.prefs.details); }catch(e){} },0);
+setTimeout(()=>{ try{ $("ablauf").checked=S.prefs.ablauf!==false; $("dreifach").checked=S.prefs.dreifach!==false; $("schaerfeChk").checked=S.prefs.schaerfe!==false; $("sprache").checked=!S.prefs.stumm; $("mutebtn").textContent=S.prefs.stumm?"🔇":"🔊"; setDetails(!!S.prefs.details); }catch(e){} },0);
 $("zoom").oninput=e=>{ S.prefs.zoom=+e.target.value; savePrefs(); $("zoomVal").textContent=(+e.target.value).toFixed(1).replace(".",",")+"×"; if (S.track) S.track.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{}); };
 $("camSel").onchange=async e=>{ S.prefs.cam=e.target.value; savePrefs(); try { await openCam(e.target.value); } catch(er) { toast("Kamera ging nicht: "+er.message); } };
 // Tippen: Fokus auf Punkt (wo unterstützt)
@@ -1244,7 +1249,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="3.8";
+const APP_VER="3.9";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1931,6 +1936,7 @@ async function buildPackage(){
   const files=[], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
   for (const p of S.photos){
     files.push({name:"fotos/"+p.name, data:p.blob});
+    (p.extra||[]).forEach((b,j)=>files.push({name:"fotos/"+serieName(p,j), data:b}));
     if (p.check) files.push({name:"pruefung/"+p.name.replace(/\.[^.]+$/,"")+".txt", data:p.check.items.map(i=>({ok:"OK  ",warn:"WARN",bad:"FEHL"}[i[0]]+" "+i[1])).join("\r\n")});
   }
   // Messungen je Foto (aktuell geöffnetes Foto mit Draufsicht)
@@ -2912,7 +2918,7 @@ function guideCalc(r){
   if (r.fill>0.96) return {k:"ab", typ:"hoch", v:r.fill-0.88, txt:"etwas höher"};
   if (dm>0.015){ const v=Math.abs(r.dv)>Math.abs(r.dh); const neg=v?r.dv>0:r.dh>0;
     return {k:"wi", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:dm, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; }
-  if (S.beta!=null){ const tilt=Math.hypot(S.beta,S.gamma); if (tilt>2.5){ const v=Math.abs(S.beta)>Math.abs(S.gamma); const neg=v?S.beta>0:S.gamma<0;
+  if (S.beta!=null){ const [bb,gg]=levelBG(), tilt=Math.hypot(bb,gg); if (tilt>2){ const v=Math.abs(bb)>Math.abs(gg); const neg=v?bb>0:gg<0;
     return {k:"wa", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:tilt/100, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; } }
   return {k:"ok", typ:"ok", v:0};
 }
@@ -2980,7 +2986,7 @@ function say(t, force){
   SP.last=t; SP.t=now; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=1.05; speechSynthesis.speak(u); }catch(e){}
 }
 function sayGuide(g){ // nur sprechen, wenn der Hinweis 0,8 s stabil ist
-  if (S.setup) return;
+  if (S.setup || performance.now()<(S.sayHold||0)) return;
   const t=g.typ==="ok"?"Passt, ruhig halten":g.typ==="move"?"Handy "+g.txt:g.typ==="kipp"?"Handy "+g.txt:g.txt;
   const now=performance.now(); if (t!==SP.cand){ SP.cand=t; SP.ct=now; return; }
   if (now-SP.ct<800) return;
@@ -3017,7 +3023,7 @@ async function grabBest(c,cx,vw,vh){
     const g=toGray(p2,W,H); let s=0,s2=0,n=0;
     for (let y=1;y<H-1;y+=2) for (let x=1;x<W-1;x+=2){ const j=y*W+x, l=4*g[j]-g[j-1]-g[j+1]-g[j-W]-g[j+W]; s+=l; s2+=l*l; n++; }
     const sh=s2/n-(s/n)**2;
-    if (!best || sh>best.sh) best={sh, blob:await new Promise(res=>c.toBlob(res,"image/jpeg",0.95))};
+    if (!best || sh>best.sh) best={sh, blob:await new Promise(res=>c.toBlob(res,"image/jpeg",1))};
   }
   return best;
 }
@@ -3128,7 +3134,8 @@ function macSollRow(L){
   r.appendChild(b); L.appendChild(r);
 }
 function macZustand(){ const part=S.prefs.part||"", ob=macObj(part), views=new Set(S.photos.map(p=>p.view));
-  return {...sbZustand(part), notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
+  const se={}; S.photos.forEach(p=>{ if (p.extra&&p.extra.length) se["fotos/"+p.name]=p.extra.map((_,j)=>"fotos/"+serieName(p,j)); });
+  return {...sbZustand(part), ...(Object.keys(se).length?{serie:se}:{}), notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
 function bildInfo(b){ return M.base?{datei:"messung/"+b+"_draufsicht.jpg", x0:M.x0||0, y0:M.y0||0, scale:M.scale, platte:M.pl?M.pl.size:null, kal:kalF(), camH:M.camH||null, h_mm:M.h||0, nadir:M.nadir||null, formel:"px=(P-x0)*scale; P=nadir+(Q-nadir)/((camH-h)/camH) wenn camH&&h&&nadir; Q=c+(mm-c)/kal, c=platte/2"}:null; }
 async function statusSenden(){
   const part=(S.prefs.part||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
@@ -3172,7 +3179,7 @@ async function grabVideo(c,cx,vw,vh,dauer){ // Live-Video: dauer ms filmen, die 
     setRing(Math.min(1,(performance.now()-t0)/dauer)); $("hintT").textContent="Video läuft – langsam und ruhig halten";
     await new Promise(r=>setTimeout(r,60));
   }
-  setRing(0); const out=[]; for (const t of top) out.push({sh:t.sc, blob:await new Promise(res=>t.c.toBlob(res,"image/jpeg",0.95))});
+  setRing(0); const out=[]; for (const t of top) out.push({sh:t.sc, blob:await new Promise(res=>t.c.toBlob(res,"image/jpeg",1))});
   S.videoN=n; return out; }
 async function videoDatei(f){ // Video aus der Kamera-App: schärfstes Bild mit Platte suchen
   toast("Video wird durchsucht …",60000); const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.preload="auto"; v.src=URL.createObjectURL(f);
@@ -3188,7 +3195,7 @@ async function videoDatei(f){ // Video aus der Kamera-App: schärfstes Bild mit 
       toast("Video wird durchsucht … "+Math.round(100*t/dur)+" %",60000);
     }
     if (!top.length) throw new Error("In keinem Bild war die Platte zu sehen");
-    const blobs=[]; for (const t of top) blobs.push(await new Promise(res=>t.c.toBlob(res,"image/jpeg",0.95)));
+    const blobs=[]; for (const t of top) blobs.push(await new Promise(res=>t.c.toBlob(res,"image/jpeg",1)));
     const vv=VIEWS[S.view], part=(S.prefs.part||$("partStart").value||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_"), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
     const photo={id:Date.now()+Math.random(), blob:blobs[0], extra:vv.k==="oben"?blobs.slice(1):[], url:URL.createObjectURL(blobs[0]), view:vv.k, viewN:vv.n, name:part+"_"+vv.k+"_"+stamp+".jpg", check:null, w:vw, h:vh, video:true};
     if (!S.session) S.session={id:Date.now(), part:S.prefs.part||"Teil", date:new Date().toISOString()};
@@ -3408,7 +3415,17 @@ function setupCheck(r,t){
 function setupEnde(){ S.setup=false; S.setupDone=false; S.setupOkSince=0; $("setupBox").hidden=true; S.armed=true; S.okSince=0; toast("Einrichtung fertig – jetzt Teil auflegen und fotografieren",2600); }
 $("suStart").onclick=()=>{ S.quick=false; S.setup=true; S.setupH={}; S.setupDone=false; S.setupOkSince=0; $("go").onclick(); };
 $("suDone").onclick=setupEnde; $("suOkBtn").onclick=setupEnde;
-window.__mpk={setupItems,sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
+
+/* ---- 3.9: Genauigkeit beim Foto ---- */
+const SERIE=["oben","unten","seite","enden"];
+function levelBG(){ if (S.beta==null) return null; const w=S.res&&S.res.pl&&S.res.pl.wand; // Messwinkel: Handy steht senkrecht vor der Wand
+  return [w?S.beta-90*Math.sign(S.beta||1):S.beta, S.gamma]; }
+function levelTilt(){ const q=levelBG(); return q?Math.hypot(q[0],q[1]):null; }
+function liveBest(){ const t=performance.now(), h=(S.sharpHist||[]).filter(x=>t-x[0]<4000); return h.length?Math.max(...h.map(x=>x[1])):null; }
+async function fotoSchaerfe(blob){ try{ const img=await createImageBitmap(blob); const k=800/Math.max(img.width,img.height), W=Math.round(img.width*k), H=Math.round(img.height*k);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,W,H); const r=analyze(toGray(x,W,H),W,H,{rgba:toGray.rgba}); return r.sharp!=null?r.sharp:null; }catch(e){ return null; } }
+function serieName(p,j){ return p.name.replace(/(\.[^.]+)$/,"_serie"+(j+2)+".jpg"); }
+window.__mpk={levelTilt,fotoSchaerfe,setupItems,sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
 </body>
 </html>
