@@ -150,7 +150,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
-#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}.druckS{display:grid;grid-template-columns:14px 1fr;column-gap:8px;align-items:start;white-space:pre-line}.druckS i{width:12px;height:12px;border-radius:50%;margin-top:4px}.druckL summary{color:var(--muted);font-size:13px;padding:4px 0}.druckL .druckS{padding:5px 0;border-top:1px solid var(--line)}
+body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;font-weight:600}.firmaH{color:var(--warn);font-size:13px}#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}.druckS{display:grid;grid-template-columns:14px 1fr;column-gap:8px;align-items:start;white-space:pre-line}.druckS i{width:12px;height:12px;border-radius:50%;margin-top:4px}.druckL summary{color:var(--muted);font-size:13px;padding:4px 0}.druckL .druckS{padding:5px 0;border-top:1px solid var(--line)}
 #ampel{display:flex;gap:12px;justify-content:center;font-size:12px;margin:2px 0 4px;color:#fff;text-shadow:0 1px 2px #000}#ampel .amp i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#666}#ampel .ok i{background:var(--ok)}#ampel .warn i{background:var(--warn)}#ampel .bad i{background:var(--bad)}#vidbtn.on,#sprGal.on{background:var(--bad);color:#fff}
 .sbl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}.sbl input,.sbrow input,.sbrow select{background:#1a2420;color:var(--fg,#eef3ef);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px}.sbrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.sbrow select{flex:0 0 auto}.sbrow .sbfrei{flex:1 1 60px;min-width:0}.sbrow .sbmm{flex:1 1 70px;min-width:0;width:80px}
 #setupBox{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 92px);background:rgba(13,20,17,.88);border:1px solid var(--line);border-radius:14px;padding:10px 12px;z-index:5;max-height:60vh;overflow:auto}#setupBox .suHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#setupBox .suHead .btn{min-height:32px;padding:2px 12px;font-size:14px}.su{display:grid;grid-template-columns:16px 1fr;column-gap:8px;margin:5px 0;font-size:15px}.su i{width:12px;height:12px;border-radius:50%;margin-top:4px;background:#666}.su.ok i{background:var(--ok)}.su.warn i{background:var(--warn)}.su.bad i{background:var(--bad)}.su b{font-weight:500}.su small{grid-column:2;color:var(--muted);font-size:13px}#suOk{margin-top:8px;padding:10px;border-radius:12px;background:rgba(47,210,122,.18);border:2px solid var(--ok);display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:center}#suOk[hidden]{display:none}#suOk b{font-size:19px;color:var(--ok)}
@@ -227,9 +227,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="gallery" class="sheet" hidden>
   <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
   <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="sbGal">Steckbrief &amp; Schieblehre</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn mehr" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="sbGal">Steckbrief &amp; Schieblehre</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
   <div class="scroll" id="galList"></div>
-  <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
+  <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn" id="galShare">Fotos einzeln</button><button class="btn primary" id="galPkg">Paket an Mac</button></div>
 </section>
 
 <section id="settings" class="sheet" hidden>
@@ -294,7 +294,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 4.2</small>
+  <small id="verStart" style="color:var(--muted)">Version 4.3</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -307,16 +307,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <p id="zoomTip"></p>
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="suStart">✓ Einrichtung prüfen <small style="color:var(--muted)">Platte, Marker, Höhenklotz, Licht</small></button>
-  <button class="btn" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
+  <button class="btn mehr" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
   <button class="btn" id="nbStart">🏺 Nachbau <small style="color:var(--muted)">Vase, Lampe usw. ohne Platte, App prüft jedes Foto</small></button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
-  <button class="btn" id="refStart">Ohne Platte messen</button>
+  <button class="btn mehr" id="refStart">Ohne Platte messen</button>
   <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
+  <label class="row" style="margin:4px 0"><span>Nur Scannen<small>Messen, Halter, 3D-Druck, Zeichnung und Archiv macht der Mac. Aus = alles zeigen</small></span><input type="checkbox" id="nurScan"></label>
   <div id="macBox" hidden></div>
   <button class="btn" id="macLoad">Mac-Stand laden</button>
   <button class="btn" id="fcStart">Fehlteil-Check Schattenbrett</button>
-  <button class="btn" id="archStart">Teile-Archiv</button>
-  <button class="btn" id="vlStart">Halter-Vorlagen</button>
+  <button class="btn mehr" id="archStart">Teile-Archiv</button>
+  <button class="btn mehr" id="vlStart">Halter-Vorlagen</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center">Letzte Teile<button class="btn" id="histClear" style="min-height:30px;padding:2px 10px;font-size:13px">Verlauf löschen</button></h3><div id="hist"></div></div>
@@ -1148,7 +1149,7 @@ function renderGallery(){
     const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=()=>sharePhotos([p]);
     const rp=document.createElement("button"); rp.className="btn"; rp.textContent="Nochmal"; rp.onclick=()=>{ delPhoto(p); S.view=Math.max(0,VIEWS.findIndex(x=>x.k===p.view)); S.armed=true; $("gallery").hidden=true; renderViews(); toast(p.viewN+" nochmal aufnehmen"); };
     const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ delPhoto(p); renderGallery(); };
-    const ms=document.createElement("button"); ms.className="btn"; ms.textContent="Messen"; ms.onclick=()=>{ p.ref ? openMeasureRef(p) : openMeasurePlate(p); };
+    const ms=document.createElement("button"); ms.className="btn"; ms.className="btn mehr"; ms.textContent="Messen"; ms.onclick=()=>{ p.ref ? openMeasureRef(p) : openMeasurePlate(p); };
     if (p.view==="einbauort") ms.hidden=rp.hidden=true;
     a.append(ms,sh,rp,dl); r.appendChild(a);
     const nm=document.createElement("div"); nm.style.cssText="font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all"; nm.textContent=p.name; r.appendChild(nm);
@@ -1204,7 +1205,7 @@ $("autobtn").onclick=()=>{ S.auto=!S.auto; $("autobtn").classList.toggle("on",S.
 $("thumbbtn").onclick=()=>{ renderGallery(); $("gallery").hidden=false; };
 $("galClose").onclick=()=>{ $("gallery").hidden=true; };
 $("galShare").onclick=()=>sharePhotos(S.photos);
-$("savebtn").onclick=()=>{ const un=S.photos.filter(p=>!p.saved); sharePhotos(un.length?un:S.photos); };
+$("savebtn").onclick=()=>{ if (nurScan()) return paketAnMac(); const un=S.photos.filter(p=>!p.saved); sharePhotos(un.length?un:S.photos); };
 $("galClear").onclick=()=>{
   const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
   S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
@@ -1295,7 +1296,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.2";
+const APP_VER="4.3";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -3055,7 +3056,7 @@ function nextView(v){ // nach einem Foto: nächste Ansicht oder fertig
   return "weiter";
 }
 function ablaufFertig(){
-  say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. Jetzt sichern oder messen.",4000);
+  say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. "+(nurScan()?"Jetzt „Paket an Mac“ tippen.":"Jetzt sichern oder messen."),4000);
   S.auto=false; $("autobtn").classList.remove("on"); renderGallery(); $("gallery").hidden=false;
 }
 /* ---- 3.0: Dreifach-Foto ---- */
@@ -3174,6 +3175,13 @@ function druckListe(el,m){
   el.appendChild(det);
 }
 /* ---- 3.2: Kopplung mit dem Mac (nur über iCloud/Scanner, nichts online) ---- */
+function macAlter(m){ const t=+new Date((m&&m.erstellt)||0); return t?Math.floor((Date.now()-t)/864e5):0; }
+function nurScan(){ return S.prefs.nurScan!==false; }
+function nurScanSetzen(){ document.body.classList.toggle("nurScan",nurScan()); const c=$("nurScan"); if (c) c.checked=nurScan(); }
+async function paketAnMac(){ if (!S.photos.length){ toast("Noch keine Fotos"); return; }
+  const o=macObj(S.prefs.part); if (o&&o.firma) toast("Firmenteil: im Teilen-Menü AirDrop an den Mac wählen, nicht iCloud Drive.",4500);
+  toast("Paket wird gepackt …",1500); const pk=await buildPackage(); const ok=await shareFiles([new File([pk.zip],pk.fileName,{type:"application/zip"})],"Paket");
+  if (ok){ S.photos.forEach(p=>p.saved=true); updThumb(); if (!$("gallery").hidden) renderGallery(); } }
 function macLaden(){ try{ return JSON.parse(localStorage.getItem("mpk-mac")||"null"); }catch(e){ return null; } }
 function objKey(t){ return String(t||"").normalize("NFC").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_").toLowerCase(); }
 function macObj(name){ const m=macLaden(); if (!m||!m.objekte) return null; const k=objKey(name); return k? m.objekte.find(o=>objKey(o.name)===k)||null : null; }
@@ -3183,9 +3191,12 @@ function notizSet(part,t){ S.prefs.notizen=S.prefs.notizen||{}; if (t) S.prefs.n
 const VIEWK={oben:"oben",seite:"seite",enden:"enden",detail:"detail",unten:"unten"};
 function macBox(){
   const el=$("macBox"); if (!el) return; const m=macLaden(); el.innerHTML="";
-  if (!m){ el.hidden=true; return; } el.hidden=false;
+  if (!m){ el.hidden=true; $("macLoad").textContent="Mac-Stand laden"; return; } el.hidden=false;
   const part=$("partStart").value.trim(), o=macObj(part), offen=macOffen();
   const h=document.createElement("div"); h.className="macH"; h.textContent="Mac-Stand vom "+new Date(m.erstellt||Date.now()).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+(m.objekte||[]).length+" Objekte"; el.appendChild(h);
+  const alt=macAlter(m); $("macLoad").textContent=alt>=1?"Mac-Stand neu laden (⚠ "+alt+" Tag"+(alt>1?"e":"")+" alt)":"Mac-Stand neu laden";
+  if (alt>=1){ h.classList.add("macAlt"); h.textContent+=" · älter als "+alt+" Tag"+(alt>1?"e":"")+", bitte neu laden"; }
+  if (o&&o.firma){ const f=document.createElement("div"); f.className="firmaH"; f.textContent="🏭 Firmenteil: Paket per AirDrop direkt an den Mac schicken, nicht in iCloud Drive sichern."; el.appendChild(f); }
   if (o){ const d=document.createElement("div"); d.textContent="„"+o.name+"“: "+(o.status||"–")+((o.soll||[]).length?" · "+o.soll.length+" Sollmaße":"")+(o.notiz?" · Notiz: "+o.notiz:""); el.appendChild(d); if (o.druck) el.appendChild(druckEl(o,false)); }
   offen.filter(x=>!part||objKey(x.o.name)===objKey(part)||!o).slice(0,6).forEach(({o:ob,n})=>{
     const b=document.createElement("button"); b.className="btn macW"; b.textContent="Mac wünscht: "+ob.name+" · "+(((VIEWS.find(v=>v.k===(VIEWK[n.ansicht]||n.ansicht))||{}).n)||(n.ansicht==="einbauort"?"Einbauort":n.ansicht||"Foto"))+" neu"+(n.hinweis?" – "+n.hinweis:"");
@@ -3233,6 +3244,11 @@ $("einFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (!f)
 $("notizGal").onclick=()=>{ const part=(S.prefs.part||$("partStart").value||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
   const t=prompt("Notiz zu „"+part+"“ (Einbauort, Anlage, Besonderheiten). Leer = löschen.", notizGet(part)); if (t===null) return; notizSet(part,t.trim()); toast(t.trim()?"Notiz gespeichert, kommt ins Paket":"Notiz gelöscht"); };
 $("statusGal").onclick=statusSenden;
+$("galPkg").onclick=paketAnMac;
+$("nurScan").onchange=e=>{ S.prefs.nurScan=e.target.checked; savePrefs(); nurScanSetzen(); toast(e.target.checked?"Nur Scannen: Mac-Werkzeuge ausgeblendet":"Alle Werkzeuge sichtbar"); };
+nurScanSetzen();
+// Start: Hinweis, wenn der Mac-Stand alt ist
+setTimeout(()=>{ try{ const m=macLaden(), a=macAlter(m); if (m&&a>=3) toast("Mac-Stand ist "+a+" Tage alt. Unten „Mac-Stand neu laden“ tippen.",4000); }catch(e){} },1200);
 setTimeout(()=>{ try{ macBox(); }catch(e){} },300);
 /* ---- 3.3: Messwinkel (senkrechte Wand, Marker 21-24) ---- */
 function wandTiefe(view){ // Teiltiefe senkrecht zur Wand aus der Draufsicht: Lange Seite -> kurze Seite, Enden -> lange Seite
