@@ -120,9 +120,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .mbar input[type=number]{width:74px}
 #mRefHint{flex-basis:100%;color:var(--muted);font-size:13px}
 #mwrap{flex:1;position:relative;min-height:140px;border-radius:10px;overflow:hidden;background:#000}
+#mToolBar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}#mToolBar::-webkit-scrollbar{display:none}#mToolBar .btn{flex:0 0 auto}
+#meas .foot{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#meas .foot::-webkit-scrollbar{display:none}#meas .foot .btn{flex:0 0 auto;min-height:40px;padding:6px 12px}
+#mHeightRow{font-size:13px;margin-bottom:6px}#mHeightRow input{min-height:32px;padding:4px 8px}
+.mfl{position:absolute;right:8px;z-index:3;min-height:40px;min-width:44px;padding:4px 10px;font-size:18px;background:rgba(0,0,0,.6);border:1px solid #fff6;border-radius:10px;color:#fff}
+#mVoll{top:8px}#mText{top:56px;font-size:15px}#mText.on{background:#2fd27a;color:#000}
+#meas.voll{padding:0}#meas.voll header,#meas.voll .mbar,#meas.voll #mList,#meas.voll .foot{display:none}#meas.voll #mwrap{border-radius:0}#meas.voll #mVoll{top:calc(env(safe-area-inset-top,0px) + 8px)}#meas.voll #mText{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff;pointer-events:none;left:10px;top:10px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
-#mList{flex-shrink:0;max-height:24vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+#mList{flex-shrink:0;max-height:18vh;overflow-y:auto;font-size:14px;margin-top:8px;display:flex;flex-direction:column;gap:4px}
 #mList .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 #mList .mrow.cmp{color:#5ee8ff}
 #mList .mrow.avg{color:#b9f27c}
@@ -147,14 +153,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #stage.einfach #shoot{width:60px;height:60px}
 #stage.einfach #bar .btn{min-height:38px;padding:4px 10px;font-size:14px}
 #stage.einfach #detbtn,#stage.einfach #mutebtn,#stage.einfach #quitbtn{min-height:32px;padding:2px 8px;font-size:13px}
-/* 4.6 Ruhige Ansicht (Details aus): nur ein großer Hinweis + Auslöser, Fotozähler, Speichern, ✕ */
-#stage.einfach #level,#stage.einfach #viewsel,#stage.einfach #ampel,#stage.einfach #chips,#stage.einfach #autobtn,#stage.einfach #vidbtn,#stage.einfach #setbtn{display:none!important}
-#stage.einfach #top{background:none;justify-content:flex-end;pointer-events:none}
-#stage.einfach #top .btn{pointer-events:auto}
-#stage.einfach #hint{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 17vh);text-align:center;pointer-events:none}
-#stage.einfach #hint b{display:inline-block;font-size:25px;line-height:1.2;font-weight:700;background:rgba(0,0,0,.55);padding:10px 18px;border-radius:16px;text-shadow:0 1px 3px #000;max-width:100%}
-#stage.einfach #hint b:empty{display:none}
-#stage.einfach #bottom{background:none}
 #detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
@@ -375,7 +373,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="mbar" id="cmpBar" hidden><span>Soll (Original):</span><select id="cmpSel"></select><button class="btn primary" id="cmpGo">Vergleichen</button><button class="btn" id="cmpX">✕</button></div>
   <div class="mbar" id="mHeightRow" hidden><label>Höhe der Messpunkte <input type="number" id="mH" value="0" min="0" step="0.5" inputmode="decimal"> mm</label><small id="mCamH" style="color:var(--muted)"></small></div>
-  <div id="mwrap"><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
+  <div id="mwrap"><button class="mfl" id="mVoll" title="Vollbild: nur die Platte">⛶</button><button class="mfl" id="mText" title="Beschriftungen ein/aus">Aa</button><canvas id="mcv"></canvas><canvas id="loupe" width="240" height="240" hidden></canvas></div>
   <div id="mList"></div>
   <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mBild">Maßbild</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button><button class="btn" id="m3mf">3MF</button><button class="btn" id="mZg">Zeichnung</button></div>
 </section>
@@ -1518,7 +1516,7 @@ function drawM(){
   mctx.drawImage(M.base, M.panX, M.panY, M.base.width*M.zoom, M.base.height*M.zoom);
   const col="#ffd23f", col2="#2fd27a";
   const dot=(p,c)=>{ const s=toScr(p); mctx.beginPath(); mctx.arc(s[0],s[1],7,0,7); mctx.fillStyle="rgba(0,0,0,.5)"; mctx.fill(); mctx.lineWidth=2.5; mctx.strokeStyle=c; mctx.stroke(); mctx.beginPath(); mctx.arc(s[0],s[1],1.5,0,7); mctx.fillStyle=c; mctx.fill(); };
-  const label=(s,t)=>{ mctx.font="600 14px -apple-system,sans-serif"; const tw=mctx.measureText(t).width; mctx.fillStyle="rgba(0,0,0,.75)"; mctx.fillRect(s[0]-tw/2-6,s[1]-24,tw+12,20); mctx.fillStyle="#fff"; mctx.textAlign="center"; mctx.fillText(t,s[0],s[1]-9); mctx.textAlign="start"; };
+  const label=(s,t)=>{ if (M.ohneText) return; mctx.font="600 14px -apple-system,sans-serif"; const tw=mctx.measureText(t).width; mctx.fillStyle="rgba(0,0,0,.75)"; mctx.fillRect(s[0]-tw/2-6,s[1]-24,tw+12,20); mctx.fillStyle="#fff"; mctx.textAlign="center"; mctx.fillText(t,s[0],s[1]-9); mctx.textAlign="start"; };
   // Umriss
   const path=(pts,c,wid)=>{ if(!pts||pts.length<2) return; mctx.beginPath(); pts.forEach((p,i)=>{ const s=toScr(p); i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1]); }); mctx.closePath(); mctx.strokeStyle=c; mctx.lineWidth=wid; mctx.stroke(); };
   if (M.cmp && M.cmp.pts){ mctx.setLineDash([6,4]); path(M.cmp.pts,"#5ee8ff",2.5); mctx.setLineDash([]); }
@@ -2257,10 +2255,15 @@ $("mUndo").onclick=()=>{ if (M.tool==="edit" && M.ustack && M.ustack.length){ co
   if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; } saveMeas(); drawM(); updMeasList(); };
 $("mOutline").onclick=()=>{ if (!M.base) return; toast("Umriss wird gesucht …",1200); setTimeout(autoOutline,50); };
 $("mFit").onclick=()=>{ if (!M.base) return; fitView(); drawM(); };
+function mVollSetzen(on){ $("meas").classList.toggle("voll",on); $("mVoll").textContent=on?"✕":"⛶"; requestAnimationFrame(()=>{ sizeM(); if (M.base){ fitView(); drawM(); } }); }
+$("mVoll").onclick=()=>mVollSetzen(!$("meas").classList.contains("voll"));
+$("mText").onclick=()=>{ M.ohneText=!M.ohneText; $("mText").classList.toggle("on",!M.ohneText); drawM(); toast(M.ohneText?"Beschriftungen aus":"Beschriftungen an",1000); };
+$("mText").classList.add("on");
+try { new ResizeObserver(()=>{ if ($("meas").hidden||!M.base) return; sizeM(); fitView(); drawM(); }).observe($("mwrap")); } catch(e){}
 $("mH").oninput=e=>{ M.h=Math.max(0,+e.target.value||0); saveMeas(); drawM(); updMeasList(); };
 $("mCAD").onclick=exportCAD;
 $("mPkg").onclick=exportPackage;
-$("measDone").onclick=()=>{ $("meas").hidden=true; lp.hidden=true; if (M.quick){ const ph=M.photo; M.quick=false; M.photo=null; quickWeg(ph); S.armed=true; S.okSince=0; if (!S.stream){ $("start").hidden=false; } else toast("Nächstes Teil auf die Platte legen",2200); return; } if (S.photos.length){ renderGallery(); $("gallery").hidden=false; } };
+$("measDone").onclick=()=>{ $("meas").classList.remove("voll"); $("mVoll").textContent="⛶"; $("meas").hidden=true; lp.hidden=true; if (M.quick){ const ph=M.photo; M.quick=false; M.photo=null; quickWeg(ph); S.armed=true; S.okSince=0; if (!S.stream){ $("start").hidden=false; } else toast("Nächstes Teil auf die Platte legen",2200); return; } if (S.photos.length){ renderGallery(); $("gallery").hidden=false; } };
 $("refSel").onchange=e=>{ M.ref=e.target.value; M.pending=[]; $("mRefOk").disabled=true; setRefHint(); drawM(); };
 $("mRefOk").onclick=finishRef;
 $("mRefReset").onclick=()=>{ M.pending=[]; $("mRefOk").disabled=true; drawM(); };
