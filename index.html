@@ -153,6 +153,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #stage.einfach #shoot{width:60px;height:60px}
 #stage.einfach #bar .btn{min-height:38px;padding:4px 10px;font-size:14px}
 #stage.einfach #detbtn,#stage.einfach #mutebtn,#stage.einfach #quitbtn{min-height:32px;padding:2px 8px;font-size:13px}
+/* 4.6 Ruhige Ansicht (Details aus): nur ein großer Hinweis + Auslöser, Fotozähler, Speichern, ✕ */
+#stage.einfach #level,#stage.einfach #viewsel,#stage.einfach #ampel,#stage.einfach #chips,#stage.einfach #autobtn,#stage.einfach #vidbtn,#stage.einfach #setbtn{display:none!important}
+#stage.einfach #top{background:none;justify-content:flex-end;pointer-events:none}
+#stage.einfach #top .btn{pointer-events:auto}
+#stage.einfach #hint{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 17vh);text-align:center;pointer-events:none}
+#stage.einfach #hint b{display:inline-block;font-size:25px;line-height:1.2;font-weight:700;background:rgba(0,0,0,.55);padding:10px 18px;border-radius:16px;text-shadow:0 1px 3px #000;max-width:100%}
+#stage.einfach #hint b:empty{display:none}
+#stage.einfach #bottom{background:none}
 #detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
@@ -269,7 +277,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Beschädigte Ecke Messplatte 250<small>Dieser Marker wird bei Prüfung, Einrichtungs-Check und Auswertung weggelassen.</small></span><select id="setBadMk"><option value="0">keine</option><option value="10">Marker 10 (oben links)</option><option value="11">Marker 11 (oben rechts)</option><option value="12">Marker 12 (unten rechts)</option><option value="13">Marker 13 (unten links)</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.6</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.7</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -312,7 +320,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 4.6</small>
+  <small id="verStart" style="color:var(--muted)">Version 4.7</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1348,7 +1356,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.6";
+const APP_VER="4.7";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
