@@ -150,11 +150,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
-body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;font-weight:600}.firmaH{color:var(--warn);font-size:13px}#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}.druckS{display:grid;grid-template-columns:14px 1fr;column-gap:8px;align-items:start;white-space:pre-line}.druckS i{width:12px;height:12px;border-radius:50%;margin-top:4px}.druckL summary{color:var(--muted);font-size:13px;padding:4px 0}.druckL .druckS{padding:5px 0;border-top:1px solid var(--line)}
+#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{white-space:normal}#macBox .macMk{display:flex;gap:8px;align-items:center}#macBox .macMk canvas{width:110px;border-radius:8px;border:1px solid var(--line)}#macBox .maRow{display:flex;gap:8px;align-items:center}#macBox .maRow span{flex:1}#macBox .maRow input{width:86px;background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:16px;color:inherit}#macBox select{background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:15px;color:inherit}#macBox .macPv{width:72px;height:72px;object-fit:contain;background:#0b120f;border-radius:8px;border:1px solid var(--line)}
+#macPip{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 96px);width:120px;border:2px solid #ff4f4f;border-radius:10px;z-index:6;background:#000}#macPip[hidden]{display:none}
+.hrow img.hpv{float:right;width:44px;height:44px;object-fit:contain;margin-left:6px;border-radius:6px;background:#0b120f}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}.druckS{display:grid;grid-template-columns:14px 1fr;column-gap:8px;align-items:start;white-space:pre-line}.druckS i{width:12px;height:12px;border-radius:50%;margin-top:4px}.druckL summary{color:var(--muted);font-size:13px;padding:4px 0}.druckL .druckS{padding:5px 0;border-top:1px solid var(--line)}
 #ampel{display:flex;gap:12px;justify-content:center;font-size:12px;margin:2px 0 4px;color:#fff;text-shadow:0 1px 2px #000}#ampel .amp i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#666}#ampel .ok i{background:var(--ok)}#ampel .warn i{background:var(--warn)}#ampel .bad i{background:var(--bad)}#vidbtn.on,#sprGal.on{background:var(--bad);color:#fff}
 .sbl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}.sbl input,.sbrow input,.sbrow select{background:#1a2420;color:var(--fg,#eef3ef);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px}.sbrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.sbrow select{flex:0 0 auto}.sbrow .sbfrei{flex:1 1 60px;min-width:0}.sbrow .sbmm{flex:1 1 70px;min-width:0;width:80px}
 #setupBox{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 92px);background:rgba(13,20,17,.88);border:1px solid var(--line);border-radius:14px;padding:10px 12px;z-index:5;max-height:60vh;overflow:auto}#setupBox .suHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#setupBox .suHead .btn{min-height:32px;padding:2px 12px;font-size:14px}.su{display:grid;grid-template-columns:16px 1fr;column-gap:8px;margin:5px 0;font-size:15px}.su i{width:12px;height:12px;border-radius:50%;margin-top:4px;background:#666}.su.ok i{background:var(--ok)}.su.warn i{background:var(--warn)}.su.bad i{background:var(--bad)}.su b{font-weight:500}.su small{grid-column:2;color:var(--muted);font-size:13px}#suOk{margin-top:8px;padding:10px;border-radius:12px;background:rgba(47,210,122,.18);border:2px solid var(--ok);display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:center}#suOk[hidden]{display:none}#suOk b{font-size:19px;color:var(--ok)}
 #nb{position:fixed;inset:0;background:#000;z-index:50;overflow:hidden}#nb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#nbOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#nbGhost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.33;pointer-events:none}#nbGhost[hidden]{display:none}
+#nb3d{position:absolute;inset:0;background:rgba(8,12,10,.96);z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}#nb3d[hidden]{display:none}#nb3d canvas{width:300px;height:380px;max-width:100%;background:#16201b;border-radius:14px}#nb3d .r{display:flex;gap:10px}
+#nbTop .nbRow .btn.on{background:var(--ok,#2fd27a);color:#000}
+#pkList .mrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}#pkList .mrow span{flex:1}
 #nbTop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:linear-gradient(#000c,#0000);display:flex;flex-direction:column;gap:4px}
 #nbTop .nbRow{display:flex;align-items:center;gap:10px}#nbTop .nbRow .btn{min-height:36px;padding:2px 12px}#nbStep{font-size:20px}#nbCnt{margin-left:auto;color:var(--muted)}#nbTip{color:#dfe;font-size:14px}
 #nbSteps{display:flex;gap:6px;flex-wrap:wrap}#nbSteps button{border:1px solid var(--line);background:#0008;color:#fff;border-radius:14px;padding:3px 9px;font-size:13px}#nbSteps button.done{border-color:var(--ok);color:var(--ok)}#nbSteps button.cur{background:#fff2;border-color:#fff}
@@ -174,6 +180,7 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
 <div id="stage">
   <video id="vid" playsinline muted autoplay></video>
   <canvas id="ov"></canvas>
+  <canvas id="macPip" hidden title="Diese Stelle wünscht der Mac neu (antippen = ausblenden)"></canvas>
   <div id="flash"></div>
   <div id="top">
     <div id="hint"><b id="hintT">Kamera startet …</b><span id="hintS"></span></div>
@@ -227,9 +234,9 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
 <section id="gallery" class="sheet" hidden>
   <header><h2>Fotos <small id="galProg" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="galClose">Zurück</button></header>
   <div id="galChecklist" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn mehr" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="sbGal">Steckbrief &amp; Schieblehre</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="impGal">Foto aus Kamera-App prüfen</button><button class="btn" id="refGal">Ohne Platte messen</button><button class="btn" id="einGal">Einbauort-Foto</button><button class="btn" id="notizGal">Notiz</button><button class="btn" id="sbGal">Steckbrief &amp; Schieblehre</button><button class="btn" id="statusGal">Status an Mac</button><button class="btn" id="sprGal">Sprachnotiz</button><button class="btn" id="vidGal">Video aus Kamera-App</button></div>
   <div class="scroll" id="galList"></div>
-  <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn" id="galShare">Fotos einzeln</button><button class="btn primary" id="galPkg">Paket an Mac</button></div>
+  <div class="foot"><button class="btn" id="galClear">Alle löschen</button><button class="btn primary" id="galShare">Alle sichern</button></div>
 </section>
 
 <section id="settings" class="sheet" hidden>
@@ -253,17 +260,19 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
     <label class="row"><span>Fusion-Vorgabe<small>Steht im Paket. Das Fusion-Skript stellt den Dialog damit schon ein.</small></span><select id="setFm"><option value="">in Fusion wählen</option><option>Nur Teil</option><option>Teil + Aufnahme</option><option>Nur Aufnahme</option><option value="Schattenbrett (alle Teile in einer Platte)">Schattenbrett</option><option>Köcher</option><option>Wandhalter</option><option>Clip</option></select></label>
     <label class="row"><span>Spiel je Seite (Fusion)<small>Luft zwischen Teil und Aufnahme/Halter</small></span><span style="white-space:nowrap"><input type="number" id="setFs" step="0.05" inputmode="decimal" style="width:70px"> mm</span></label>
     <label class="row"><span>Archiv-Sicherung erinnern<small>Wenn neue Teile im Archiv sind und die letzte Sicherung so lange her ist</small><small id="bkInfo"></small></span><select id="setBk"><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option><option value="0">nie</option></select></label>
+    <label class="row"><span>Beschädigte Ecke Messplatte 250<small>Dieser Marker wird bei Prüfung, Einrichtungs-Check und Auswertung weggelassen.</small></span><select id="setBadMk"><option value="0">keine</option><option value="10">Marker 10 (oben links)</option><option value="11">Marker 11 (oben rechts)</option><option value="12">Marker 12 (unten rechts)</option><option value="13">Marker 13 (unten links)</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.2</p>
+    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.5</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
 
 <section id="nb" hidden>
   <video id="nbVid" playsinline muted autoplay></video>
+  <img id="nbGhost" alt="" hidden>
   <canvas id="nbOv"></canvas>
-  <div id="nbTop"><div class="nbRow"><button class="btn" id="nbQuit">✕</button><b id="nbStep">Vorne</b><span id="nbCnt"></span><button class="btn" id="nbImp" title="Foto aus Kamera-App (48 MP)">📁</button></div><small id="nbTip"></small><div id="nbSteps"></div></div>
+  <div id="nbTop"><div class="nbRow"><button class="btn" id="nbQuit">✕</button><b id="nbStep">Vorne</b><span id="nbCnt"></span><button class="btn" id="nbGh" title="Geisterbild: voriges Foto einblenden">👻</button><button class="btn" id="nbMic" title="Sprachbefehle Foto / Weiter">🎤</button><button class="btn" id="nbImp" title="Foto aus Kamera-App (48 MP)">📁</button></div><small id="nbTip"></small><div id="nbSteps"></div></div>
   <div id="nbChips"></div>
   <div id="nbHint"></div>
   <div id="nbBot"><button class="btn" id="nbPrev">◀</button><button id="nbShoot" aria-label="Auslösen"><i></i></button><button class="btn" id="nbNext">Weiter ▶</button></div>
@@ -272,10 +281,12 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
     <label>Was ist es? <select id="nbArt"><option value="vase">Vase / Gefäß</option><option value="lampe">Lampe</option><option value="figur">Figur / Deko</option><option value="sonstiges">Sonstiges</option></select></label>
     <label class="row"><span>Drehkörper<small>Rund gedreht wie eine Vase oder ein Lampenfuß. Dann reicht ein genaues Profil-Foto, die Scan-Werkstatt dreht es in Fusion.</small></span><input type="checkbox" id="nbRot"></label>
     <label>Rundum-Fotos <select id="nbRund"><option value="gehen">Ich gehe um den Gegenstand herum</option><option value="teller">Drehteller: Handy steht still, ich drehe den Gegenstand</option><option value="aus">Keine Rundum-Fotos</option></select></label>
+    <label>Maßstab im Bild <select id="nbRefArt"><option value="">nichts dabei</option><option value="bankkarte">Bankkarte / EC-Karte (85,6 × 54)</option><option value="muenze">2-€-Münze (Ø 25,75)</option><option value="a4">A4-Blatt (297 × 210)</option></select><small>Neben den Gegenstand stellen oder legen, gleicher Abstand zur Kamera. Die App erkennt es selbst.</small></label>
     <label class="row"><span>Messkarte im Bild<small>Nur wenn du sie dabeihast. Ohne Karte: Höhe am Ende eintippen oder den Maßstab später am Mac setzen.</small></span><input type="checkbox" id="nbKarte"></label>
     <small style="color:var(--muted)">Ruhiger Hintergrund (Wand, Tischdecke), Licht von vorn, kein Gegenlicht.</small>
     <button class="btn primary" id="nbGo">Los</button>
   </div>
+  <div id="nb3d" hidden><h2 style="margin:0">3D-Vorschau (Drehkörper)</h2><small style="color:var(--muted)">Aus dem Profil-Foto gedreht. Passt die Form grob?</small><canvas id="nb3dC"></canvas><label style="display:flex;gap:8px;align-items:center;width:300px">Kippen <input type="range" id="nb3dT" min="0" max="60" value="25" style="flex:1"></label><small id="nb3dInfo" style="color:var(--muted)"></small><div class="r"><button class="btn" id="nb3dNo">Profil nochmal</button><button class="btn primary" id="nb3dOk">Passt, weiter</button></div></div>
   <input type="file" id="nbFile" accept="image/*" hidden>
   <input type="file" id="nbScanFile" accept=".usdz,.obj,.ply,.stl,.glb,.gltf,.3mf,.zip,model/*" hidden>
   <div id="nbEnd" hidden>
@@ -288,13 +299,14 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
     <label>Notiz <input type="text" id="nbNotiz" placeholder="z. B. Henkel hinten, Fuß hohl"></label>
     <div id="nbSum"></div>
     <button class="btn primary" id="nbSave">Paket sichern (für die Scan-Werkstatt)</button>
+    <button class="btn" id="nbSammeln">📦 Auf dem iPhone sammeln <small style="color:var(--muted)">später alle Pakete auf einmal sichern</small></button>
     <button class="btn" id="nbBack">Zurück zur Aufnahme</button>
   </div>
 </section>
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" style="color:var(--muted)">Version 4.3</small>
+  <small id="verStart" style="color:var(--muted)">Version 4.5</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -307,17 +319,17 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
   <p id="zoomTip"></p>
   <button class="btn primary" id="go">Kamera starten</button>
   <button class="btn" id="suStart">✓ Einrichtung prüfen <small style="color:var(--muted)">Platte, Marker, Höhenklotz, Licht</small></button>
-  <button class="btn mehr" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
+  <button class="btn" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
   <button class="btn" id="nbStart">🏺 Nachbau <small style="color:var(--muted)">Vase, Lampe usw. ohne Platte, App prüft jedes Foto</small></button>
+  <button class="btn" id="pkStart" hidden>📦 Gesammelte Pakete <small id="pkCnt" style="color:var(--muted)"></small></button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
-  <button class="btn mehr" id="refStart">Ohne Platte messen</button>
+  <button class="btn" id="refStart">Ohne Platte messen</button>
   <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
-  <label class="row" style="margin:4px 0"><span>Nur Scannen<small>Messen, Halter, 3D-Druck, Zeichnung und Archiv macht der Mac. Aus = alles zeigen</small></span><input type="checkbox" id="nurScan"></label>
   <div id="macBox" hidden></div>
   <button class="btn" id="macLoad">Mac-Stand laden</button>
   <button class="btn" id="fcStart">Fehlteil-Check Schattenbrett</button>
-  <button class="btn mehr" id="archStart">Teile-Archiv</button>
-  <button class="btn mehr" id="vlStart">Halter-Vorlagen</button>
+  <button class="btn" id="archStart">Teile-Archiv</button>
+  <button class="btn" id="vlStart">Halter-Vorlagen</button>
   <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center">Letzte Teile<button class="btn" id="histClear" style="min-height:30px;padding:2px 10px;font-size:13px">Verlauf löschen</button></h3><div id="hist"></div></div>
@@ -360,6 +372,12 @@ body.nurScan .mehr{display:none!important}.macAlt{color:var(--warn)!important;fo
   <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mBild">Maßbild</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button><button class="btn" id="m3mf">3MF</button><button class="btn" id="mZg">Zeichnung</button></div>
 </section>
 
+<section id="pkSheet" class="sheet" hidden style="z-index:37">
+  <header><h2>Gesammelte Pakete</h2><button class="btn" id="pkClose">Zurück</button></header>
+  <p style="color:var(--muted);margin:0 0 8px">Unterwegs gesammelte Nachbau-Pakete. Sie liegen nur auf diesem iPhone, bis du sie sicherst (z. B. in iCloud Drive/Scanner).</p>
+  <button class="btn primary" id="pkAll">Alle sichern</button>
+  <div class="scroll" id="pkList" style="margin-top:8px"></div>
+</section>
 <section id="arch" class="sheet" hidden style="z-index:36">
   <header><h2>Teile-Archiv <small id="archCount" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="archClose">Zurück</button></header>
   <div id="bkBar" hidden style="background:#3a2f10;border:1px solid #ffd23f;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:center"><span id="bkTxt" style="flex:1;font-size:14px"></span><button class="btn primary" id="bkGo">Jetzt sichern</button></div>
@@ -689,8 +707,11 @@ function toGray(ctx, W, H) {
   for (let i=0,j=0;i<g.length;i++,j+=4) g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
   return g;
 }
+function badMk250(){ try { const v=S.prefs.badMk250; return v==null?11:+v; } catch(e){ return 11; } }
+function sollMk(pl){ return pl===PLATES[250]&&badMk250()?3:4; }
 function plateFit(markers) {
   const src=[], dst=[], ids=[];
+  { const b=badMk250(); if (b) markers=markers.filter(m=>m.id!==b); }
   const cnt=pl=>markers.filter(m=>MARK_PL[m.id]===pl).length;
   const pl=[PLATES[250],PLATES[150],PLATES.W150].reduce((a,b)=>cnt(b)>cnt(a)?b:a);
   for (const m of markers) if (MARK_PL[m.id]===pl) { ids.push(m.id); for (let i=0;i<4;i++){ src.push(MARK[m.id][i]); dst.push(m.c[i]); } }
@@ -872,11 +893,11 @@ function steadyNow(t){
 function evaluate(r, t){
   const P=S.prefs, chips=[], hints=[];
   const add=(k,label,st,hint,sub)=>{ chips.push({k,label,st}); if (st!=="ok" && hint) hints.push({st,hint,sub,k}); };
-  const nm = r ? r.markers.filter(m=>MARK[m.id]).length : 0;
+  const nm = r ? (r.fit ? r.fit.ids.length : r.markers.filter(m=>MARK[m.id]&&m.id!==badMk250()).length) : 0, ns = r&&r.pl ? sollMk(r.pl) : 4;
   if (!r || !r.fit) {
     add("mk","Marker "+nm+"/4","bad", nm===0?"Platte ins Bild bringen":"Alle 4 Eck-Marker ins Bild", nm===0?"Die vier schwarzen Ecken müssen sichtbar sein":"Mindestens 3 von 4 Ecken müssen erkannt werden");
   } else {
-    add("mk","Marker "+nm+"/4", nm===4?"ok":"warn", null);
+    add("mk","Marker "+nm+"/"+ns, nm>=ns?"ok":"warn", null);
     if (r.pl) add("pl", r.pl.wand?"Messwinkel":r.pl.size===150?"Kleine Platte":"Platte 250", "ok", null);
     // Abstand
     let st="ok", h=null, sub=null;
@@ -983,7 +1004,7 @@ function draw(r, ev){
   octx.strokeRect(L.ox+(L.vw*L.s-tw)/2, L.oy+(L.vh*L.s-th)/2, tw, th); octx.setLineDash([]);
   for (const m of r.markers) {
     octx.beginPath(); m.c.forEach((p,i)=>{ const q=P(p); i?octx.lineTo(q[0],q[1]):octx.moveTo(q[0],q[1]); }); octx.closePath();
-    const bad = r.fit && r.fit.dropped===m.id;
+    const bad = r.fit && (r.fit.dropped===m.id || (m.id===badMk250() && r.fit.pl===PLATES[250]));
     octx.strokeStyle = m.id===KLOTZ ? "#5ec8ff" : bad ? "#ffc53d" : "#2fd27a"; octx.lineWidth=2.5; octx.stroke();
   }
   if (r.corners) {
@@ -1081,8 +1102,8 @@ async function quickCheck(photo){
   const worse=s=>{ if (s==="bad"||(s==="warn"&&verdict==="ok")) verdict=s; };
   if (!r.fit) { items.push(["bad","Platte nicht erkannt ("+r.markers.filter(m=>MARK[m.id]).length+"/4 Marker)"]); worse("bad"); }
   else {
-    const nm=r.fit.ids.length;
-    items.push([nm===4?"ok":"warn", nm+"/4 Eck-Marker erkannt"]); if (nm<4) worse("warn");
+    const nm=r.fit.ids.length, ns=sollMk(r.fit.pl);
+    items.push([nm>=ns?"ok":"warn", nm+"/"+ns+" Eck-Marker erkannt"+(ns<4?" (Marker "+badMk250()+" ausgenommen)":"")]); if (nm<ns) worse("warn");
     if (r.fit.dropped) { items.push(["warn","Marker "+r.fit.dropped+" ungenau, wird beim Auswerten weggelassen"]); }
     const e=r.fit.rms; const es=e<0.5?"ok":e<1.0?"warn":"bad"; items.push([es,"Restfehler Marker "+e.toFixed(2).replace(".",",")+" mm"]); worse(es);
     const res=r.pxmm*(photo.w/W); const rs=res>=7?"ok":res>=5?"warn":"bad"; items.push([rs,"Auflösung "+res.toFixed(1).replace(".",",")+" Pixel/mm ("+photo.w+"×"+photo.h+")"]); worse(rs);
@@ -1149,14 +1170,14 @@ function renderGallery(){
     const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=()=>sharePhotos([p]);
     const rp=document.createElement("button"); rp.className="btn"; rp.textContent="Nochmal"; rp.onclick=()=>{ delPhoto(p); S.view=Math.max(0,VIEWS.findIndex(x=>x.k===p.view)); S.armed=true; $("gallery").hidden=true; renderViews(); toast(p.viewN+" nochmal aufnehmen"); };
     const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ delPhoto(p); renderGallery(); };
-    const ms=document.createElement("button"); ms.className="btn"; ms.className="btn mehr"; ms.textContent="Messen"; ms.onclick=()=>{ p.ref ? openMeasureRef(p) : openMeasurePlate(p); };
+    const ms=document.createElement("button"); ms.className="btn"; ms.textContent="Messen"; ms.onclick=()=>{ p.ref ? openMeasureRef(p) : openMeasurePlate(p); };
     if (p.view==="einbauort") ms.hidden=rp.hidden=true;
     a.append(ms,sh,rp,dl); r.appendChild(a);
     const nm=document.createElement("div"); nm.style.cssText="font-size:11px;color:var(--muted);margin-top:6px;word-break:break-all"; nm.textContent=p.name; r.appendChild(nm);
     d.appendChild(r); L.appendChild(d);
   }
 }
-function delPhoto(p){ URL.revokeObjectURL(p.url); S.photos=S.photos.filter(x=>x!==p); updThumb(); }
+function delPhoto(p){ if (p.hvStored) histDelFoto(p.id); URL.revokeObjectURL(p.url); S.photos=S.photos.filter(x=>x!==p); updThumb(); }
 async function sharePhotos(list){
   if (!list.length) return;
   const files=[]; for (const p of list){ files.push(new File([p.blob],p.name,{type:"image/jpeg"})); (p.extra||[]).forEach((b,j)=>files.push(new File([b],serieName(p,j),{type:"image/jpeg"}))); }
@@ -1205,7 +1226,7 @@ $("autobtn").onclick=()=>{ S.auto=!S.auto; $("autobtn").classList.toggle("on",S.
 $("thumbbtn").onclick=()=>{ renderGallery(); $("gallery").hidden=false; };
 $("galClose").onclick=()=>{ $("gallery").hidden=true; };
 $("galShare").onclick=()=>sharePhotos(S.photos);
-$("savebtn").onclick=()=>{ if (nurScan()) return paketAnMac(); const un=S.photos.filter(p=>!p.saved); sharePhotos(un.length?un:S.photos); };
+$("savebtn").onclick=()=>{ const un=S.photos.filter(p=>!p.saved); sharePhotos(un.length?un:S.photos); };
 $("galClear").onclick=()=>{
   const b=$("galClear"); if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Wirklich löschen?"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Alle löschen";},3000); return; }
   S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null; updThumb(); renderGallery(); delete b.dataset.sure; b.textContent="Alle löschen";
@@ -1243,6 +1264,28 @@ $("impFile").onchange=async e=>{
   updThumb(); renderGallery(); $("gallery").hidden=false;
 };
 /* ---------- Verlauf der letzten Teile ---------- */
+// 4.3: Fotos je Verlauf-Eintrag in IndexedDB (nur auf diesem iPhone)
+const HV={db:null, t:{}};
+function hvDB(){ if (HV.db) return Promise.resolve(HV.db); return new Promise((res,rej)=>{ const r=indexedDB.open("mpk-verlauf",2); r.onupgradeneeded=()=>{ const d=r.result; if (!d.objectStoreNames.contains("fotos")){ const st=d.createObjectStore("fotos",{keyPath:"id"}); st.createIndex("sid","sid"); } if (!d.objectStoreNames.contains("pakete")) d.createObjectStore("pakete",{keyPath:"id"}); }; r.onsuccess=()=>{ HV.db=r.result; res(HV.db); }; r.onerror=()=>rej(r.error); }); }
+async function hvTx(mode,fn,store){ const d=await hvDB(); return new Promise((res,rej)=>{ const t=d.transaction(store||"fotos",mode), st=t.objectStore(store||"fotos"); let out; const rq=fn(st); if (rq) rq.onsuccess=()=>{ out=rq.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); }
+function hvRec(p){ return {id:p.id, sid:p.partSession, ts:Date.now(), blob:p.blob, name:p.name, view:p.view, viewN:p.viewN, check:p.check||null, meas:p.meas?JSON.parse(JSON.stringify(p.meas)):null, ref:!!p.ref, extra:p.extra||null, w:p.w||0, h:p.h||0, saved:!!p.saved}; }
+async function histPut(p){ if (!p || p.partSession==null || !p.blob || p.id==null) return; try { await hvTx("readwrite",st=>st.put(hvRec(p))); p.hvStored=true; } catch(e){} }
+function histPutLater(p){ if (!p || p.partSession==null) return; clearTimeout(HV.t[p.id]); HV.t[p.id]=setTimeout(()=>histPut(p),800); }
+async function histDelFoto(id){ try { await hvTx("readwrite",st=>st.delete(id)); } catch(e){} }
+async function histFotos(sid){ try { return (await hvTx("readonly",st=>st.index("sid").getAll(sid)))||[]; } catch(e){ return []; } }
+async function histAufraeumen(){ try { const keep=new Set(loadHist().slice(0,8).map(e=>e.id)); const all=(await hvTx("readonly",st=>st.getAllKeys? st.index("sid").getAllKeys():null))||[]; const recs=await hvTx("readonly",st=>st.getAll()); const weg=(recs||[]).filter(r=>!keep.has(r.sid)).map(r=>r.id); if (weg.length) await hvTx("readwrite",st=>{ weg.forEach(id=>st.delete(id)); }); } catch(e){} }
+async function histOeffnen(e){
+  const recs=await histFotos(e.id);
+  if (!recs.length){ toast("Für diesen Eintrag sind keine Fotos gespeichert (erst ab Version 4.3)",3500); return; }
+  const offen=S.photos.filter(p=>p.partSession!==e.id && !p.saved);
+  if (offen.length && !confirm(offen.length+" aktuelle Fotos sind noch nicht gesichert und werden geschlossen. Trotzdem „"+e.part+"“ öffnen?")) return;
+  S.photos.forEach(p=>{ try{ URL.revokeObjectURL(p.url); }catch(err){} });
+  recs.sort((a,b)=>a.name<b.name?-1:1);
+  S.photos=recs.map(r=>Object.assign({}, r, {url:URL.createObjectURL(r.blob), partSession:e.id, hvStored:true, extra:r.extra||undefined}));
+  S.session={id:e.id, part:e.part, date:e.date};
+  if (e.part && e.part!=="Teil" && S.prefs.part!==e.part){ S.prefs.part=e.part; savePrefs(); try{ $("partStart").value=e.part; }catch(err){} }
+  updThumb(); renderGallery(); $("gallery").hidden=false; toast(recs.length+" Fotos von „"+e.part+"“ geöffnet",2000);
+}
 function loadHist(){ try { return JSON.parse(localStorage.getItem("mpk-hist")||"[]"); } catch(e){ return []; } }
 function logHistory(){
   if (!S.session) S.session={id:Date.now(), part:S.prefs.part||"Teil", date:new Date().toISOString()};
@@ -1254,6 +1297,7 @@ function logHistory(){
   const entry={...S.session, views, total:ablaufAn()?ABL.length:VIEWS.length, n:ph.length, ok:cnt.ok, warn:cnt.warn, bad:cnt.bad, rms:rms.length?rms.reduce((a,b)=>a+b,0)/rms.length:null};
   let h=loadHist().filter(x=>x.id!==entry.id); h.unshift(entry); h=h.slice(0,20);
   try { localStorage.setItem("mpk-hist",JSON.stringify(h)); } catch(e) {}
+  S.photos.filter(p=>p.partSession===S.session.id && !p.hvStored).forEach(p=>histPut(p)); histAufraeumen();
   renderHist();
 }
 setTimeout(()=>{ try{ const t=kalFaellig(); if (t) toast("Kalibrier-Check fällig (letzter vor "+t+" Tagen): Einstellungen → Prüfen",5000); }catch(e){} },1500);
@@ -1267,7 +1311,9 @@ function renderHist(){
     const a=document.createElement("b"); a.textContent=e.part;
     const b=document.createElement("span"); b.textContent=ds+" · "+e.views+"/"+e.total+" Ansichten · "+e.n+" Fotos"+(e.rms!=null?" · Ø "+e.rms.toFixed(2).replace(".",",")+" mm":"");
     const v=document.createElement("span"); v.className="verdict "+verdict; v.textContent={ok:"vollständig",warn:"teilweise",bad:"lückenhaft"}[verdict];
-    a.appendChild(v); const x=document.createElement("button"); x.className="btn"; x.textContent="✕"; x.style.cssText="float:right;min-height:28px;padding:0 9px;font-size:12px"; x.onclick=()=>{ if (!confirm("„"+e.part+"“ aus dem Verlauf löschen?")) return; try{ localStorage.setItem("mpk-hist",JSON.stringify(loadHist().filter(y=>y.id!==e.id))); }catch(err){} renderHist(); }; row.prepend(x); row.append(a,b); el.appendChild(row);
+    a.appendChild(v); { const mo=macObj(e.part), mt=macAbholTxt(mo); if (mt) b.textContent+=" · "+mt; if (mo&&pvOk(mo.vorschau)){ const im=document.createElement("img"); im.className="hpv"; im.src=mo.vorschau; im.alt=""; row.appendChild(im); } }
+    a.style.cursor=b.style.cursor="pointer"; a.onclick=b.onclick=()=>histOeffnen(e); b.textContent+=" · 📷 öffnen";
+    const x=document.createElement("button"); x.className="btn"; x.textContent="✕"; x.style.cssText="float:right;min-height:28px;padding:0 9px;font-size:12px"; x.onclick=()=>{ if (!confirm("„"+e.part+"“ aus dem Verlauf löschen?")) return; try{ localStorage.setItem("mpk-hist",JSON.stringify(loadHist().filter(y=>y.id!==e.id))); }catch(err){} histAufraeumen(); renderHist(); }; row.prepend(x); row.append(a,b); el.appendChild(row);
   }
 }
 renderHist();
@@ -1280,7 +1326,7 @@ $("klotzReq").onchange=e=>{ S.prefs.klotzReq=e.target.checked; savePrefs(); };
 $("levelReq").onchange=e=>{ S.prefs.levelReq=e.target.checked; savePrefs(); };
 $("beep").onchange=e=>{ S.prefs.beep=e.target.checked; savePrefs(); };
 $("readyTone").onchange=e=>{ S.prefs.readyTone=e.target.checked; savePrefs(); };
-$("histClear").onclick=()=>{ if (!confirm("Ganzen Verlauf löschen? Fotos im Archiv und im Scanner-Ordner bleiben.")) return; try{ localStorage.removeItem("mpk-hist"); }catch(e){} renderHist(); toast("Verlauf gelöscht"); };
+$("histClear").onclick=()=>{ if (!confirm("Ganzen Verlauf löschen? Fotos im Archiv und im Scanner-Ordner bleiben.")) return; try{ localStorage.removeItem("mpk-hist"); }catch(e){} histAufraeumen(); renderHist(); toast("Verlauf gelöscht"); };
 $("dreifach").onchange=e=>{ S.prefs.dreifach=e.target.checked; savePrefs(); };
 $("schaerfeChk").onchange=e=>{ S.prefs.schaerfe=e.target.checked; savePrefs(); };
 $("sprache").onchange=e=>setStumm(!e.target.checked);
@@ -1296,7 +1342,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.3";
+const APP_VER="4.5";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -1435,7 +1481,9 @@ function circle3(a,b,c){
 }
 function itemValue(it){
   const P=it.pts.map(mm);
-  if (it.type==="line") return {txt:fmt(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]))+" mm", lab:"Strecke"};
+  if (it.type==="line"){ const m=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]), g=it.gerade?" "+it.gerade:"";
+    if (it.hand!=null) return {txt:fmt(it.hand)+" mm ✍", lab:"Strecke"+g+" von Hand (Foto "+fmt(m)+" mm)"};
+    return {txt:fmt(m)+" mm", lab:"Strecke"+g}; }
   if (it.type==="circle"){ const c=circle3(...P); if (it.bogen) return c?{txt:"R "+fmt(c.r)+" mm", lab:"Bogen", c}:{txt:"–",lab:"Bogen"}; if (!c) return {txt:"–",lab:"Kreis"}; const hs=holeSuggest(2*c.r); return {txt:"Ø "+fmt(2*c.r)+" mm", lab:"Kreis", c, norm:hs}; }
   if (it.type==="poly"){ let a=0,u=0; for (let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length]; a+=p[0]*q[1]-q[0]*p[1]; u+=Math.hypot(q[0]-p[0],q[1]-p[1]); }
     const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
@@ -1471,7 +1519,7 @@ function drawM(){
   if (heatOn) M.cmp.hpts.forEach(h=>{ const s=toScr(h), d=h[2]; mctx.beginPath(); mctx.arc(s[0],s[1],3.5,0,7); mctx.fillStyle=heatCol(d); mctx.fill(); });
   if (M.parts) M.parts.slice(1).forEach((p,k)=>{ path(p.outline,"#ffa53d",2.5); p.holes.forEach(hh=>path(hh,"#ffa53d",2)); const c=p.outline.reduce((a,q)=>[a[0]+q[0]/p.outline.length,a[1]+q[1]/p.outline.length],[0,0]); label(toScr(c),"Teil "+(k+2)); });
   for (const it of M.items){
-    if (it.type==="line"){ const a=toScr(it.pts[0]), b=toScr(it.pts[1]); mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); }
+    if (it.type==="line"){ const a=toScr(it.pts[0]), b=toScr(it.pts[1]); mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=it.gerade?col2:col; mctx.lineWidth=it.gerade?3:2; mctx.stroke(); }
     if (it.type==="circle"){ const c=circle3(...it.pts); if (c){ const s=toScr(c.c); mctx.beginPath(); mctx.arc(s[0],s[1],c.r*M.zoom,0,7); mctx.strokeStyle=col; mctx.lineWidth=2; mctx.stroke(); } }
     if (it.type==="poly") path(it.pts,col,2);
     it.pts.forEach(p=>dot(p,col));
@@ -1479,6 +1527,8 @@ function drawM(){
     label(toScr(it.type==="circle"&&v.c? [ (v.c.c[0]-M.x0)*0+cp[0], cp[1]] : cp), (v.txt.split(",")[0]===v.txt?v.txt:v.txt.split(", Fläche")[0])+(v.norm?" "+v.norm.kurz:""));
   }
   if (M.tool==="edit" && M.outline) editLoops().forEach(P=>P.forEach(q=>{ const s=toScr(q); mctx.beginPath(); mctx.arc(s[0],s[1],5,0,7); mctx.fillStyle="#ff4fd8"; mctx.fill(); mctx.lineWidth=1.5; mctx.strokeStyle="#fff"; mctx.stroke(); }));
+  if (M.drawTmp && M.drawTmp.b){ const a=toScr(M.drawTmp.a), b=toScr(M.drawTmp.b), c=M.drawTmp.g?col2:col; mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.lineTo(b[0],b[1]); mctx.strokeStyle=c; mctx.lineWidth=3; mctx.stroke(); dot(M.drawTmp.a,c); dot(M.drawTmp.b,c);
+    const P=[M.drawTmp.a,M.drawTmp.b].map(mm); label([(a[0]+b[0])/2,(a[1]+b[1])/2], fmt(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]))+" mm"+(M.drawTmp.g?" · "+M.drawTmp.g:"")); }
   if (M.pending.length){
     if (M.tool==="poly"||M.phase==="ref") path(M.pending,col2,2);
     M.pending.forEach(p=>dot(p,col2));
@@ -1488,7 +1538,7 @@ function drawM(){
 function updMeasList(){
   const L=$("mList"); L.innerHTML="";
   if (M.phase==="ref"){ return; }
-  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Zwei Punkte antippen für eine Strecke.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen. Zum Schließen auf den ersten Punkt tippen oder „Schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen.",edit:"Korrigieren: Punkt ziehen = verschieben, Punkt antippen = löschen, auf die Linie tippen = Punkt einfügen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
+  if (!M.items.length && !M.outline){ const p=document.createElement("p"); p.className="mnote"; p.textContent={line:"Strecke: mit dem Finger ziehen (rastet waagerecht/senkrecht ein, grün = gerade) oder zwei Punkte antippen. Auf eine fertige Linie tippen = Maß von Hand eingeben. Bild verschieben mit zwei Fingern.",circle:"Drei Punkte auf dem Rand antippen für einen Durchmesser.",poly:"Ecken antippen. Zum Schließen auf den ersten Punkt tippen oder „Schließen“.",del:"Löschen: auf eine Messung oder einen Punkt tippen.",edit:"Korrigieren: Punkt ziehen = verschieben, Punkt antippen = löschen, auf die Linie tippen = Punkt einfügen."}[M.tool]+" Punkte kannst du danach verschieben, Zwei Finger zoomen."; L.appendChild(p); }
   rundListe(L);
   const PD=partDims();
   allParts().forEach((p,k)=>{ const bw=PD[k].b, bh=PD[k].h;
@@ -1501,10 +1551,11 @@ function updMeasList(){
   cmpRows().forEach((t,i)=>{ const r=document.createElement("div"); r.className="mrow cmp"; r.textContent=t; if(!i) r.style.fontWeight="600"; L.appendChild(r); });
   macSollRow(L);
   if (M.items.length>1){ const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Alle "+M.items.length+" Messungen löschen"; b.style.color="var(--bad)"; b.onclick=()=>{ if (!confirm("Alle "+M.items.length+" Messungen löschen? Der Umriss bleibt.")) return; M.items=[]; M.pending=[]; saveMeas(); drawM(); updMeasList(); }; r.appendChild(b); L.appendChild(r); }
-  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt+unsTxt(it)+(v.norm?" ≈ "+v.norm.txt:""); const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
+  M.items.forEach((it,i)=>{ const v=itemValue(it), r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=(i+1)+". "+v.lab+": "+v.txt+unsTxt(it)+(v.norm?" ≈ "+v.norm.txt:""); const so=sollTxt(it); if (so){ const e=document.createElement("small"); e.className=so.ok?"soll-ok":"soll-bad"; e.textContent=" · "+so.txt; t.appendChild(e); } const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Soll"; sb.onclick=()=>sollSetzen(it); if (it.type==="line"){ const hb=document.createElement("button"); hb.className="btn"; hb.textContent="✍ mm"; hb.onclick=()=>handSetzen(it); r.append(hb); if (!it.gerade){ const gb=document.createElement("button"); gb.className="btn"; gb.textContent="Gerade"; gb.onclick=()=>geradeMachen(it); r.append(gb); } } const b=document.createElement("button"); b.className="btn"; b.textContent="✕"; b.onclick=()=>{ M.items.splice(i,1); saveMeas(); drawM(); updMeasList(); }; r.append(t); if (it.type!=="poly") r.append(sb); r.append(b); L.appendChild(r); });
 }
-function saveMeas(){ if (!M.photo) return; M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, wand:!!(M.pl&&M.pl.wand), outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, rund:M.rund||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
+function saveMeas(){ if (!M.photo) return; try{ M.items.forEach(it=>{ if (it.type==="line"){ const P=it.pts.map(mm); it.fotoMM=+Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]).toFixed(2); } }); }catch(e){} try{ histPutLater(M.photo); }catch(e){} M.photo.meas={items:M.items, h:M.h, outlineRaw:M.outline, holesRaw:M.holes, plate:M.plate, wand:!!(M.pl&&M.pl.wand), outlineMM:M.outline?M.outline.map(mm):null, cmp:M.cmp||null, rund:M.rund||null, parts:M.parts||null, dims:M.plate&&M.outline?partDims():null}; }
 // Maße je Teil (mm): Außenbox und Kreisloch-Durchmesser
+function masseHand(){ const out=[]; S.photos.forEach(p=>{ ((p.meas&&p.meas.items)||[]).forEach((it,i)=>{ if (it.type!=="line") return; if (it.hand==null && !it.gerade) return; out.push({foto:p.name, nr:i+1, wert_mm:it.hand!=null?it.hand:(it.fotoMM??null), foto_mm:it.fotoMM??null, hand:it.hand!=null, gerade:it.gerade||null, soll:it.soll??null, tol:it.tol??null}); }); }); return out; }
 function partDims(){ return allParts().map(p=>{ let b, h; if (p.cad){ const bb=bboxOf(partShapes(p,0)); b=bb[2]-bb[0]; h=bb[3]-bb[1]; } else { const xs=p.outline.map(q=>mm(q)[0]), ys=p.outline.map(q=>mm(q)[1]); b=Math.max(...xs)-Math.min(...xs); h=Math.max(...ys)-Math.min(...ys); }
   const d=p.cad?p.cad.holes.filter(x=>x.length===1&&x[0].t==="C").map(x=>{ const c=mm(x[0].c), e=mm([x[0].c[0]+x[0].r,x[0].c[1]]); return 2*Math.hypot(e[0]-c[0],e[1]-c[1]); }):[];
   return {b,h,d}; }); }
@@ -1543,9 +1594,10 @@ function drawLoupe(p, sx, sy){
 mcv.addEventListener("pointerdown",e=>{
   mcv.setPointerCapture(e.pointerId); const r=mcv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
   PT.set(e.pointerId,{x,y});
-  if (PT.size===2){ const [a,b]=[...PT.values()]; G={type:"pinch", d:Math.hypot(a.x-b.x,a.y-b.y), z:M.zoom, mx:(a.x+b.x)/2, my:(a.y+b.y)/2, px:M.panX, py:M.panY}; lp.hidden=true; return; }
+  if (PT.size===2){ M.drawTmp=null; const [a,b]=[...PT.values()]; G={type:"pinch", d:Math.hypot(a.x-b.x,a.y-b.y), z:M.zoom, mx:(a.x+b.x)/2, my:(a.y+b.y)/2, px:M.panX, py:M.panY}; lp.hidden=true; return; }
   const h=M.tool==="del"?null:M.tool==="edit"?hitOutline(x,y):hitHandle(x,y);
   if (h && h.edit) editSnap();
+  if (!h && M.tool==="line" && M.phase!=="ref" && !M.quickPan){ G={type:"draw", sx:x, sy:y, a:toBase(x,y), t:performance.now(), moved:false}; return; }
   G = h ? {type:"drag", h, sx:x, sy:y} : {type:"pan", sx:x, sy:y, px:M.panX, py:M.panY, t:performance.now(), moved:false};
   if (h) drawLoupe(h.pts[h.i], x, y);
 });
@@ -1553,7 +1605,8 @@ mcv.addEventListener("pointermove",e=>{
   if (!PT.has(e.pointerId)||!G) return; const r=mcv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; PT.set(e.pointerId,{x,y});
   if (G.type==="pinch" && PT.size===2){ const [a,b]=[...PT.values()], d=Math.hypot(a.x-b.x,a.y-b.y), z=Math.min(40,Math.max(0.05,G.z*d/G.d));
     const bx=(G.mx-G.px)/G.z, by=(G.my-G.py)/G.z, mx=(a.x+b.x)/2, my=(a.y+b.y)/2; M.zoom=z; M.panX=mx-bx*z; M.panY=my-by*z; drawM(); return; }
-  if (G.type==="drag"){ const p=toBase(x,y); G.h.pts[G.h.i]=p; drawM(); drawLoupe(p,x,y); updMeasList(); return; }
+  if (G.type==="draw"){ if (Math.hypot(x-G.sx,y-G.sy)>8) G.moved=true; if (G.moved){ const sn=snapLine(G.a,toBase(x,y)); M.drawTmp={a:G.a,b:sn.b,g:sn.g}; drawM(); drawLoupe(sn.b,x,y); } return; }
+  if (G.type==="drag"){ let p=toBase(x,y); const li=M.items.find(it=>it.type==="line"&&it.pts===G.h.pts); if (li){ const sn=snapLine(G.h.pts[1-G.h.i],p); p=sn.b; li.gerade=sn.g||undefined; } G.h.pts[G.h.i]=p; drawM(); drawLoupe(p,x,y); updMeasList(); return; }
   if (G.type==="pan"){ if (Math.hypot(x-G.sx,y-G.sy)>8) G.moved=true; if (G.moved){ M.panX=G.px+x-G.sx; M.panY=G.py+y-G.sy; drawM(); } }
 });
 function endPtr(e){
@@ -1564,6 +1617,10 @@ function endPtr(e){
     if (G.h.edit){ if (still){ if (G.h.pts.length>3){ G.h.pts.splice(G.h.i,1); toast("Punkt gelöscht",1200); } else { M.ustack.pop(); toast("Mindestens 3 Punkte"); } } G=null; editRefit(); return; }
     saveMeas(); updMeasList(); G=null; return; }
   if (G.type==="pinch"){ if (PT.size===0) G=null; return; }
+  if (G.type==="draw"){ lp.hidden=true; const d=M.drawTmp; M.drawTmp=null;
+    if (G.moved && d && d.b && Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])*M.zoom>12){ M.pending=[]; M.items.push({type:"line",pts:[d.a,d.b],gerade:d.g||undefined}); saveMeas(); drawM(); updMeasList(); if (d.g) toast("Strecke "+d.g,1000); }
+    else if (!G.moved && performance.now()-G.t<500) addPoint(G.a); else drawM();
+    G=null; return; }
   if (G.type==="pan" && !G.moved && performance.now()-G.t<500){ addPoint(toBase(G.sx,G.sy)); }
   G=null;
 }
@@ -1581,10 +1638,20 @@ function delAt(p){ // Messung oder Punkt unter dem Finger löschen
   if (M.outline && inPoly(p,M.outline)){ if (confirm("Umriss (und Teile/Bohrungen) löschen?")){ M.outline=null; M.holes=[]; M.parts=null; M.cmp=null; if (M.tool==="edit") setTool("line"); saveMeas(); drawM(); updMeasList(); toast("Umriss gelöscht"); } return; }
   toast("Hier ist keine Messung. Auf eine Linie, einen Kreis oder einen Punkt tippen.");
 }
+// 4.3: Strecke gerade (waagerecht/senkrecht) einrasten, Handmaß
+function snapLine(a,b){ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy); if (L<1e-6) return {b,g:null}; const t=Math.sin(3.5*Math.PI/180);
+  if (Math.abs(dy)/L<t) return {b:[b[0],a[1]], g:"waagerecht"}; if (Math.abs(dx)/L<t) return {b:[a[0],b[1]], g:"senkrecht"}; return {b,g:null}; }
+function geradeMachen(it){ const a=it.pts[0], b=it.pts[1]; if (Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])){ it.pts[1]=[b[0],a[1]]; it.gerade="waagerecht"; } else { it.pts[1]=[a[0],b[1]]; it.gerade="senkrecht"; } saveMeas(); drawM(); updMeasList(); toast("Strecke "+it.gerade,1000); }
+function lineAt(p){ const tol=20/M.zoom; let best=null, bd=tol; for (const it of M.items){ if (it.type!=="line") continue; const a=it.pts[0], b=it.pts[1], dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy; let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0; t=Math.max(0,Math.min(1,t)); const d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy); if (d<bd){ bd=d; best=it; } } return best; }
+function handSetzen(it){ const P=it.pts.map(mm), m=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
+  const v=prompt("Maß von Hand in mm (z. B. mit der Schieblehre gemessen).\nAus dem Foto: "+fmt(m)+" mm. Leer lassen = Fotowert.", it.hand!=null?String(it.hand).replace(".",","):""); if (v===null) return;
+  const t=v.trim().replace(",","."); if (!t) delete it.hand; else { const n=parseFloat(t); if (!(n>0)){ toast("Bitte eine Zahl in mm eingeben"); return; } it.hand=+n.toFixed(3); }
+  saveMeas(); drawM(); updMeasList(); toast(it.hand!=null?"Handmaß "+fmt(it.hand)+" mm gespeichert":"Handmaß entfernt",1400); }
 function addPoint(p){
   if (p[0]<0||p[1]<0||p[0]>M.base.width||p[1]>M.base.height) return;
   if (M.tool==="del" && M.phase!=="ref"){ delAt(p); return; }
   if (M.tool==="edit" && M.phase!=="ref"){ editTap(p); return; }
+  if (M.tool==="line" && M.phase!=="ref" && !M.pending.length){ const li=lineAt(p); if (li){ handSetzen(li); return; } }
   if (M.tool==="poly" && M.phase!=="ref" && M.pending.length>=3 && Math.hypot(p[0]-M.pending[0][0],p[1]-M.pending[0][1])<26/M.zoom){ $("mClose").onclick(); return; }
   M.pending.push(p);
   if (M.phase==="ref"){ const need=REFS[M.ref].pts; $("mRefOk").disabled=M.pending.length!==need; if (M.pending.length>need) M.pending.shift(); drawM(); return; }
@@ -2003,7 +2070,7 @@ async function buildPackage(){
   // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
   if (M.photo && M.base) saveMeas();
   const teileMM=(M.photo&&M.base&&M.plate&&M.outline)?allParts().map((pp,k)=>({shapes:partShapes(pp,0), poly:pp.outline.map(mm), holes:(pp.holes||[]).map(h=>h.map(mm))})):null;
-  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, format:1, ...macZustand(), bild:(()=>{ const p=M.photo&&M.base?M.photo:null; return p?bildInfo(p.name.replace(/\.[^.]+$/,"")):null; })(), teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null}))})});
+  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, format:1, ...macZustand(), bild:(()=>{ const p=M.photo&&M.base?M.photo:null; return p?bildInfo(p.name.replace(/\.[^.]+$/,"")):null; })(), teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null})), masse_hand:masseHand()})});
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
@@ -2138,6 +2205,7 @@ function bkCheck(){ const n=bkDue(), b=$("archStart");
   $("bkTxt").textContent=n?n+" neue Version"+(n>1?"en":"")+" seit "+(S.prefs.bkDat?"der Sicherung vom "+dDE(S.prefs.bkDat):"Beginn")+" nicht gesichert.":"";
   $("bkInfo").textContent="Letzte Sicherung: "+(S.prefs.bkDat?dDE(S.prefs.bkDat):"noch nie")+((+S.prefs.bkOpen||0)?" · "+S.prefs.bkOpen+" neu seitdem":""); }
 $("bkGo").onclick=()=>archBackup();
+$("setBadMk").value=String(badMk250()); $("setBadMk").onchange=()=>{ S.prefs.badMk250=+$("setBadMk").value; savePrefs(); toast(S.prefs.badMk250?"Marker "+S.prefs.badMk250+" wird bei der 250er weggelassen":"Alle 4 Ecken werden geprüft",2000); };
 $("setBk").value=String(S.prefs.bkTage??7);
 $("setBk").onchange=()=>{ S.prefs.bkTage=+$("setBk").value; savePrefs(); bkCheck(); };
 async function unzipStore(blob){ // liest ZIP ohne Kompression (so schreibt die App)
@@ -3056,7 +3124,7 @@ function nextView(v){ // nach einem Foto: nächste Ansicht oder fertig
   return "weiter";
 }
 function ablaufFertig(){
-  say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. "+(nurScan()?"Jetzt „Paket an Mac“ tippen.":"Jetzt sichern oder messen."),4000);
+  say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. Jetzt sichern oder messen.",4000);
   S.auto=false; $("autobtn").classList.remove("on"); renderGallery(); $("gallery").hidden=false;
 }
 /* ---- 3.0: Dreifach-Foto ---- */
@@ -3094,7 +3162,7 @@ async function mixBase(base, photo, pl, scale){
   return n;
 }
 /* ---- 3.0: Sollmaß je Messung ---- */
-function itemNum(it){ const P=it.pts.map(mm);
+function itemNum(it){ if (it.type==="line" && it.hand!=null) return it.hand; const P=it.pts.map(mm);
   if (it.type==="line") return Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
   if (it.type==="circle"){ const c=circle3(...P); return c?(it.bogen?c.r:2*c.r):null; } return null; }
 function sollTxt(it){ if (it.soll==null) return null; const v=itemNum(it); if (v==null) return null; const d=v-it.soll, ok=Math.abs(d)<=it.tol;
@@ -3175,13 +3243,6 @@ function druckListe(el,m){
   el.appendChild(det);
 }
 /* ---- 3.2: Kopplung mit dem Mac (nur über iCloud/Scanner, nichts online) ---- */
-function macAlter(m){ const t=+new Date((m&&m.erstellt)||0); return t?Math.floor((Date.now()-t)/864e5):0; }
-function nurScan(){ return S.prefs.nurScan!==false; }
-function nurScanSetzen(){ document.body.classList.toggle("nurScan",nurScan()); const c=$("nurScan"); if (c) c.checked=nurScan(); }
-async function paketAnMac(){ if (!S.photos.length){ toast("Noch keine Fotos"); return; }
-  const o=macObj(S.prefs.part); if (o&&o.firma) toast("Firmenteil: im Teilen-Menü AirDrop an den Mac wählen, nicht iCloud Drive.",4500);
-  toast("Paket wird gepackt …",1500); const pk=await buildPackage(); const ok=await shareFiles([new File([pk.zip],pk.fileName,{type:"application/zip"})],"Paket");
-  if (ok){ S.photos.forEach(p=>p.saved=true); updThumb(); if (!$("gallery").hidden) renderGallery(); } }
 function macLaden(){ try{ return JSON.parse(localStorage.getItem("mpk-mac")||"null"); }catch(e){ return null; } }
 function objKey(t){ return String(t||"").normalize("NFC").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_").toLowerCase(); }
 function macObj(name){ const m=macLaden(); if (!m||!m.objekte) return null; const k=objKey(name); return k? m.objekte.find(o=>objKey(o.name)===k)||null : null; }
@@ -3189,25 +3250,55 @@ function macOffen(){ const m=macLaden(); if (!m||!m.objekte) return []; const r=
 function notizGet(part){ return ((S.prefs.notizen||{})[objKey(part)])||""; }
 function notizSet(part,t){ S.prefs.notizen=S.prefs.notizen||{}; if (t) S.prefs.notizen[objKey(part)]=t; else delete S.prefs.notizen[objKey(part)]; savePrefs(); }
 const VIEWK={oben:"oben",seite:"seite",enden:"enden",detail:"detail",unten:"unten"};
+// 4.5: Verbund mit der Scan-Werkstatt (nur lesen; Mac-Stand.json kommt per Dateiauswahl)
+const TEILARTEN=["zahnrad","knopf","schalter","drehteil","halter","sonstiges"], TA_N={zahnrad:"Zahnrad",knopf:"Knopf",schalter:"Schalter",drehteil:"Drehteil",halter:"Halter",sonstiges:"Sonstiges"};
+function pvOk(u){ return typeof u==="string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length<60000; }
+function teilartGet(part){ return ((S.prefs.teilarten||{})[objKey(part)])||""; }
+function teilartSet(part,v){ S.prefs.teilarten=S.prefs.teilarten||{}; if (v) S.prefs.teilarten[objKey(part)]=v; else delete S.prefs.teilarten[objKey(part)]; savePrefs(); }
+function vorlageFuer(part){ const m=macLaden(), ta=teilartGet(part); if (!m||!ta) return null; return (m.vorlagen||[]).find(v=>v.art===ta)||null; }
+function ablSetzen(){ const v=vorlageFuer(S.prefs.part||$("partStart").value.trim()); const ks=v&&Array.isArray(v.ansichten)?v.ansichten.map(a=>VIEWK[a]||a).filter(k=>VIEWS.some(x=>x.k===k)):[]; ABL.splice(0,ABL.length,...(ks.length?ks:["oben","seite"])); }
+function macAbholTxt(o){ if (!o) return ""; const st=o.status||""; let t=o.abgeholt?"am Mac abgeholt "+new Date(o.abgeholt).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):""; if (st&&st!=="gescannt") t+=(t?", ":"am Mac: ")+st; else if (!t&&st) t="am Mac: "+st; return t; }
+async function macMarkZeichnen(cv,n){ const nm=String(n.foto||"").split("/").pop(); if (!nm) return false; let rec=null;
+  try { const all=await hvTx("readonly",st=>st.getAll()); rec=(all||[]).find(r=>r.name===nm)||null; } catch(e){}
+  if (!rec) return false; let img; try{ img=await createImageBitmap(rec.blob); }catch(e){ return false; }
+  const k=240/Math.max(img.width,img.height); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k); const x=cv.getContext("2d"); x.drawImage(img,0,0,cv.width,cv.height);
+  const mk=n.markierung; if (mk){ x.strokeStyle="#ff3b3b"; x.lineWidth=3; x.strokeRect(mk.x*cv.width,mk.y*cv.height,mk.w*cv.width,mk.h*cv.height); x.fillStyle="rgba(0,0,0,.45)"; x.fillRect(0,0,cv.width,mk.y*cv.height); x.fillRect(0,(mk.y+mk.h)*cv.height,cv.width,cv.height); }
+  return true; }
+function maWert(part,id){ const v=sbGet(part); const r=v&&(v.schieblehre||[]).find(q=>q.auftrag_id===id); return r?r.mm:""; }
+function maSetzen(part,a,val){ const v=sbGet(part)||{geraet:"",hersteller:"",teilenummer:"",einbau:"",schieblehre:[]}; v.schieblehre=v.schieblehre||[]; const n=parseFloat(String(val).replace(",","."));
+  const i=v.schieblehre.findIndex(q=>q.auftrag_id===a.id); if (!(n>0)){ if (i>=0) v.schieblehre.splice(i,1); } else { const r={was:a.name||a.art||"Maß", mm:+n.toFixed(3), auftrag_id:a.id}; if (i>=0) v.schieblehre[i]=r; else v.schieblehre.push(r); } sbSet(part,v); }
 function macBox(){
   const el=$("macBox"); if (!el) return; const m=macLaden(); el.innerHTML="";
-  if (!m){ el.hidden=true; $("macLoad").textContent="Mac-Stand laden"; return; } el.hidden=false;
+  if (!m){ el.hidden=true; return; } el.hidden=false;
   const part=$("partStart").value.trim(), o=macObj(part), offen=macOffen();
   const h=document.createElement("div"); h.className="macH"; h.textContent="Mac-Stand vom "+new Date(m.erstellt||Date.now()).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+(m.objekte||[]).length+" Objekte"; el.appendChild(h);
-  const alt=macAlter(m); $("macLoad").textContent=alt>=1?"Mac-Stand neu laden (⚠ "+alt+" Tag"+(alt>1?"e":"")+" alt)":"Mac-Stand neu laden";
-  if (alt>=1){ h.classList.add("macAlt"); h.textContent+=" · älter als "+alt+" Tag"+(alt>1?"e":"")+", bitte neu laden"; }
-  if (o&&o.firma){ const f=document.createElement("div"); f.className="firmaH"; f.textContent="🏭 Firmenteil: Paket per AirDrop direkt an den Mac schicken, nicht in iCloud Drive sichern."; el.appendChild(f); }
-  if (o){ const d=document.createElement("div"); d.textContent="„"+o.name+"“: "+(o.status||"–")+((o.soll||[]).length?" · "+o.soll.length+" Sollmaße":"")+(o.notiz?" · Notiz: "+o.notiz:""); el.appendChild(d); if (o.druck) el.appendChild(druckEl(o,false)); }
+  if (o){ const d=document.createElement("div"); d.textContent="„"+o.name+"“: "+(o.status||"–")+(o.abgeholt?" · abgeholt "+new Date(o.abgeholt).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"")+((o.soll||[]).length?" · "+o.soll.length+" Sollmaße":"")+(o.notiz?" · Notiz: "+o.notiz:"");
+    if (pvOk(o.vorschau)){ const im=document.createElement("img"); im.className="macPv"; im.src=o.vorschau; im.alt="Modell"; const w=document.createElement("div"); w.className="macMk"; w.append(im,d); el.appendChild(w); } else el.appendChild(d);
+    if (o.druck) el.appendChild(druckEl(o,false)); }
+  ablSetzen();
+  if (part){ const ta=teilartGet(part), w=document.createElement("label"); w.className="maRow"; const sp=document.createElement("span"); sp.textContent="Teilart"; const se=document.createElement("select");
+    const arten=[...new Set(TEILARTEN.concat((m.vorlagen||[]).map(v=>v.art).filter(Boolean)))]; se.innerHTML='<option value="">–</option>'; arten.forEach(a=>{ const op=document.createElement("option"); op.value=a; const vl=(m.vorlagen||[]).find(v=>v.art===a); op.textContent=(vl&&vl.name)||TA_N[a]||a; se.appendChild(op); }); se.value=ta;
+    se.onchange=()=>{ teilartSet(part,se.value); macBox(); const v=vorlageFuer(part); if (v) toast("Vorlage „"+(v.name||TA_N[v.art]||v.art)+"“: "+ABL.map(k=>(VIEWS.find(x=>x.k===k)||{n:k}).n).join(", "),3000); };
+    w.append(sp,se); el.appendChild(w);
+    const v=vorlageFuer(part); if (v){ const h2=document.createElement("small"); h2.style.color="var(--muted)"; h2.textContent="Ansichten laut Mac: "+ABL.map(k=>(VIEWS.find(x=>x.k===k)||{n:k}).n).join(", ")+(v.hinweis?" · "+v.hinweis:""); el.appendChild(h2); } }
+  if (o && (o.messauftrag||[]).some(a=>a.offen!==false)){ const h3=document.createElement("b"); h3.textContent="Schieblehre – der Mac braucht:"; el.appendChild(h3);
+    o.messauftrag.filter(a=>a.offen!==false).forEach(a=>{ const r=document.createElement("label"); r.className="maRow"; const sp=document.createElement("span"); const wv=maWert(part,a.id); sp.textContent=(wv?"✓ ":"○ ")+(a.name||a.art)+(a.art?" ("+a.art+")":"")+(a.hinweis?" – "+a.hinweis:""); const ip=document.createElement("input"); ip.type="text"; ip.inputMode="decimal"; ip.placeholder="mm"; ip.value=wv;
+      ip.onchange=()=>{ maSetzen(part,a,ip.value); sp.textContent=(maWert(part,a.id)?"✓ ":"○ ")+(a.name||a.art)+(a.art?" ("+a.art+")":"")+(a.hinweis?" – "+a.hinweis:""); }; r.append(sp,ip); el.appendChild(r); }); }
   offen.filter(x=>!part||objKey(x.o.name)===objKey(part)||!o).slice(0,6).forEach(({o:ob,n})=>{
     const b=document.createElement("button"); b.className="btn macW"; b.textContent="Mac wünscht: "+ob.name+" · "+(((VIEWS.find(v=>v.k===(VIEWK[n.ansicht]||n.ansicht))||{}).n)||(n.ansicht==="einbauort"?"Einbauort":n.ansicht||"Foto"))+" neu"+(n.hinweis?" – "+n.hinweis:"");
-    b.onclick=()=>{ $("partStart").value=ob.name; S.prefs.part=ob.name; savePrefs(); S.session=null;
+    if (n.foto && (n.markierung||true)){ const wr=document.createElement("div"); wr.className="macMk"; const cv=document.createElement("canvas"); wr.appendChild(cv); const tx=document.createElement("small"); tx.style.color="var(--muted)"; tx.textContent=n.markierung?"Rot = diese Stelle neu":"Altes Foto"; wr.appendChild(tx); macMarkZeichnen(cv,n).then(ok=>{ if (ok) b.after(wr); }); }
+    b.onclick=()=>{ $("partStart").value=ob.name; S.prefs.part=ob.name; savePrefs(); S.session=null; S.macMark=n.foto?n:null; if (n.foto) macMarkZeichnen($("macPip"),n).then(ok=>{ S.macMarkOk=ok; });
       if (n.ansicht==="einbauort"){ $("einFile").click(); return; }
       const i=VIEWS.findIndex(v=>v.k===(VIEWK[n.ansicht]||n.ansicht)); if (i>=0){ S.view=i; S.macNext=i; } toast("„"+ob.name+"“ gewählt. Ansicht: "+(i>=0?VIEWS[i].n:"–")+". Jetzt Kamera starten.",3500); macBox(); };
     el.appendChild(b); });
   druckListe(el,m);
+  ablSetzen();
 }
+function macPipSync(){ const pip=$("macPip"); if (!pip) return; pip.hidden=!(S.macMark&&S.macMarkOk&&S.stream); }
+setInterval(macPipSync,700);
+$("macPip").onclick=()=>{ S.macMark=null; $("macPip").hidden=true; };
 function macDatei(f){ const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result); if (!j||j.format!==1||!Array.isArray(j.objekte)) throw new Error("kein Mac-Stand (format 1)");
-    localStorage.setItem("mpk-mac",JSON.stringify(j)); macBox(); toast("Mac-Stand geladen: "+j.objekte.length+" Objekte, "+macOffen().length+" Nachscan-Wünsche",3500);
+    localStorage.setItem("mpk-mac",JSON.stringify(j)); macBox(); try{ renderHist(); }catch(e){} toast("Mac-Stand geladen: "+j.objekte.length+" Objekte, "+macOffen().length+" Nachscan-Wünsche",3500);
   }catch(e){ toast("Datei passt nicht: "+e.message,4000); } }; r.readAsText(f); }
 function macSollRow(L){
   const o=macObj(S.prefs.part); if (!o||!(o.soll||[]).length||!M.items.length) return;
@@ -3221,7 +3312,7 @@ function macSollRow(L){
 }
 function macZustand(){ const part=S.prefs.part||"", ob=macObj(part), views=new Set(S.photos.map(p=>p.view));
   const se={}; S.photos.forEach(p=>{ if (p.extra&&p.extra.length) se["fotos/"+p.name]=p.extra.map((_,j)=>"fotos/"+serieName(p,j)); });
-  return {...sbZustand(part), ...(Object.keys(se).length?{serie:se}:{}), notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
+  return {...sbZustand(part), ...(teilartGet(part)?{teilart:teilartGet(part)}:{}), ...(Object.keys(se).length?{serie:se}:{}), notiz_audio:S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(part)).map(a=>"notiz/"+a.name), objekt:ob?ob.name:part, notiz:notizGet(part)||null, nachscan_erledigt:ob?(ob.nachscan||[]).filter(n=>n.offen!==false&&views.has(VIEWK[n.ansicht]||n.ansicht)).map(n=>n.id):[]}; }
 function bildInfo(b){ return M.base?{datei:"messung/"+b+"_draufsicht.jpg", x0:M.x0||0, y0:M.y0||0, scale:M.scale, platte:M.pl?M.pl.size:null, kal:kalF(), camH:M.camH||null, h_mm:M.h||0, nadir:M.nadir||null, formel:"px=(P-x0)*scale; P=nadir+(Q-nadir)/((camH-h)/camH) wenn camH&&h&&nadir; Q=c+(mm-c)/kal, c=platte/2"}:null; }
 async function statusSenden(){
   const part=(S.prefs.part||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
@@ -3244,11 +3335,6 @@ $("einFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (!f)
 $("notizGal").onclick=()=>{ const part=(S.prefs.part||$("partStart").value||"").trim(); if (!part){ toast("Erst einen Teil-Namen eingeben"); return; }
   const t=prompt("Notiz zu „"+part+"“ (Einbauort, Anlage, Besonderheiten). Leer = löschen.", notizGet(part)); if (t===null) return; notizSet(part,t.trim()); toast(t.trim()?"Notiz gespeichert, kommt ins Paket":"Notiz gelöscht"); };
 $("statusGal").onclick=statusSenden;
-$("galPkg").onclick=paketAnMac;
-$("nurScan").onchange=e=>{ S.prefs.nurScan=e.target.checked; savePrefs(); nurScanSetzen(); toast(e.target.checked?"Nur Scannen: Mac-Werkzeuge ausgeblendet":"Alle Werkzeuge sichtbar"); };
-nurScanSetzen();
-// Start: Hinweis, wenn der Mac-Stand alt ist
-setTimeout(()=>{ try{ const m=macLaden(), a=macAlter(m); if (m&&a>=3) toast("Mac-Stand ist "+a+" Tage alt. Unten „Mac-Stand neu laden“ tippen.",4000); }catch(e){} },1200);
 setTimeout(()=>{ try{ macBox(); }catch(e){} },300);
 /* ---- 3.3: Messwinkel (senkrechte Wand, Marker 21-24) ---- */
 function wandTiefe(view){ // Teiltiefe senkrecht zur Wand aus der Draufsicht: Lange Seite -> kurze Seite, Enden -> lange Seite
@@ -3265,7 +3351,7 @@ async function grabVideo(c,cx,vw,vh,dauer){ // Live-Video: dauer ms filmen, die 
   const t0=performance.now(), top=[]; let n=0;
   while (performance.now()-t0<dauer){
     cx.drawImage(vid,0,0,vw,vh); n++;
-    const q=schaerfe(c); const r=analyze(q.g,q.W,q.H,{}); const sc=r.fit?q.sh*(r.fit.ids.length===4?1:0.8):q.sh*0.2;
+    const q=schaerfe(c); const r=analyze(q.g,q.W,q.H,{}); const sc=r.fit?q.sh*(r.fit.ids.length>=sollMk(r.fit.pl)?1:0.8):q.sh*0.2;
     if (top.length<3 || sc>top[top.length-1].sc){ const kc=document.createElement("canvas"); kc.width=vw; kc.height=vh; kc.getContext("2d").drawImage(c,0,0); top.push({sc,c:kc}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
     setRing(Math.min(1,(performance.now()-t0)/dauer)); $("hintT").textContent="Video läuft – langsam und ruhig halten";
     await new Promise(r=>setTimeout(r,60));
@@ -3281,7 +3367,7 @@ async function videoDatei(f){ // Video aus der Kamera-App: schärfstes Bild mit 
     for (let t=Math.min(0.05,dur/2); t<dur; t+=step){
       await new Promise(res=>{ v.onseeked=res; v.currentTime=t; setTimeout(res,1500); });
       cx.drawImage(v,0,0,vw,vh); const q=schaerfe(c), r=analyze(q.g,q.W,q.H,{}); if (!r.fit) continue;
-      const sc=q.sh*(r.fit.ids.length===4?1:0.8)/(1+3*Math.max(Math.abs(r.dv||0),Math.abs(r.dh||0))*10);
+      const sc=q.sh*(r.fit.ids.length>=sollMk(r.fit.pl)?1:0.8)/(1+3*Math.max(Math.abs(r.dv||0),Math.abs(r.dh||0))*10);
       if (top.length<3 || sc>top[top.length-1].sc){ const kc=document.createElement("canvas"); kc.width=vw; kc.height=vh; kc.getContext("2d").drawImage(c,0,0); top.push({sc,c:kc,t}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
       toast("Video wird durchsucht … "+Math.round(100*t/dur)+" %",60000);
     }
@@ -3307,7 +3393,7 @@ function unsicher(L){ if (L==null||!isFinite(L)) return null;
   if (!M.plate) return Math.max(0.1, 0.015*L);
   const q=M.qual||{}, e=0.5/Math.max(2,q.pxmm||5), rms=q.rms||0.1, k=kalF()!==1?0.0008:0.003, hk=(M.h>0 && !(M.camH&&M.nadir))?0.005:0.001;
   return Math.max(0.05, Math.sqrt(2*e*e + rms*rms + (k*L)**2 + (hk*L)**2)); }
-function unsTxt(it){ const v=itemNum(it); const u=unsicher(v); return u==null?"":" ±"+u.toFixed(2).replace(".",","); }
+function unsTxt(it){ if (it.hand!=null) return ""; const v=itemNum(it); const u=unsicher(v); return u==null?"":" ±"+u.toFixed(2).replace(".",","); }
 /* ---- 3.5: Sprachnotiz (Audio bleibt auf dem Gerät, geht nur ins Paket) ---- */
 S.sprache=S.sprache||[];
 async function sprachNotiz(){
@@ -3454,7 +3540,7 @@ function sbSpeichern(){ const part=S.sbPart; if (!part){ $("sbSheet").hidden=tru
   toast(n||rows.length?"Steckbrief gespeichert"+(rows.length?", "+rows.length+" Schieblehren-Maß"+(rows.length>1?"e":""):"")+", kommt ins Paket":"Steckbrief leer",2600); }
 function sbZustand(part){ const v=sbGet(part); if (!v) return {};
   const o={}; const st={geraet:v.geraet||"", hersteller:v.hersteller||"", teilenummer:v.teilenummer||"", einbau:v.einbau||""};
-  if (st.geraet||st.hersteller||st.teilenummer||st.einbau) o.steckbrief=st; if ((v.schieblehre||[]).length) o.schieblehre=v.schieblehre.map(r=>({was:r.was, mm:r.mm})); return o; }
+  if (st.geraet||st.hersteller||st.teilenummer||st.einbau) o.steckbrief=st; if ((v.schieblehre||[]).length) o.schieblehre=v.schieblehre.map(r=>Object.assign({was:r.was, mm:r.mm}, r.auftrag_id?{auftrag_id:r.auftrag_id}:{})); return o; }
 $("sbGal").onclick=sbOeffnen; $("sbAdd").onclick=()=>{ const d=sbZeile(null); d.querySelector(".sbmm").focus(); }; $("sbOk").onclick=sbSpeichern;
 
 /* ---- 3.8: Einrichtungs-Check (Platte, Marker, plan, Höhenklotz, Messwinkel, Licht) ---- */
@@ -3462,9 +3548,9 @@ function setupMed(k,v){ const H=S.setupH||(S.setupH={}); const a=H[k]||(H[k]=[])
 function setupItems(r){
   const it=[], add=(st,txt,tip)=>it.push({st,txt,tip:tip||""}), f1=x=>x.toFixed(1).replace(".",","), f2=x=>x.toFixed(2).replace(".",",");
   if (!r || !r.fit){ S.setupH={}; const n=r?r.markers.filter(m=>MARK[m.id]).length:0; add("bad","Keine Platte erkannt ("+n+"/4 Ecken)","Ganze Platte ins Bild, alle 4 schwarzen Ecken sichtbar"); add("bad","Höhenklotz: erst Platte erkennen"); return it; }
-  const pl=r.pl, ids=r.fit.ids, soll=Object.keys(pl.mk).map(Number), fehlt=soll.filter(i=>ids.indexOf(i)<0);
-  add("ok", pl.name+" erkannt");
-  add(fehlt.length?(fehlt.length>1?"bad":"warn"):"ok", fehlt.length?(4-fehlt.length)+"/4 Eck-Marker – Marker "+fehlt.join(", ")+" fehlt":"Alle 4 Eck-Marker frei", fehlt.length?"Nichts auf die Ecken legen, Marker sauber und ganz im Bild":"");
+  const pl=r.pl, ids=r.fit.ids, bmk=pl===PLATES[250]?badMk250():0, soll=Object.keys(pl.mk).map(Number).filter(i=>i!==bmk), fehlt=soll.filter(i=>ids.indexOf(i)<0);
+  add("ok", pl.name+" erkannt"+(bmk?" (Marker "+bmk+" ausgenommen, beschädigte Ecke)":""));
+  add(fehlt.length?(fehlt.length>1?"bad":"warn"):"ok", fehlt.length?(soll.length-fehlt.length)+"/"+soll.length+" Eck-Marker – Marker "+fehlt.join(", ")+" fehlt":"Alle "+soll.length+" Eck-Marker frei", fehlt.length?"Nichts auf die Ecken legen, Marker sauber und ganz im Bild":"");
   add(r.inside?"ok":"bad", r.inside?"Platte ganz im Bild":"Platte am Bildrand abgeschnitten", r.inside?"":"Handy etwas höher halten");
   const rms=setupMed("rms",r.fit.rms);
   if (rms!=null) add(rms<0.5?"ok":rms<1?"warn":"bad", rms<0.5?"Platte liegt plan (Restfehler "+f2(rms)+" mm)":"Platte nicht plan oder Marker beschädigt ("+f2(rms)+" mm)", rms<0.5?"":"Platte flach auf festen Tisch, nicht gebogen, Marker nicht abgelöst");
@@ -3576,6 +3662,7 @@ function nbChecks(r,t,stp){
   add(r.bright<60||r.dark>0.35?"bad":r.glare>0.03?"warn":r.bright>215?"warn":"ok", r.bright<60||r.dark>0.35?"Zu dunkel":r.glare>0.03?"Spiegelung":r.bright>215?"Sehr hell":"Licht gut", r.bright<60?"Mehr Licht, nicht gegen das Fenster":r.glare>0.03?"Lampe seitlich stellen, Spiegelung vermeiden":"");
   const tl=nbTilt(stp.up); if (tl!=null) add(tl>4?"bad":tl>2?"warn":"ok", tl>2?"Schief "+tl.toFixed(1).replace(".",",")+"°":"Gerade", stp.up?"Handy senkrecht halten, nicht kippen":"Handy flach halten");
   const sd=steadyNow(t); add(sd.rr!=null&&sd.rr>6?"bad":"ok", sd.rr!=null&&sd.rr>6?"Wackelt":"Ruhig", "Ellbogen abstützen");
+  if (stp.up===true && NB.refArt) add(NB.ref&&t-NB.refT<2500?"ok":"warn", NB.ref&&t-NB.refT<2500?REF_ART[NB.refArt].n+" erkannt":REF_ART[NB.refArt].n+" nicht gefunden", REF_ART[NB.refArt].tip);
   if (stp.up===true && NB.mitKarte) add(NB.card&&t-NB.cardT<2500?"ok":"warn", NB.card&&t-NB.cardT<2500?"Messkarte erkannt":"Keine Messkarte", "Messkarte aufrecht neben den Gegenstand stellen, Marker zur Kamera");
   if (stp.k==="profil"&&r.sym!=null) add(r.sym>0.06?"bad":r.sym>0.03?"warn":"ok", r.sym>0.06?"Nicht auf der Mittellinie":r.sym>0.03?"Fast mittig":"Auf der Mittellinie", "Handy seitlich verschieben, bis die Mitte des Gegenstands auf der Linie steht");
   if (stp.k==="teller") add(NB.mot>2.5?"warn":"ok", NB.mot>2.5?"Dreht sich …":"Steht still", "");
@@ -3590,6 +3677,7 @@ function nbDraw(r,it){
   x.strokeStyle="#ffffff66"; x.lineWidth=2; x.beginPath(); x.moveTo(c.width/2-20,c.height/2); x.lineTo(c.width/2+20,c.height/2); x.moveTo(c.width/2,c.height/2-20); x.lineTo(c.width/2,c.height/2+20); x.stroke();
   if (NB.steps[NB.step]&&NB.steps[NB.step].k==="profil"){ x.strokeStyle="#4da3ffcc"; x.lineWidth=2; x.setLineDash([14,8]); x.beginPath(); x.moveTo(c.width/2,0); x.lineTo(c.width/2,c.height); x.stroke(); x.setLineDash([]); }
   if (r&&r.box){ const k=vw/r.W, b=r.box.map(v=>v*k*sc); const bad=it.some(q=>q.st==="bad"); x.strokeStyle=bad?"#ff5a4e":it.some(q=>q.st==="warn")?"#f2c200":"#2fd27a"; x.lineWidth=3; x.setLineDash([10,8]); x.strokeRect(ox+b[0],oy+b[1],b[2]-b[0],b[3]-b[1]); x.setLineDash([]); }
+  if (NB.ref&&performance.now()-NB.refT<2500){ const k=vw/NB.ref.W; x.strokeStyle="#ff9f1a"; x.lineWidth=3; x.beginPath(); if (NB.ref.kreis){ const q=NB.ref.kreis; x.arc(ox+q[0]*k*sc,oy+q[1]*k*sc,q[2]*k*sc,0,7); } else NB.ref.ecken.forEach((p,i)=>{ const X=ox+p[0]*k*sc, Y=oy+p[1]*k*sc; i?x.lineTo(X,Y):x.moveTo(X,Y); }); x.closePath(); x.stroke(); }
   if (NB.card&&performance.now()-NB.cardT<2500&&NB.card.ecken){ const k=vw/NB.card.W; x.strokeStyle="#4da3ff"; x.lineWidth=3; x.beginPath(); NB.card.ecken.forEach((p,i)=>{ const X=ox+p[0]*k*sc, Y=oy+p[1]*k*sc; i?x.lineTo(X,Y):x.moveTo(X,Y); }); x.closePath(); x.stroke(); }
 }
 function nbRender(){
@@ -3597,6 +3685,7 @@ function nbRender(){
   $("nbStep").textContent=stp.n; $("nbTip").textContent=stp.tip;
   $("nbCnt").textContent=stp.soll>1?got+"/"+stp.soll:stp.soll===1?(got?"✓":""):got+" Fotos";
   $("nbNext").textContent=NB.step===NB.steps.length-1?"Fertig ✓":"Weiter ▶";
+  nbGhostSync();
   const L=$("nbSteps"); L.innerHTML=""; NB.steps.forEach((q,i)=>{ const b=document.createElement("button"), n=NB.photos.filter(p=>p.view===q.k).length; b.textContent=q.n+(q.soll>1?" "+n+"/"+q.soll:""); if (i===NB.step) b.className="cur"; else if (q.soll?n>=q.soll:n>0) b.className="done"; b.onclick=()=>{ NB.step=i; nbStepStart(); }; L.appendChild(b); });
 }
 function nbStepStart(){ NB.okSince=0; NB.sh=[]; NB.turned=false; NB.headStep=NB.head; const stp=NB.steps[NB.step]; nbRender(); toast(stp.n+": "+stp.tip,4000); say(stp.n+". "+stp.tip.split(".")[0],true); if (stp.k==="vorne") NB.head0=NB.head; }
@@ -3617,7 +3706,7 @@ async function nbStart(){
   try { if (navigator.wakeLock) S.wl=await navigator.wakeLock.request("screen"); } catch(e) {}
   NB.on=true; NB.photos=NB.photos.filter(p=>p.part===S.prefs.part); $("nb").hidden=false; $("nbEnd").hidden=true; $("nbSetup").hidden=false; NB.steps=[]; $("nbStep").textContent="Nachbau"; $("nbTip").textContent=""; $("nbSteps").innerHTML=""; $("nbCnt").textContent=""; $("nbChips").innerHTML=""; $("nbHint").textContent=""; nbLoop();
 }
-function nbStop(){ NB.on=false; cancelAnimationFrame(NB.raf); if (NB.stream) NB.stream.getTracks().forEach(t=>t.stop()); NB.stream=null; $("nbVid").srcObject=null; removeEventListener("deviceorientation", nbOrient); try{ S.wl&&S.wl.release(); }catch(e){} S.wl=null; $("nb").hidden=true; }
+function nbStop(){ nbVoiceStop(); NB.on=false; cancelAnimationFrame(NB.raf); if (NB.stream) NB.stream.getTracks().forEach(t=>t.stop()); NB.stream=null; $("nbVid").srcObject=null; removeEventListener("deviceorientation", nbOrient); try{ S.wl&&S.wl.release(); }catch(e){} S.wl=null; $("nb").hidden=true; }
 function nbLoop(){
   if (!NB.on) return; NB.raf=requestAnimationFrame(nbLoop);
   const t=performance.now(), v=$("nbVid"); if (!v.videoWidth || NB.busy || !$("nbEnd").hidden || !$("nbSetup").hidden || !NB.steps.length || t-NB.lastProc<220) return; NB.lastProc=t;
@@ -3630,9 +3719,10 @@ function nbLoop(){
     const k2=1100/Math.max(v.videoWidth,v.videoHeight), W2=Math.round(v.videoWidth*k2), H2=Math.round(v.videoHeight*k2), c2=NB.pc2||(NB.pc2=document.createElement("canvas")); c2.width=W2; c2.height=H2; const x2=c2.getContext("2d",{willReadFrequently:true}); x2.drawImage(v,0,0,W2,H2);
     const cd=detectCard({x:x2,W:W2,H:H2}); if (cd&&cd.rms<1.5){ const [w,h]=mkDim(); NB.card={W:W2, ecken:[[0,0],[w,0],[w,h],[0,h]].map(q=>ap(cd.H,q)), n:cd.n}; NB.cardT=t; }
   }
+  if (stp.up===true && NB.refArt && t-(NB.refT0||0)>1100){ NB.refT0=t; const rf=refFind(gr,W,H,NB.refArt); if (rf){ NB.ref=Object.assign(rf,{W}); NB.refT=t; } }
   const it=nbChecks(r,t,stp); nbDraw(r,it);
   const ch=$("nbChips"); ch.innerHTML=""; it.forEach(q=>{ const sp=document.createElement("span"); sp.className=q.st; sp.textContent=q.txt; ch.appendChild(sp); });
-  const bad=it.find(q=>q.st==="bad"), warn=it.find(q=>q.st==="warn"&&!/Messkarte/.test(q.txt));
+  const bad=it.find(q=>q.st==="bad"), warn=it.find(q=>q.st==="warn"&&!/Messkarte|nicht gefunden/.test(q.txt));
   $("nbHint").textContent=bad?(bad.hint||bad.txt):warn?(warn.hint||warn.txt):"Passt – ruhig halten";
   $("nbShoot").classList.toggle("ok",!bad);
   if (bad){ NB.okSince=0; if (t-(NB.saidT||0)>4500 && bad.txt!==NB.saidTxt){ NB.saidT=t; NB.saidTxt=bad.txt; say(bad.hint||bad.txt); } return; }
@@ -3652,7 +3742,7 @@ async function nbShoot(auto){
     const vw=v.videoWidth, vh=v.videoHeight, c=document.createElement("canvas"); c.width=vw; c.height=vh; const cx=c.getContext("2d");
     let best=null; for (let i=0;i<3;i++){ if (i) await new Promise(r=>setTimeout(r,90)); cx.drawImage(v,0,0,vw,vh);
       const k=640/Math.max(vw,vh), W=Math.round(vw*k), H=Math.round(vh*k), pc=document.createElement("canvas"); pc.width=W; pc.height=H; const p2=pc.getContext("2d",{willReadFrequently:true}); p2.drawImage(c,0,0,W,H);
-      const st=nbFrameStats(toGray(p2,W,H),W,H); if (!best||(st.sharp||0)>(best.st.sharp||0)) best={st, blob:await new Promise(r=>c.toBlob(r,"image/jpeg",1)), k:vw/W}; }
+      const gg=toGray(p2,W,H), st=nbFrameStats(gg,W,H); if (!best||(st.sharp||0)>(best.st.sharp||0)) best={st, g:gg, W, H, blob:await new Promise(r=>c.toBlob(r,"image/jpeg",1)), k:vw/W}; }
     const it=nbChecks(best.st,performance.now(),stp), bad=it.filter(q=>q.st==="bad"&&!/Wackelt|Schief/.test(q.txt));
     if (bad.length && stp.k!=="detail" && (auto || bad.some(q=>/Unscharf|dunkel/.test(q.txt)))){ toast("Foto verworfen: "+bad.map(q=>q.txt).join(", "),2800); say(bad[0].txt+". Nochmal.",true); NB.okSince=0; return; }
     const w=stp.k==="teller"?NB.photos.filter(p=>p.view==="teller").length*30:nbWinkel(), n=stp.k==="rund"?(w!=null?w:NB.photos.filter(p=>p.view==="rund").length*30):stp.k==="teller"?w:stp.k==="detail"?NB.photos.filter(p=>p.view==="detail").length+1:0;
@@ -3662,10 +3752,14 @@ async function nbShoot(auto){
     const cardOk=NB.card&&performance.now()-NB.cardT<2500&&stp.up===true;
     const card=cardOk?{ecken:NB.card.ecken.map(p=>p.map(q=>+(q*vw/NB.card.W).toFixed(1)))}:null;
     if (card){ const e=card.ecken, [w0,h0]=mkDim(); card.px_mm=+(((Math.hypot(e[1][0]-e[0][0],e[1][1]-e[0][1])+Math.hypot(e[2][0]-e[3][0],e[2][1]-e[3][1]))/2/w0+(Math.hypot(e[3][0]-e[0][0],e[3][1]-e[0][1])+Math.hypot(e[2][0]-e[1][0],e[2][1]-e[1][1]))/2/h0)/2).toFixed(3); }
-    NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:best.blob, winkel_grad:w, neigung:{beta:S.beta!=null?+S.beta.toFixed(1):null, gamma:S.gamma!=null?+S.gamma.toFixed(1):null},
-      schaerfe:best.st.sharp!=null?+best.st.sharp.toFixed(1):null, hell:+best.st.bright.toFixed(0), box:best.st.box?best.st.box.map(q=>Math.round(q*best.k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(best.blob)});
+    const refA=NB.refArt&&stp.up===true?refFind(best.g,best.W,best.H,NB.refArt):null, refAuto=refA?refScale(refA,best.k):null;
+    const prof=stp.k==="profil"&&best.st.box?nbProfil(best.g,best.W,best.H,best.st.box):null;
+    NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:best.blob, referenz_auto:refAuto, profil:prof?prof.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]):null, winkel_grad:w, neigung:{beta:S.beta!=null?+S.beta.toFixed(1):null, gamma:S.gamma!=null?+S.gamma.toFixed(1):null},
+      schaerfe:best.st.sharp!=null?+best.st.sharp.toFixed(1):null, hell:+best.st.bright.toFixed(0), box:best.st.box?best.st.box.map(q=>Math.round(q*best.k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte|nicht gefunden/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(best.blob)});
     if (bad.length && stp.k!=="detail") toast("Foto behalten, aber: "+bad.map(q=>q.txt).join(", "),2600);
     if (stp.k==="rund") NB.lastRund=w;
+    if (refAuto) toast(REF_ART[refAuto.art].n+" erkannt: Maßstab "+refAuto.px_mm.toFixed(2).replace(".",",")+" Pixel/mm",2200);
+    if (prof && $("nbRot").checked){ setTimeout(()=>nb3dZeigen(prof),400); }
     beep(); try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){}
     const got=NB.photos.filter(p=>p.view===stp.k).length;
     if (stp.soll && got>=stp.soll){ say(stp.n+" fertig",true); if (NB.step<NB.steps.length-1){ NB.step++; setTimeout(nbStepStart,700); } }
@@ -3679,23 +3773,126 @@ function nbFertig(){
   const T=$("nbThumbs"); T.innerHTML=""; NB.photos.forEach(p=>{ const d=document.createElement("div"), im=document.createElement("img"); im.src=p.url; if (p.check!=="gut") im.className="warn"; const sm=document.createElement("small"); sm.textContent=p.view==="rund"?p.winkel_grad+"°":p.view; d.appendChild(im); d.appendChild(sm); T.appendChild(d); });
   const fehlt=NB.steps.filter(q=>q.soll&&NB.photos.filter(p=>p.view===q.k).length<q.soll).map(q=>q.n+" ("+NB.photos.filter(p=>p.view===q.k).length+"/"+q.soll+")");
   const karte=NB.photos.some(p=>p.karte);
-  $("nbSum").textContent=NB.photos.length+" Fotos"+(fehlt.length?"\nFehlt noch: "+fehlt.join(", "):"\nAlle Ansichten da")+(karte?"\nMesskarte erkannt: Maßstab vorhanden":"\nOhne Messkarte: Höhe (oder ein anderes Maß) eintippen, sonst Maßstab später am Mac setzen");
+  const ra=NB.photos.find(p=>p.referenz_auto);
+  $("nbSum").textContent=NB.photos.length+" Fotos"+(ra?"\n"+REF_ART[ra.referenz_auto.art].n+" erkannt: Maßstab vorhanden":"")+(fehlt.length?"\nFehlt noch: "+fehlt.join(", "):"\nAlle Ansichten da")+(karte?"\nMesskarte erkannt: Maßstab vorhanden":"\nOhne Messkarte: Höhe (oder ein anderes Maß) eintippen, sonst Maßstab später am Mac setzen");
 }
 async function nbPaket(){
   if (!NB.photos.length){ toast("Noch keine Fotos"); return; }
   const num=id=>{ const v=parseFloat(String($(id).value).replace(",",".")); return isFinite(v)&&v>0?v:null; };
   const part=(S.prefs.part||"Gegenstand").trim(), pn=part.replace(/[^\wäöüÄÖÜß-]+/g,"_");
   const z={app:APP_VER, format:1, modus:"nachbau", objekt:(macObj(part)||{}).name||part, teil:part, datum:new Date().toISOString(),
-    nachbau:{art:$("nbArt").value, rotationssymmetrisch:$("nbRot").checked, masse:{hoehe_mm:num("nbH"), breite_mm:$("nbRot").checked?null:num("nbB"), tiefe_mm:$("nbRot").checked?null:num("nbT"), ...($("nbRot").checked?{durchmesser_mm:num("nbD")}:{})}, ...($("nbArt").value==="lampe"?{fassung:$("nbFassung").value||null}:{}), aufnahme:$("nbRund").value, scan:NB.scan?"scan/"+NB.scan.name:null, referenz:NB.photos.some(p=>p.karte)?"messkarte":null, notiz:$("nbNotiz").value.trim()},
-    fotos:NB.photos.map(p=>({name:p.name, view:p.view==="teller"?"rund":p.view, quelle:p.quelle||"app", winkel_grad:p.winkel_grad, neigung:p.neigung, schaerfe:p.schaerfe, hell:p.hell, box:p.box, karte:p.karte, pruefung:p.check}))};
+    nachbau:{art:$("nbArt").value, rotationssymmetrisch:$("nbRot").checked, masse:{hoehe_mm:num("nbH"), breite_mm:$("nbRot").checked?null:num("nbB"), tiefe_mm:$("nbRot").checked?null:num("nbT"), ...($("nbRot").checked?{durchmesser_mm:num("nbD")}:{})}, ...($("nbArt").value==="lampe"?{fassung:$("nbFassung").value||null}:{}), aufnahme:$("nbRund").value, scan:NB.scan?"scan/"+NB.scan.name:null, referenz:NB.photos.some(p=>p.karte)?"messkarte":((NB.photos.find(p=>p.referenz_auto)||{}).referenz_auto||{}).art||null, notiz:$("nbNotiz").value.trim()},
+    fotos:NB.photos.map(p=>({name:p.name, view:p.view==="teller"?"rund":p.view, quelle:p.quelle||"app", winkel_grad:p.winkel_grad, neigung:p.neigung, schaerfe:p.schaerfe, hell:p.hell, box:p.box, karte:p.karte, referenz_auto:p.referenz_auto||null, profil:p.profil||null, pruefung:p.check}))};
   const files=NB.photos.map(p=>({name:"fotos/"+p.name, data:p.blob})); if (NB.scan) files.push({name:"scan/"+NB.scan.name, data:NB.scan});
   files.push({name:"zustand.json", data:JSON.stringify(z,null,1)});
   files.push({name:"uebersicht.txt", data:"Nachbau: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+NB.photos.length+"\r\n"+NB.photos.map(p=>p.name+": "+p.check).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   const zip=await makeZip(files); NB.lastZip=zip;
+  if (NB.sammeln){ NB.sammeln=false; return {zip, name:pn+"_paket_"+stamp+".zip", part}; }
   const ok=await shareFiles([new File([zip],pn+"_paket_"+stamp+".zip",{type:"application/zip"})],"Nachbau-Paket");
   if (ok) say("Paket gesichert",true);
 }
+/* ---- 4.4: Maßstab ohne Messkarte (Bankkarte, Münze, A4) ---- */
+const REF_ART={bankkarte:{n:"Bankkarte", w:85.6, h:54, tip:"Bankkarte aufrecht neben den Gegenstand stellen, ganz im Bild, vor ruhigem Hintergrund"}, a4:{n:"A4-Blatt", w:297, h:210, tip:"A4-Blatt flach hinter oder neben den Gegenstand, ganz im Bild"}, muenze:{n:"2-€-Münze", d:25.75, tip:"Münze aufrecht neben den Gegenstand stellen, flache Seite zur Kamera"}};
+function refFind(g,W,H,art){
+  const R=REF_ART[art]; if (!R||!g) return null; const N=W*H, lab=new Int32Array(N).fill(-1), q=new Int32Array(N), areas=[]; let best=null, nl=0;
+  const amin=N*0.0015, amax=N*0.35;
+  for (let s0=0;s0<N;s0++){ if (lab[s0]>=0) continue; const sv=g[s0]; let h=0,t=0; q[t++]=s0; lab[s0]=nl;
+    while (h<t){ const i=q[h++], x=i%W;
+      if (x>0){ const j=i-1; if (lab[j]<0 && Math.abs(g[j]-sv)<20){ lab[j]=nl; q[t++]=j; } } if (x<W-1){ const j=i+1; if (lab[j]<0 && Math.abs(g[j]-sv)<20){ lab[j]=nl; q[t++]=j; } }
+      if (i>=W){ const j=i-W; if (lab[j]<0 && Math.abs(g[j]-sv)<20){ lab[j]=nl; q[t++]=j; } } if (i<N-W){ const j=i+W; if (lab[j]<0 && Math.abs(g[j]-sv)<20){ lab[j]=nl; q[t++]=j; } } }
+    areas.push(t); nl++; }
+  const cand=new Map(); areas.forEach((a,l)=>{ if (a>=amin&&a<=amax) cand.set(l,{x0:new Int32Array(H).fill(W), x1:new Int32Array(H).fill(-1), touch:false}); });
+  if (!cand.size) return null;
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){ const c=cand.get(lab[y*W+x]); if (!c) continue; if (x<c.x0[y]) c.x0[y]=x; if (x>c.x1[y]) c.x1[y]=x; if (x===0||x===W-1||y===0||y===H-1) c.touch=true; }
+  cand.forEach((c,l)=>{ if (c.touch) return; const area=areas[l], pts=[]; for (let y=0;y<H;y++) if (c.x1[y]>=0) pts.push([c.x0[y],y],[c.x1[y]+1,y],[c.x0[y],y+1],[c.x1[y]+1,y+1]);
+    const hull=convexHull(pts); if (hull.length<4) return; let ha=0; for (let i=0;i<hull.length;i++){ const a=hull[i], b=hull[(i+1)%hull.length]; ha+=a[0]*b[1]-b[0]*a[1]; } ha=Math.abs(ha)/2; if (area/ha<0.7) return;
+    const mr=minRect(hull); const L=Math.max(mr.w,mr.h), S=Math.min(mr.w,mr.h); if (S<14) return; const rect=ha/(mr.w*mr.h), asp=L/S;
+    let sc=null;
+    if (R.d){ if (asp<1.15 && rect>0.74 && rect<0.84){ const circ=ha/(Math.PI/4*L*S); if (circ>0.93) sc=(1-Math.abs(asp-1))*circ; } }
+    else { const want=R.w/R.h; if (rect>0.9 && Math.abs(asp-want)<want*0.06) sc=rect*(1-Math.abs(asp-want)/want); }
+    if (sc!=null && (!best||sc>best.sc)) best={sc, mr, ha, L, S}; });
+  if (!best) return null;
+  if (R.d){ const c=best.mr.c, d=(best.L+best.S)/2; return {art, kreis:[c[0],c[1],d/2], px_mm:d/R.d}; }
+  return {art, ecken:best.mr.ecken, px_mm:(best.L/R.w+best.S/R.h)/2};
+}
+function refScale(rf,k){ const o={art:rf.art, px_mm:+(rf.px_mm*k).toFixed(3)}; if (rf.ecken) o.ecken=rf.ecken.map(p=>p.map(v=>+(v*k).toFixed(1))); if (rf.kreis) o.kreis=rf.kreis.map(v=>+(v*k).toFixed(1)); return o; }
+function convexHull(P){ P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]); const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); const lo=[],up=[];
+  for (const p of P){ while (lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop(); lo.push(p); }
+  for (let i=P.length-1;i>=0;i--){ const p=P[i]; while (up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0) up.pop(); up.push(p); }
+  up.pop(); lo.pop(); return lo.concat(up); }
+function minRect(h){ let best=null; for (let i=0;i<h.length;i++){ const a=h[i], b=h[(i+1)%h.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if (!L) continue; const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L;
+    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9; for (const p of h){ const u=p[0]*ux+p[1]*uy, v=-p[0]*uy+p[1]*ux; if(u<u0)u0=u; if(u>u1)u1=u; if(v<v0)v0=v; if(v>v1)v1=v; }
+    const ar=(u1-u0)*(v1-v0); if (!best||ar<best.ar) best={ar,ux,uy,u0,u1,v0,v1}; }
+  const P=(u,v)=>[u*best.ux-v*best.uy, u*best.uy+v*best.ux]; const e=[P(best.u0,best.v0),P(best.u1,best.v0),P(best.u1,best.v1),P(best.u0,best.v1)];
+  return {w:best.u1-best.u0, h:best.v1-best.v0, ecken:e, c:P((best.u0+best.u1)/2,(best.v0+best.v1)/2)}; }
+
+/* ---- 4.4: Profil + 3D-Vorschau für Drehkörper ---- */
+function nbProfil(g,W,H,box){ const [bx0,by0,bx1,by1]=box, hh=Math.max(1,by1-by0), out=[], cx=W/2;
+  for (let y=by0+1;y<by1-1;y++){ let xl=-1,xr=-1; for (let x=Math.max(1,bx0);x<=Math.min(W-2,bx1);x++){ const i=y*W+x; if (Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+W]-g[i-W])>40){ if (xl<0) xl=x; xr=x; } }
+    if (xl>=0&&xr>xl) out.push([(y-by0)/hh,(xr-xl)/2/hh]); }
+  if (out.length<8) return null;
+  const m=out.map((p,i)=>{ const w=out.slice(Math.max(0,i-3),i+4).map(q=>q[1]).sort((a,b)=>a-b); return [p[0],w[w.length>>1]]; });
+  const step=Math.max(1,Math.floor(m.length/120)); return m.filter((_,i)=>i%step===0); }
+function nb3dZeichnen(prof,tilt){ const c=$("nb3dC"), d=devicePixelRatio||1, Wc=300, Hc=380; c.width=Wc*d; c.height=Hc*d; const x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,Wc,Hc);
+  const rmax=Math.max(...prof.map(q=>q[1])), k=Math.min(300/(1+2*rmax*Math.sin(tilt)+0.1), 130/Math.max(0.05,rmax)), cx=Wc/2, top=(Hc-k*(1))/2+ k*rmax*Math.sin(tilt)*0.5, ry=Math.sin(tilt);
+  const P=prof.slice().reverse(); // unten zuerst
+  for (const [yy,r] of P){ const rx=r*k, Y=top+yy*k*Math.cos(tilt); if (rx<0.5) continue; const gr=x.createLinearGradient(cx-rx,0,cx+rx,0); gr.addColorStop(0,"#2b5d48"); gr.addColorStop(0.35,"#7fe0b0"); gr.addColorStop(0.6,"#4fb488"); gr.addColorStop(1,"#1d3d30"); x.fillStyle=gr; x.beginPath(); x.ellipse(cx,Y,rx,Math.max(0.6,rx*ry),0,0,7); x.fill(); }
+  const t0=prof[0]; if (t0){ const rx=t0[1]*k; x.fillStyle="#0e1a15"; x.strokeStyle="#9ff0c8"; x.lineWidth=1.5; x.beginPath(); x.ellipse(cx,top+t0[0]*k*Math.cos(tilt),Math.max(1,rx*0.92),Math.max(0.6,rx*0.92*ry),0,0,7); if (ry>0.05) x.fill(); x.stroke(); } }
+function nb3dZeigen(prof){ NB.prof3d=prof; $("nb3d").hidden=false; const h=+$("nbH").value||null; const rmax=Math.max(...prof.map(q=>q[1]));
+  $("nb3dInfo").textContent="Verhältnis größter Ø zu Höhe: "+(2*rmax).toFixed(2).replace(".",",")+(h?" → Ø ca. "+Math.round(2*rmax*h)+" mm bei "+h+" mm Höhe":"");
+  nb3dZeichnen(prof, (+$("nb3dT").value)*Math.PI/180); }
+$("nb3dT").oninput=()=>{ if (NB.prof3d) nb3dZeichnen(NB.prof3d,(+$("nb3dT").value)*Math.PI/180); };
+$("nb3dOk").onclick=()=>{ $("nb3d").hidden=true; };
+$("nb3dNo").onclick=()=>{ $("nb3d").hidden=true; const i=NB.steps.findIndex(q=>q.k==="profil"); if (i>=0){ NB.photos=NB.photos.filter(p=>{ if (p.view==="profil"){ try{ URL.revokeObjectURL(p.url); }catch(e){} return false; } return true; }); NB.step=i; nbStepStart(); } };
+
+/* ---- 4.4: Geisterbild ---- */
+function nbGhostSync(){ const on=S.prefs.nbGhost!==false; $("nbGh").classList.toggle("on",on); const stp=NB.steps[NB.step]; const g=$("nbGhost");
+  if (!on||!stp||stp.k==="detail"||!NB.photos.length){ g.hidden=true; return; }
+  const same=NB.photos.filter(p=>p.view===stp.k), p=same.length?same[same.length-1]:NB.photos[NB.photos.length-1];
+  if (g.dataset.u!==p.url){ g.src=p.url; g.dataset.u=p.url; } g.hidden=false; }
+$("nbGh").onclick=()=>{ S.prefs.nbGhost=S.prefs.nbGhost===false; savePrefs(); nbGhostSync(); toast(S.prefs.nbGhost!==false?"Geisterbild an: voriges Foto halb durchsichtig":"Geisterbild aus",1600); };
+
+/* ---- 4.4: Sprachbefehle „Foto“, „Weiter“, „Zurück“, „Fertig“ ---- */
+function nbVoiceSync(){ const on=!!S.prefs.nbVoice; $("nbMic").classList.toggle("on",on); if (on && NB.on) nbVoiceStart(); else nbVoiceStop(); }
+function nbVoiceStart(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR){ toast("Sprachbefehle gehen auf diesem Gerät nicht (Siri/Diktieren einschalten)",3500); S.prefs.nbVoice=false; savePrefs(); $("nbMic").classList.remove("on"); return; }
+  if (NB.sr) return; const r=new SR(); NB.sr=r; r.lang="de-DE"; r.continuous=true; r.interimResults=false;
+  r.onresult=e=>{ for (let i=e.resultIndex;i<e.results.length;i++){ if (!e.results[i].isFinal) continue; const t=e.results[i][0].transcript.toLowerCase().trim(); nbVoiceCmd(t); } };
+  r.onerror=e=>{ if (e.error==="not-allowed"||e.error==="service-not-allowed"){ toast("Mikrofon nicht erlaubt",2500); S.prefs.nbVoice=false; savePrefs(); $("nbMic").classList.remove("on"); NB.sr=null; } };
+  r.onend=()=>{ NB.sr=null; if (NB.on && S.prefs.nbVoice) setTimeout(()=>{ if (NB.on && S.prefs.nbVoice && !NB.sr) nbVoiceStart(); },300); };
+  try { r.start(); } catch(e){ NB.sr=null; } }
+function nbVoiceStop(){ const r=NB.sr; NB.sr=null; if (r){ r.onend=null; try{ r.stop(); }catch(e){} } }
+function nbVoiceCmd(t){ const now=performance.now(); if (now-(NB.vcT||0)<1200) return; if (window.speechSynthesis && speechSynthesis.speaking) return;
+  const w=t.split(/\s+/).pop(); let ok=true;
+  if (/^(foto|photo|auslösen|bild|klick)$/.test(w)) nbShoot(false);
+  else if (/^(weiter|nächste|nächstes)$/.test(w)) $("nbNext").onclick();
+  else if (/^(zurück)$/.test(w)) $("nbPrev").onclick();
+  else if (/^(fertig)$/.test(w)){ if ($("nbEnd").hidden) nbFertig(); }
+  else ok=false;
+  if (ok){ NB.vcT=now; toast("🎤 "+w,900); } }
+$("nbMic").onclick=()=>{ S.prefs.nbVoice=!S.prefs.nbVoice; savePrefs(); nbVoiceSync(); if (S.prefs.nbVoice) toast("Sprachbefehle an: „Foto“, „Weiter“, „Zurück“, „Fertig“",3000); };
+
+/* ---- 4.4: Unterwegs sammeln ---- */
+async function pkAlle(){ try { return (await hvTx("readonly",st=>st.getAll(),"pakete"))||[]; } catch(e){ return []; } }
+async function pkUpd(){ const a=await pkAlle(); $("pkStart").hidden=!a.length; $("pkCnt").textContent=a.length+" auf dem iPhone, "+(a.reduce((s,p)=>s+p.size,0)/1048576).toFixed(0)+" MB"; return a; }
+async function pkListe(){ const a=await pkUpd(), L=$("pkList"); L.innerHTML=""; if (!a.length){ L.textContent="Keine gesammelten Pakete."; return; }
+  a.sort((x,y)=>y.id-x.id).forEach(p=>{ const r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=p.part+" · "+new Date(p.datum).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+(p.size/1048576).toFixed(1).replace(".",",")+" MB"+(p.gesichert?" · gesichert":"");
+    const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Sichern"; sb.onclick=()=>pkSichern([p]);
+    const db=document.createElement("button"); db.className="btn"; db.textContent="✕"; db.onclick=async()=>{ if (!p.gesichert && !confirm("„"+p.part+"“ ist noch nicht gesichert. Wirklich löschen?")) return; await hvTx("readwrite",st=>st.delete(p.id),"pakete"); pkListe(); };
+    r.append(t,sb,db); L.appendChild(r); }); }
+async function pkSichern(list){ if (!list.length) return; const ok=await shareFiles(list.map(p=>new File([p.blob],p.name,{type:"application/zip"})), list.length+" Pakete");
+  if (!ok) return; for (const p of list){ p.gesichert=true; await hvTx("readwrite",st=>st.put(p),"pakete"); }
+  if (confirm("Gesicherte Pakete vom iPhone löschen? (Speicher frei machen)")) await hvTx("readwrite",st=>{ list.forEach(p=>st.delete(p.id)); },"pakete");
+  pkListe(); }
+$("nbSammeln").onclick=async()=>{ if (!NB.photos.length){ toast("Noch keine Fotos"); return; } NB.sammeln=true; let r; try { r=await nbPaket(); } finally { NB.sammeln=false; } if (!r) return;
+  try { await hvTx("readwrite",st=>st.put({id:Date.now(), name:r.name, part:r.part, datum:new Date().toISOString(), size:r.zip.size, blob:r.zip, gesichert:false}),"pakete"); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+    toast("Paket auf dem iPhone gesammelt. Später: Startseite → 📦 Gesammelte Pakete",3500); say("Paket gesammelt",true); pkUpd(); } catch(e){ toast("Sammeln ging nicht: "+(e.message||e)); } };
+$("pkStart").onclick=()=>{ $("pkSheet").hidden=false; pkListe(); };
+$("pkClose").onclick=()=>{ $("pkSheet").hidden=true; };
+$("pkAll").onclick=async()=>{ const a=(await pkAlle()).filter(p=>!p.gesichert); if (!a.length){ toast("Alles schon gesichert"); return; } pkSichern(a); };
+pkUpd();
+try { $("nbRefArt").value=S.prefs.nbRefArt||""; } catch(e){}
+
 $("nbStart").onclick=nbStart;
 $("nbQuit").onclick=()=>{ const b=$("nbQuit"); if (NB.photos.length && !b.dataset.sure){ b.dataset.sure="1"; toast("Nochmal ✕ tippen zum Beenden. Fotos bleiben bis zum nächsten Nachbau erhalten.",3000); setTimeout(()=>delete b.dataset.sure,3500); return; } delete b.dataset.sure; nbStop(); };
 $("nbShoot").onclick=()=>nbShoot(false);
@@ -3703,7 +3900,7 @@ $("nbPrev").onclick=()=>{ if (NB.step>0){ NB.step--; nbStepStart(); } };
 $("nbNext").onclick=()=>{ if (NB.step<NB.steps.length-1){ NB.step++; nbStepStart(); } else nbFertig(); };
 $("nbBack").onclick=()=>{ $("nbEnd").hidden=true; };
 $("nbSave").onclick=nbPaket;
-$("nbGo").onclick=()=>{ NB.mitKarte=$("nbKarte").checked; NB.card=null; nbBuildSteps(); $("nbSetup").hidden=true; NB.step=0; NB.lastRund=null; nbStepStart(); };
+$("nbGo").onclick=()=>{ NB.mitKarte=$("nbKarte").checked; NB.card=null; NB.refArt=$("nbRefArt").value||null; NB.ref=null; S.prefs.nbRefArt=NB.refArt||""; savePrefs(); nbVoiceSync(); nbBuildSteps(); $("nbSetup").hidden=true; NB.step=0; NB.lastRund=null; nbStepStart(); };
 $("nbImp").onclick=()=>$("nbFile").click();
 $("nbFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if (!f) return; await nbImport(f); };
 $("nbScan").onclick=()=>$("nbScanFile").click();
@@ -3717,8 +3914,9 @@ async function nbImport(f){ // Foto aus der Kamera-App (volle Auflösung) für d
   const cd=detectCard({x:x2,W:c2.width,H:c2.height}); let card=null; if (cd&&cd.rms<1.5){ const [w0,h0]=mkDim(), e2=[[0,0],[w0,0],[w0,h0],[0,h0]].map(q=>ap(cd.H,q).map(v=>+(v/k2).toFixed(1))); card={ecken:e2, px_mm:+(Math.hypot(e2[1][0]-e2[0][0],e2[1][1]-e2[0][1])/w0).toFixed(3)}; }
   const n=stp.k==="detail"?NB.photos.filter(p=>p.view==="detail").length+1:(stp.k==="rund"||stp.k==="teller")?NB.photos.filter(p=>p.view===stp.k).length*30:0, name=nbName(stp.k,n);
   if (stp.soll===1) NB.photos=NB.photos.filter(p=>{ if (p.view===stp.k){ try{ URL.revokeObjectURL(p.url); }catch(e){} return false; } return true; }); NB.photos=NB.photos.filter(p=>p.name!==name);
-  NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:f, winkel_grad:null, neigung:null, schaerfe:st.sharp!=null?+st.sharp.toFixed(1):null, hell:+st.bright.toFixed(0), box:st.box?st.box.map(q=>Math.round(q/k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(f), quelle:"kamera-app"});
-  toast(stp.n+": Foto übernommen ("+img.width+" × "+img.height+")"+(card?", Messkarte erkannt":""),3000); nbRender(); }
+  const ig=toGray(x,W,H), refA=NB.refArt?refFind(ig,W,H,NB.refArt):null, refAuto=refA?refScale(refA,1/k):null, prof=stp.k==="profil"&&st.box?nbProfil(ig,W,H,st.box):null;
+  NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:f, referenz_auto:refAuto, profil:prof?prof.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]):null, winkel_grad:null, neigung:null, schaerfe:st.sharp!=null?+st.sharp.toFixed(1):null, hell:+st.bright.toFixed(0), box:st.box?st.box.map(q=>Math.round(q/k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(f), quelle:"kamera-app"});
+  toast(stp.n+": Foto übernommen ("+img.width+" × "+img.height+")"+(card?", Messkarte erkannt":"")+(refAuto?", "+REF_ART[refAuto.art].n+" erkannt":""),3000); nbRender(); if (prof && $("nbRot").checked) setTimeout(()=>nb3dZeigen(prof),400); }
 $("nbVid").addEventListener("click",()=>{});
 window.__mpk={nbChecks,nbFrameStats,levelTilt,fotoSchaerfe,setupItems,sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
 </script>
