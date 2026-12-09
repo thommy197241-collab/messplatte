@@ -188,18 +188,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .nbMasse{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#nbThumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#nbThumbs div{position:relative}#nbThumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--ok)}#nbThumbs img.warn{border-color:var(--warn)}#nbThumbs small{position:absolute;left:4px;bottom:3px;font-size:11px;background:#000a;padding:0 4px;border-radius:4px}
 #nbEnd .nbMasse input{width:100%;min-width:0;box-sizing:border-box}#nbScan small{display:block;white-space:normal}#nbChips span:empty{display:none}
 #nbSum{font-size:14px;color:var(--muted);white-space:pre-line}
+#camGhost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.35;pointer-events:none;mix-blend-mode:screen}
+#ghbtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}#ghbtn.on{background:#2fd27a33;border-color:#2fd27a}
+#tdList .mrow{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}#tdList .mrow span{flex:1}#tdList .mrow.ok span{opacity:.5;text-decoration:line-through}
 </style>
 </head>
 <body>
 <div id="stage">
   <video id="vid" playsinline muted autoplay></video>
+  <img id="camGhost" hidden alt="">
   <canvas id="ov"></canvas>
   <canvas id="macPip" hidden title="Diese Stelle wünscht der Mac neu (antippen = ausblenden)"></canvas>
   <div id="flash"></div>
   <div id="top">
     <div id="hint"><b id="hintT">Kamera startet …</b><span id="hintS"></span></div>
     <div id="level"><div id="bubble"></div><div id="lvtxt">–</div></div>
-    <button id="detbtn" class="btn" aria-label="Details zeigen">Details</button><button id="mutebtn" class="btn" aria-label="Sprache an/aus">🔊</button><button id="quitbtn" class="btn" aria-label="App beenden">✕</button>
+    <button id="ghbtn" class="btn" aria-label="Ausrichtungshilfe an/aus" title="Voriges Foto dieser Ansicht halb durchsichtig zeigen">👻</button><button id="detbtn" class="btn" aria-label="Details zeigen">Details</button><button id="mutebtn" class="btn" aria-label="Sprache an/aus">🔊</button><button id="quitbtn" class="btn" aria-label="App beenden">✕</button>
   </div>
   <div id="setupBox" hidden><div class="suHead"><b>Einrichtung prüfen</b><button class="btn" id="suDone">Fertig</button></div><div id="suList"></div><div id="suOk" hidden><b id="suOkT">✓ Alles richtig eingerichtet</b><button class="btn primary" id="suOkBtn">Weiter zur Aufnahme</button></div></div>
   <div id="toast"></div>
@@ -335,6 +339,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn" id="suStart">✓ Einrichtung prüfen <small style="color:var(--muted)">Platte, Marker, Höhenklotz, Licht</small></button>
   <button class="btn" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
   <button class="btn" id="nbStart">🏺 Nachbau <small style="color:var(--muted)">Vase, Lampe usw. ohne Platte, App prüft jedes Foto</small></button>
+  <button class="btn" id="tdStart">📝 Noch zu scannen <small id="tdCnt" style="color:var(--muted)"></small></button>
   <button class="btn" id="pkStart" hidden>📦 Gesammelte Pakete <small id="pkCnt" style="color:var(--muted)"></small></button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
@@ -386,6 +391,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="foot"><button class="btn" id="mUndo">Zurück</button><button class="btn" id="mCAD">DXF/SVG</button><button class="btn" id="mBild">Maßbild</button><button class="btn" id="mPkg">Paket</button><button class="btn" id="mArch">Ins Archiv</button><button class="btn" id="m3mf">3MF</button><button class="btn" id="mZg">Zeichnung</button></div>
 </section>
 
+<section id="tdSheet" class="sheet" hidden style="z-index:37">
+  <header><h2>Noch zu scannen</h2><button class="btn" id="tdClose">Zurück</button></header>
+  <p style="color:var(--muted);margin:0 0 8px">Liste für die 5S-Runde. Liegt nur auf diesem iPhone und geht auch ohne Netz. ▶ übernimmt den Namen und startet die Kamera, nach „Speichern“ wird das Teil abgehakt.</p>
+  <textarea id="tdNeu" rows="3" placeholder="Ein Teil pro Zeile, optional mit Bereich: z. B.&#10;Messschieber – Werkbank&#10;Bit-Satz – Schrank 2" style="width:100%;box-sizing:border-box;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px"></textarea>
+  <div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="tdAdd">Hinzufügen</button><button class="btn" id="tdMac">Offene aus Mac-Stand</button><button class="btn" id="tdErl">Erledigte entfernen</button></div>
+  <div class="scroll" id="tdList" style="margin-top:8px"></div>
+</section>
 <section id="pkSheet" class="sheet" hidden style="z-index:37">
   <header><h2>Gesammelte Pakete</h2><button class="btn" id="pkClose">Zurück</button></header>
   <p style="color:var(--muted);margin:0 0 8px">Unterwegs gesammelte Nachbau-Pakete. Sie liegen nur auf diesem iPhone, bis du sie sicherst (z. B. in iCloud Drive/Scanner).</p>
@@ -1356,7 +1368,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.7";
+const APP_VER="4.8";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -3938,6 +3950,45 @@ async function nbImport(f){ // Foto aus der Kamera-App (volle Auflösung) für d
   toast(stp.n+": Foto übernommen ("+img.width+" × "+img.height+")"+(card?", Messkarte erkannt":"")+(refAuto?", "+REF_ART[refAuto.art].n+" erkannt":""),3000); nbRender(); if (prof && $("nbRot").checked) setTimeout(()=>nb3dZeigen(prof),400); }
 $("nbVid").addEventListener("click",()=>{});
 window.__mpk={nbChecks,nbFrameStats,levelTilt,fotoSchaerfe,setupItems,sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
+</script>
+<script>
+/* ---- 4.8: Ausrichtungshilfe zweites Foto (Geisterbild im Kamera-Bild) ---- */
+(function(){
+  const $=id=>document.getElementById(id);
+  function ghSync(){ try{
+    const on=S.prefs.camGhost!==false; $("ghbtn").classList.toggle("on",on); const g=$("camGhost"); const v=VIEWS[S.view];
+    const same=v?S.photos.filter(p=>p.view===v.k&&p.url):[]; const p=same[same.length-1];
+    if (!on||!p||S.quick){ g.hidden=true; return; }
+    if (g.dataset.u!==p.url){ g.src=p.url; g.dataset.u=p.url; } g.hidden=false;
+  }catch(e){} }
+  window.camGhostSync=ghSync;
+  const rv=renderViews; renderViews=function(){ const r=rv.apply(this,arguments); ghSync(); return r; };
+  const ut=updThumb; updThumb=function(){ const r=ut.apply(this,arguments); ghSync(); return r; };
+  $("ghbtn").onclick=()=>{ S.prefs.camGhost=S.prefs.camGhost===false; savePrefs(); ghSync(); toast(S.prefs.camGhost!==false?"Ausrichtungshilfe an: voriges Foto dieser Ansicht liegt halb durchsichtig über dem Bild – Teil und Platte deckungsgleich bringen":"Ausrichtungshilfe aus",2600); };
+})();
+/* ---- 4.8: Offline-Liste „noch zu scannen“ (5S-Runde) ---- */
+(function(){
+  const $=id=>document.getElementById(id), KEY="mp_todo";
+  const lies=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ return []; } };
+  const schreib=a=>{ try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} zaehl(); };
+  const norm=t=>String(t||"").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_").toLowerCase();
+  function zaehl(){ const a=lies(), o=a.filter(x=>!x.ok).length; $("tdCnt").textContent=a.length?(o+" offen"):""; }
+  function liste(){ const a=lies(), L=$("tdList"); L.innerHTML=""; if (!a.length){ L.textContent="Liste ist leer."; return; }
+    a.forEach((x,i)=>{ const r=document.createElement("div"); r.className="mrow"+(x.ok?" ok":""); const t=document.createElement("span"); t.textContent=x.name+(x.bereich?" · "+x.bereich:""); r.appendChild(t);
+      const go=document.createElement("button"); go.className="btn primary"; go.textContent="▶"; go.onclick=()=>{ $("partStart").value=x.name; S.prefs.part=x.name; savePrefs(); S.session=null; $("tdSheet").hidden=true; S.quick=false; $("go").onclick(); };
+      const ok=document.createElement("button"); ok.className="btn"; ok.textContent=x.ok?"↺":"✓"; ok.onclick=()=>{ const b=lies(); b[i].ok=!b[i].ok; schreib(b); liste(); };
+      const del=document.createElement("button"); del.className="btn"; del.textContent="✕"; del.onclick=()=>{ const b=lies(); b.splice(i,1); schreib(b); liste(); };
+      if (!x.ok) r.appendChild(go); r.appendChild(ok); r.appendChild(del); L.appendChild(r); }); }
+  $("tdStart").onclick=()=>{ $("tdSheet").hidden=false; liste(); };
+  $("tdClose").onclick=()=>{ $("tdSheet").hidden=true; zaehl(); };
+  $("tdAdd").onclick=()=>{ const a=lies(); $("tdNeu").value.split(/\n/).map(z=>z.trim()).filter(Boolean).forEach(z=>{ const m=z.split(/\s+[–-]\s+|;/); const n=m[0].trim(); if (n && !a.some(x=>norm(x.name)===norm(n))) a.push({name:n, bereich:(m[1]||"").trim(), ok:false, t:Date.now()}); }); $("tdNeu").value=""; schreib(a); liste(); };
+  $("tdErl").onclick=()=>{ schreib(lies().filter(x=>!x.ok)); liste(); };
+  $("tdMac").onclick=()=>{ try{ const m=macLaden(); if (!m||!m.objekte){ toast("Erst „Mac-Stand laden“ – danach geht das auch offline",2600); return; }
+      const a=lies(); let n=0; macOffen().forEach(({o,n:q})=>{ if (o.name && !a.some(x=>norm(x.name)===norm(o.name))){ a.push({name:o.name, bereich:o.bereich||("Nachscan "+((q&&q.ansicht)||"")), ok:false, t:Date.now()}); n++; } });
+      schreib(a); liste(); toast(n?(n+" Teile vom Mac übernommen"):"Der Mac wünscht gerade keine Nachscans",2400); }catch(e){ toast("Mac-Stand nicht lesbar",2000); } };
+  const sv=$("savebtn").onclick; $("savebtn").onclick=function(){ const r=sv&&sv.apply(this,arguments); try{ const n=norm(S.prefs.part), a=lies(); const x=a.find(q=>!q.ok&&norm(q.name)===n); if (x){ x.ok=true; schreib(a); toast("✓ „"+x.name+"“ in der Liste abgehakt",1800); } }catch(e){} return r; };
+  zaehl();
+})();
 </script>
 </body>
 </html>
