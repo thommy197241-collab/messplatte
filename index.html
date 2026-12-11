@@ -340,8 +340,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
   <button class="btn" id="nbStart">🏺 Nachbau <small style="color:var(--muted)">Vase, Lampe usw. ohne Platte, App prüft jedes Foto</small></button>
   <button class="btn" id="tdStart">📝 Noch zu scannen <small id="tdCnt" style="color:var(--muted)"></small></button>
-  <button class="btn" id="pkStart" hidden>📦 Gesammelte Pakete <small id="pkCnt" style="color:var(--muted)"></small></button>
+  <button class="btn" id="pkStart" hidden>📦 Pakete & Warteschlange <small id="pkCnt" style="color:var(--muted)"></small></button>
   <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
+  <button class="btn" id="stStart">🩺 Selbsttest <small style="color:var(--muted)">Version, Offline, Sensoren, Warteschlange</small></button>
   <button class="btn" id="refStart">Ohne Platte messen</button>
   <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
   <div id="macBox" hidden></div>
@@ -398,9 +399,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="tdAdd">Hinzufügen</button><button class="btn" id="tdMac">Offene aus Mac-Stand</button><button class="btn" id="tdErl">Erledigte entfernen</button></div>
   <div class="scroll" id="tdList" style="margin-top:8px"></div>
 </section>
+<div id="wsBanner" hidden style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;background:#2bb877;color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw;white-space:nowrap;font-size:15px"><span id="wsText">📤 Scans warten</span><button class="btn" id="wsGo" style="background:#fff;color:#14532d;min-height:36px;padding:6px 12px">Jetzt senden</button><button class="btn" id="wsZu" style="min-height:36px;padding:6px 10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">✕</button></div>
+<section id="stSheet" class="sheet" hidden style="z-index:38">
+  <header><h2>🩺 Selbsttest</h2><button class="btn" id="stClose">Fertig</button></header>
+  <p style="color:var(--muted);margin:0 0 8px">Prüft Version, Offline-Speicher, Sensoren, Kamera, Warteschlange und Mac-Stand.</p>
+  <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn primary" id="stNeu">↻ Nochmal</button><button class="btn" id="stKopie">📋 Kopieren</button></div>
+  <div class="scroll" id="stList"></div>
+</section>
 <section id="pkSheet" class="sheet" hidden style="z-index:37">
-  <header><h2>Gesammelte Pakete</h2><button class="btn" id="pkClose">Zurück</button></header>
-  <p style="color:var(--muted);margin:0 0 8px">Unterwegs gesammelte Nachbau-Pakete. Sie liegen nur auf diesem iPhone, bis du sie sicherst (z. B. in iCloud Drive/Scanner).</p>
+  <header><h2>Pakete & Warteschlange</h2><button class="btn" id="pkClose">Zurück</button></header>
+  <p style="color:var(--muted);margin:0 0 8px">Gesammelte Pakete und Scans, die ohne Netz entstanden sind. Sie liegen nur auf diesem iPhone, bis du sie sicherst (z. B. in iCloud Drive/Scanner). Gesicherte Pakete räumt die App nach 14 Tagen selbst weg.</p>
+  <label class="row" style="margin:0 0 8px"><span>Offline-Warteschlange<small>Jedes Scan-Paket wird zuerst sicher aufs iPhone gelegt. Ohne Netz wartet es hier und die App meldet sich, sobald wieder Netz da ist.</small></span><input type="checkbox" id="wsAn" checked></label>
   <button class="btn primary" id="pkAll">Alle sichern</button>
   <div class="scroll" id="pkList" style="margin-top:8px"></div>
 </section>
@@ -1368,7 +1377,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.8";
+const APP_VER="4.9";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -2013,7 +2022,7 @@ async function exportCAD(){
 async function exportPackage(){
   toast("Paket wird gepackt …",1500);
   const pk=await buildPackage();
-  await shareFiles([new File([pk.zip],pk.fileName,{type:"application/zip"})],"Paket");
+  await wsSenden(pk.zip, pk.fileName, (S.prefs.part||"Teil").trim(), "Paket");
 }
 // Kopie der Draufsicht mit eingezeichneten Maßen (Original-Foto bleibt unverändert)
 async function massBild(){
@@ -3820,7 +3829,7 @@ async function nbPaket(){
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   const zip=await makeZip(files); NB.lastZip=zip;
   if (NB.sammeln){ NB.sammeln=false; return {zip, name:pn+"_paket_"+stamp+".zip", part}; }
-  const ok=await shareFiles([new File([zip],pn+"_paket_"+stamp+".zip",{type:"application/zip"})],"Nachbau-Paket");
+  const ok=await wsSenden(zip, pn+"_paket_"+stamp+".zip", part, "Nachbau-Paket");
   if (ok) say("Paket gesichert",true);
 }
 /* ---- 4.4: Maßstab ohne Messkarte (Bankkarte, Münze, A4) ---- */
@@ -3905,14 +3914,15 @@ $("nbMic").onclick=()=>{ S.prefs.nbVoice=!S.prefs.nbVoice; savePrefs(); nbVoiceS
 
 /* ---- 4.4: Unterwegs sammeln ---- */
 async function pkAlle(){ try { return (await hvTx("readonly",st=>st.getAll(),"pakete"))||[]; } catch(e){ return []; } }
-async function pkUpd(){ const a=await pkAlle(); $("pkStart").hidden=!a.length; $("pkCnt").textContent=a.length+" auf dem iPhone, "+(a.reduce((s,p)=>s+p.size,0)/1048576).toFixed(0)+" MB"; return a; }
+async function pkUpd(){ const a=await pkAlle(), w=a.filter(p=>!p.gesichert).length; $("pkStart").hidden=!a.length; $("pkCnt").textContent=a.length+" auf dem iPhone, "+(a.reduce((s,p)=>s+p.size,0)/1048576).toFixed(0)+" MB"+(w?" · "+w+" warten":""); wsBannerUpd(a); return a; }
 async function pkListe(){ const a=await pkUpd(), L=$("pkList"); L.innerHTML=""; if (!a.length){ L.textContent="Keine gesammelten Pakete."; return; }
   a.sort((x,y)=>y.id-x.id).forEach(p=>{ const r=document.createElement("div"); r.className="mrow"; const t=document.createElement("span"); t.textContent=p.part+" · "+new Date(p.datum).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+(p.size/1048576).toFixed(1).replace(".",",")+" MB"+(p.gesichert?" · gesichert":"");
     const sb=document.createElement("button"); sb.className="btn"; sb.textContent="Sichern"; sb.onclick=()=>pkSichern([p]);
     const db=document.createElement("button"); db.className="btn"; db.textContent="✕"; db.onclick=async()=>{ if (!p.gesichert && !confirm("„"+p.part+"“ ist noch nicht gesichert. Wirklich löschen?")) return; await hvTx("readwrite",st=>st.delete(p.id),"pakete"); pkListe(); };
     r.append(t,sb,db); L.appendChild(r); }); }
 async function pkSichern(list){ if (!list.length) return; const ok=await shareFiles(list.map(p=>new File([p.blob],p.name,{type:"application/zip"})), list.length+" Pakete");
-  if (!ok) return; for (const p of list){ p.gesichert=true; await hvTx("readwrite",st=>st.put(p),"pakete"); }
+  if (!ok) return; for (const p of list){ p.gesichert=true; p.gesichertAm=new Date().toISOString(); await hvTx("readwrite",st=>st.put(p),"pakete"); }
+  if (list.every(p=>p.auto)){ pkListe(); return; }
   if (confirm("Gesicherte Pakete vom iPhone löschen? (Speicher frei machen)")) await hvTx("readwrite",st=>{ list.forEach(p=>st.delete(p.id)); },"pakete");
   pkListe(); }
 $("nbSammeln").onclick=async()=>{ if (!NB.photos.length){ toast("Noch keine Fotos"); return; } NB.sammeln=true; let r; try { r=await nbPaket(); } finally { NB.sammeln=false; } if (!r) return;
@@ -3923,6 +3933,67 @@ $("pkClose").onclick=()=>{ $("pkSheet").hidden=true; };
 $("pkAll").onclick=async()=>{ const a=(await pkAlle()).filter(p=>!p.gesichert); if (!a.length){ toast("Alles schon gesichert"); return; } pkSichern(a); };
 pkUpd();
 try { $("nbRefArt").value=S.prefs.nbRefArt||""; } catch(e){}
+
+/* ---- 4.9: Offline-Warteschlange (Scans ohne Netz sammeln, nachschicken) ---- */
+// iOS erlaubt das Teilen-Menü nur nach einem Antippen. „Automatisch“ heißt darum: sobald Netz da ist, meldet sich die App mit „Jetzt senden“.
+function wsAn(){ return S.prefs.wsAn!==false; }
+async function wsSenden(zip, name, part, label){
+  let id=null;
+  if (wsAn()){ try { id=Date.now(); await hvTx("readwrite",st=>st.put({id, name, part, datum:new Date().toISOString(), size:zip.size, blob:zip, gesichert:false, auto:true}),"pakete"); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} } catch(e){ id=null; } }
+  if (id && navigator.onLine===false){ toast("📶 Kein Netz: „"+part+"“ wartet sicher auf dem iPhone. Sobald Netz da ist, meldet sich die App.",4200); say("Kein Netz. Paket wartet.",true); pkUpd(); return false; }
+  const ok=await shareFiles([new File([zip],name,{type:"application/zip"})],label);
+  if (id){ try { const a=await pkAlle(), p=a.find(x=>x.id===id); if (p){ if (ok){ p.gesichert=true; p.gesichertAm=new Date().toISOString(); } await hvTx("readwrite",st=>st.put(p),"pakete"); } } catch(e){}
+    if (!ok) toast("Nicht gesichert: das Paket wartet auf dem iPhone (📦 Pakete & Warteschlange).",3500); }
+  pkUpd(); return ok;
+}
+function wsBannerUpd(a){ const w=(a||[]).filter(p=>!p.gesichert), b=$("wsBanner"); if (!b) return;
+  const zeigen=w.length && navigator.onLine!==false && !wsBannerUpd.weg; b.hidden=!zeigen;
+  if (zeigen) $("wsText").textContent="📤 "+w.length+(w.length===1?" Scan wartet":" Scans warten"); }
+async function wsAufraeumen(){ try { const a=await pkAlle(), alt=Date.now()-14*864e5; const weg=a.filter(p=>p.auto && p.gesichert && new Date(p.gesichertAm||p.datum).getTime()<alt);
+  if (weg.length) await hvTx("readwrite",st=>{ weg.forEach(p=>st.delete(p.id)); },"pakete"); } catch(e){} }
+$("wsGo").onclick=async()=>{ const a=(await pkAlle()).filter(p=>!p.gesichert); if (!a.length){ pkUpd(); return; } await pkSichern(a); pkUpd(); };
+$("wsZu").onclick=()=>{ wsBannerUpd.weg=true; $("wsBanner").hidden=true; };
+$("wsAn").checked=wsAn(); $("wsAn").onchange=e=>{ S.prefs.wsAn=e.target.checked; savePrefs(); };
+addEventListener("online",async()=>{ wsBannerUpd.weg=false; const a=await pkAlle(), w=a.filter(p=>!p.gesichert); if (w.length){ toast("📶 Netz ist wieder da: "+w.length+" Scan(s) bereit zum Senden",3500); try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){} } pkUpd(); });
+addEventListener("offline",()=>{ $("wsBanner").hidden=true; });
+document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="visible") pkUpd(); });
+wsAufraeumen().then(pkUpd);
+
+/* ---- 4.9: Selbsttest ---- */
+async function stLauf(){
+  const L=$("stList"), P=[]; L.textContent="Prüfe …";
+  const add=(name,st,text,tipp)=>P.push({name,st,text,tipp:tipp||""});
+  add("App-Version", "g", APP_VER);
+  try { const r=await Promise.race([fetch("version.txt?t="+Date.now(),{cache:"no-store"}), new Promise((_,rj)=>setTimeout(()=>rj(new Error("Zeit")),5000))]); const v=(await r.text()).trim();
+    add("Online-Version", v===APP_VER?"g":"y", v===APP_VER?"aktuell ("+v+")":"neu online: "+v, v===APP_VER?"":"App schließen und neu öffnen, dann lädt sie die neue Version."); }
+  catch(e){ add("Online-Version", "x", navigator.onLine===false?"kein Netz – App läuft offline weiter":"nicht abrufbar"); }
+  add("Netz", navigator.onLine===false?"y":"g", navigator.onLine===false?"offline":"online", navigator.onLine===false?"Scans landen in der Warteschlange.":"");
+  try { const sw=navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); add("Offline-Betrieb", sw&&sw.active?"g":"y", sw&&sw.active?"aktiv":"nicht aktiv", sw&&sw.active?"":"App einmal mit Netz öffnen."); } catch(e){ add("Offline-Betrieb","y","unbekannt"); }
+  try { const k=await caches.keys(), c=k.length?await caches.open(k[0]):null, hat=c?!!(await c.match("index.html")):false; add("Offline-Speicher", hat?"g":"y", hat?"App liegt im Speicher ("+k.join(", ")+")":"App noch nicht gespeichert", hat?"":"App einmal mit Netz öffnen und kurz warten."); } catch(e){ add("Offline-Speicher","x","nicht prüfbar"); }
+  try { const e=navigator.storage&&await navigator.storage.estimate(), pe=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;
+    if (e) add("Speicher", e.quota&&e.usage/e.quota>0.8?"y":"g", (e.usage/1048576).toFixed(0)+" MB belegt"+(e.quota?" von "+(e.quota/1073741824).toFixed(1)+" GB":"")+(pe?" · dauerhaft":""), pe===false?"Gesicherte Pakete löschen hält das iPhone frei.":""); } catch(e){}
+  try { const a=await pkAlle(), w=a.filter(p=>!p.gesichert); add("Warteschlange", w.length?"y":"g", w.length?w.length+" Paket(e) noch nicht gesichert":"leer", w.length?"📦 Pakete & Warteschlange → Alle sichern.":""); } catch(e){ add("Warteschlange","r","Datenbank nicht lesbar","App neu öffnen."); }
+  try { await hvDB(); add("Datenbank (Verlauf, Pakete)","g","ok"); } catch(e){ add("Datenbank (Verlauf, Pakete)","r","Fehler: "+(e.message||e),"App neu öffnen. Hilft das nicht: Safari-Daten der Seite prüfen."); }
+  try { const n=await new Promise((res,rj)=>{ const r=indexedDB.open("mpk-archiv"); r.onsuccess=()=>{ r.result.close(); res(true); }; r.onerror=()=>rj(r.error); }); add("Teile-Archiv","g","ok"); } catch(e){ add("Teile-Archiv","y","nicht lesbar"); }
+  const mac=macLaden(); if (mac){ const h=(Date.now()-new Date(mac.erstellt||0).getTime())/36e5; add("Mac-Stand", h<24*7?"g":"y", "vom "+new Date(mac.erstellt||Date.now()).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" ("+(mac.objekte||[]).length+" Objekte)", h<24*7?"":"Startseite → Mac-Stand laden (Datei Scanner/Mac-Stand.json)."); }
+  else add("Mac-Stand","y","noch nie geladen","Startseite → Mac-Stand laden.");
+  add("Bewegungssensor (Waage)", typeof DeviceOrientationEvent!=="undefined"?"g":"r", typeof DeviceOrientationEvent!=="undefined"?"vorhanden"+(DeviceOrientationEvent.requestPermission?" (Freigabe beim Start)":""):"fehlt");
+  add("Kamera", navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?"g":"r", navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?"verfügbar":"nicht verfügbar", navigator.mediaDevices?"":"In Safari öffnen (nicht in einer anderen App).");
+  try { const st=window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone; add("Startbildschirm-App", st?"g":"y", st?"vom Home-Bildschirm gestartet":"läuft im Browser", st?"":"Teilen → „Zum Home-Bildschirm“, dann läuft sie offline zuverlässiger."); } catch(e){}
+  const F={g:"#2bb877",y:"#ffb020",r:"#ff5a52",x:"#8a94a6"}; stLauf.P=P;
+  const n=P.filter(p=>p.st==="r").length; L.innerHTML="";
+  const kopf=document.createElement("div"); kopf.style.cssText="margin:0 0 8px;font-weight:600"; kopf.textContent=n?n+" Fehler gefunden":"✓ Keine Fehler"; kopf.style.color=n?F.r:F.g; L.appendChild(kopf);
+  P.sort((a,b)=>"rygx".indexOf(a.st)-"rygx".indexOf(b.st)).forEach(p=>{ const r=document.createElement("div"); r.className="mrow"; r.style.cssText="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)";
+    const i=document.createElement("i"); i.style.cssText="flex:none;width:11px;height:11px;border-radius:50%;margin-top:5px;background:"+F[p.st]; const t=document.createElement("div");
+    const b=document.createElement("b"); b.textContent=p.name; const sm=document.createElement("small"); sm.style.cssText="display:block;color:var(--muted)"; sm.textContent=p.text; t.append(b,sm);
+    if (p.tipp && p.st!=="g"){ const e=document.createElement("small"); e.style.cssText="display:block;color:#ffb020"; e.textContent="→ "+p.tipp; t.appendChild(e); }
+    r.append(i,t); L.appendChild(r); });
+}
+$("stStart").onclick=()=>{ $("stSheet").hidden=false; stLauf(); };
+$("stClose").onclick=()=>{ $("stSheet").hidden=true; };
+$("stNeu").onclick=stLauf;
+$("stKopie").onclick=async()=>{ const P=stLauf.P||[]; const t="Selbsttest Messplatten-Kamera "+APP_VER+" · "+new Date().toLocaleString("de-DE")+"\n"+P.map(p=>"["+p.st+"] "+p.name+": "+p.text+(p.tipp?" → "+p.tipp:"")).join("\n"); try{ await navigator.clipboard.writeText(t); toast("Kopiert"); }catch(e){ toast("Kopieren ging nicht"); } };
+
 
 $("nbStart").onclick=nbStart;
 $("nbQuit").onclick=()=>{ const b=$("nbQuit"); if (NB.photos.length && !b.dataset.sure){ b.dataset.sure="1"; toast("Nochmal ✕ tippen zum Beenden. Fotos bleiben bis zum nächsten Nachbau erhalten.",3000); setTimeout(()=>delete b.dataset.sure,3500); return; } delete b.dataset.sure; nbStop(); };
