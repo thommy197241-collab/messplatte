@@ -214,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div id="bar">
       <div class="side">
         <button id="thumbbtn" class="btn" aria-label="Fotos ansehen"><em id="cnt" hidden>0</em></button>
-        <button id="autobtn" class="btn on">Auto</button><button id="vidbtn" class="btn">Video</button>
+        <button id="autobtn" class="btn on">Auto</button><button id="genaubtn" class="btn" title="Locker = Alltag, schnell. Genau = strenge Werte für Passteile">Locker</button><button id="vidbtn" class="btn">Video</button>
       </div>
       <button id="shoot" aria-label="Foto aufnehmen"><svg id="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="35" fill="none" stroke="#2fd27a" stroke-width="4" stroke-dasharray="220" stroke-dashoffset="220" id="ringc"/></svg></button>
       <div class="side r">
@@ -919,6 +919,18 @@ function applyZoom(){
   } else $("zoomRow").hidden=true;
 }
 
+/* ---------- 4.9: Grenzen je Modus (locker = Alltag, genau = alte strenge Werte) ---------- */
+function TOL(){ return S.prefs.genau
+  ? {genau:true, fillBad:0.72, fillWarn:0.80, fillMax:0.96, miBad:0.08, miWarn:0.05, dmBad:0.025, dmWarn:0.015, lvBad:3, lvWarn:2, serie:2200, warte:400}
+  : {genau:false, fillBad:0.60, fillWarn:0.68, fillMax:0.97, miBad:0.15, miWarn:0.10, dmBad:0.05, dmWarn:0.03, lvBad:5, lvWarn:3.5, serie:1500, warte:120}; }
+function setGenau(v){ S.prefs.genau=!!v; savePrefs(); const b=$("genaubtn"); if (b){ b.classList.toggle("on",!!v); b.textContent=v?"Genau":"Locker"; } }
+// Haptik: iPhone-Safari kennt navigator.vibrate nicht, ein Schalter-Häkchen löst dort aber ein kurzes Tippen aus (iOS 18)
+let HAP=null;
+function haptic(n){ n=n||1;
+  try{ if (navigator.vibrate && navigator.vibrate(n>1?[40,60,40]:40)) return; }catch(e){}
+  try{ if (!HAP){ HAP=document.createElement("label"); HAP.style.cssText="position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none"; const i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); HAP.appendChild(i); document.body.appendChild(HAP); }
+    HAP.click(); if (n>1) setTimeout(()=>HAP.click(),110); }catch(e){} }
+
 /* ---------- Bewertung ---------- */
 function steadyNow(t){
   S.rot=S.rot.filter(r=>t-r[0]<500);
@@ -936,30 +948,31 @@ function evaluate(r, t){
     if (r.pl) add("pl", r.pl.wand?"Messwinkel":r.pl.size===150?"Kleine Platte":"Platte 250", "ok", null);
     // Abstand
     let st="ok", h=null, sub=null;
+    const T=TOL();
     if (!r.inside) { st="bad"; h="Zu nah – etwas höher gehen"; sub="Die Platte ist am Rand abgeschnitten"; }
-    else if (r.fill<0.72) { st="bad"; h="Zu weit – näher ran"; sub="Platte soll fast das ganze Bild füllen"; }
-    else if (r.fill<0.80) { st="warn"; h="Etwas näher ran"; }
-    else if (r.fill>0.96) { st="bad"; h="Zu nah – etwas höher gehen"; }
+    else if (r.fill<T.fillBad) { st="bad"; h="Zu weit – näher ran"; sub="Platte soll fast das ganze Bild füllen"; }
+    else if (r.fill<T.fillWarn) { st="warn"; h="Etwas näher ran"; }
+    else if (r.fill>T.fillMax) { st="bad"; h="Zu nah – etwas höher gehen"; }
     add("ab","Abstand "+Math.round(r.fill*100)+" %",st,h,sub);
     // Mitte
     const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
-    let mh=null; if (om>0.05) mh = Math.abs(ox)>Math.abs(oy) ? (ox<0?"Handy etwas nach links":"Handy etwas nach rechts") : (oy<0?"Handy etwas nach oben schieben":"Handy etwas nach unten schieben");
-    add("mi","Mitte",om>0.08?"bad":om>0.05?"warn":"ok",mh,"Platte mittig ins Bild");
+    let mh=null; if (om>T.miWarn) mh = Math.abs(ox)>Math.abs(oy) ? (ox<0?"Handy etwas nach links":"Handy etwas nach rechts") : (oy<0?"Handy etwas nach oben schieben":"Handy etwas nach unten schieben");
+    add("mi","Mitte",om>T.miBad?"bad":om>T.miWarn?"warn":"ok",mh,"Platte mittig ins Bild");
     // Winkel aus dem Bild
     const dv=r.dv, dh=r.dh, dm=Math.max(Math.abs(dv),Math.abs(dh));
-    let wh=null; if (dm>0.015) wh = Math.abs(dv)>Math.abs(dh) ? (dv>0?"Handy oben etwas absenken":"Handy oben etwas anheben") : (dh>0?"Handy rechts etwas absenken":"Handy rechts etwas anheben");
-    add("wi","Winkel Bild",dm>0.025?"bad":dm>0.015?"warn":"ok",wh,"Platte erscheint schief, sie soll ein sauberes Quadrat sein");
+    let wh=null; if (dm>T.dmWarn) wh = Math.abs(dv)>Math.abs(dh) ? (dv>0?"Handy oben etwas absenken":"Handy oben etwas anheben") : (dh>0?"Handy rechts etwas absenken":"Handy rechts etwas anheben");
+    add("wi","Winkel Bild",dm>T.dmBad?"bad":dm>T.dmWarn?"warn":"ok",wh,"Platte erscheint schief, sie soll ein sauberes Quadrat sein");
     // Licht
     if (r.bright!=null) {
       let ls="ok", lh=null, lsub=null;
       if (r.glare>0.01) { ls="bad"; lh="Spiegelung auf der Platte"; lsub="Licht anders stellen oder Handy leicht verschieben"; }
-      else if (r.bright<70) { ls="bad"; lh="Zu dunkel – mehr Licht"; }
+      else if (r.bright<70) { ls=(T.genau||r.bright<45)?"bad":"warn"; lh="Zu dunkel – mehr Licht"; }
       else if (r.bright>215) { ls="warn"; lh="Sehr hell – Licht etwas weg"; }
       add("li","Licht",ls,lh,lsub);
     }
     if (r.shade!=null || r.hardShadow!=null) {
       const hs=r.hardShadow||0, sh=r.shade||1;
-      const st = hs>0.10 ? "bad" : (hs>0.04 || sh>1.45) ? "warn" : "ok";
+      const st = hs>0.10 ? (T.genau?"bad":"warn") : (hs>0.04 || sh>1.45) ? "warn" : "ok";
       const hh = hs>0.04 ? "Harter Schatten auf der Platte" : sh>1.45 ? "Ungleichmäßiges Licht" : null;
       add("sc","Schatten",st,hh, hs>0.04 ? "Licht von oben oder weicher machen, Lampe nicht schräg" : "Nicht mit dem Rücken zum Licht stehen");
     }
@@ -967,14 +980,14 @@ function evaluate(r, t){
     if (r.sharp!=null) {
       S.sharpHist.push([t,r.sharp]); S.sharpHist=S.sharpHist.filter(x=>t-x[0]<3000);
       const best=Math.max(...S.sharpHist.map(x=>x[1]));
-      const ss = r.sharp<25 ? "bad" : r.sharp<0.7*best ? "warn" : "ok";
+      let ss = r.sharp<25 ? "bad" : r.sharp<0.7*best ? "warn" : "ok"; if (!T.genau && ss==="bad") ss="warn";
       add("sh","Schärfe",ss,ss!=="ok"?"Unscharf – kurz ruhig halten":null,"Auf die Platte tippen stellt scharf");
     }
   }
   // Wasserwaage
   if (S.beta!=null) {
     const [bb,gg]=levelBG(), tilt=Math.hypot(bb,gg), wnd=!!(S.res&&S.res.pl&&S.res.pl.wand);
-    const st=tilt>3?(P.levelReq?"bad":"warn"):tilt>2?"warn":"ok";
+    const TL=TOL(), st=tilt>TL.lvBad?(P.levelReq?"bad":"warn"):tilt>TL.lvWarn?"warn":"ok";
     let h=null; if (st!=="ok") h=wnd?"Handy senkrecht vor die Wand halten":Math.abs(bb)>Math.abs(gg)?(bb>0?"Handy oben etwas absenken":"Handy oben etwas anheben"):(gg>0?"Handy rechts etwas anheben":"Handy rechts etwas absenken");
     add("wa","Waage "+tilt.toFixed(1).replace(".",",")+"°",st,h,"Handy waagerecht halten");
   }
@@ -982,8 +995,8 @@ function evaluate(r, t){
   const lng=Math.max(vid.videoWidth,vid.videoHeight);
   if (lng && lng<3000) add("rs","Nur "+vid.videoWidth+"×"+vid.videoHeight,"warn",null);
   // Ruhe
-  const sd=steadyNow(t); const moving=(sd.rr!=null&&sd.rr>6)||sd.img>0.006;
-  add("ru","Ruhig",moving?"bad":"ok",moving?"Ruhig halten":null,"Ellbogen abstützen");
+  const sd=steadyNow(t), G=TOL().genau; const moving=(sd.rr!=null&&sd.rr>6)||sd.img>0.006, wild=(sd.rr!=null&&sd.rr>30)||sd.img>0.03;
+  add("ru","Ruhig",G?(moving?"bad":"ok"):(wild?"bad":moving?"warn":"ok"),G?(moving?"Ruhig halten":null):(wild?"Etwas ruhiger halten":null),"Ellbogen abstützen");
   // Höhenklotz
   if (r) add("kl","Klotz", r.klotz?"ok":(P.klotzReq?"bad":"warn"), r.klotz?null:"Höhenklotz nicht erkannt", "Klotz mit Marker nach oben ins grüne Feld stellen");
   const blocking=chips.some(c=>c.st==="bad");
@@ -1006,9 +1019,10 @@ function smoothRes(r,t){
   SM.last=r; SM.lastT=t; return r;
 }
 function stabilize(ev,t){
-  const HOLD=600;
+  const RANK={ok:0,warn:1,bad:2}, G=TOL().genau;
   for (const c of ev.chips){
     const m=SM.chips[c.k]||(SM.chips[c.k]={st:c.st,cand:c.st,since:t});
+    const HOLD=G?600:(RANK[c.st]<RANK[m.st]?200:500);
     if (c.st===m.st) { m.cand=c.st; }
     else { if (m.cand!==c.st){ m.cand=c.st; m.since=t; } if (t-m.since>=HOLD) m.st=c.st; }
     c.st=m.st;
@@ -1055,7 +1069,7 @@ function renderUI(ev){
   const chips=$("chips"); chips.innerHTML="";
   for (const c of ev.chips){ const s=document.createElement("span"); s.className="chip "+c.st; s.innerHTML="<i></i>"; s.appendChild(document.createTextNode(c.label)); chips.appendChild(s); }
   const h=ev.hints[0];
-  if (ev.ok) { $("hintT").textContent = S.auto ? (S.armed ? "Passt – ruhig halten" : "Passt – auslösen mit dem Knopf") : "Passt – jetzt auslösen"; $("hintS").textContent = h ? h.hint : VIEWS[S.view].n+": "+VIEWS[S.view].tip; }
+  if (ev.ok) { $("hintT").textContent = S.auto ? (S.armed ? "Passt – kurz so halten" : "Passt – auslösen mit dem Knopf") : "Passt – jetzt auslösen"; $("hintS").textContent = h ? h.hint : VIEWS[S.view].n+": "+VIEWS[S.view].tip; }
   else if (h) { if ($("hintT").textContent!==h.hint){ $("hintT").textContent=h.hint; $("hintS").textContent=h.sub||""; } }
   $("shoot").classList.toggle("ready", ev.ok);
   // Wasserwaage
@@ -1086,15 +1100,14 @@ function loop(){
   if (S.setup){ setupCheck(r,t); setRing(0); S.okSince=0; return; }
   if (!ev.ok) { S.okSince=0; if (t-S.lastShot>1500) S.armed=true; setRing(0); return; }
   if (!S.auto || !S.armed) { setRing(0); return; }
-  if (!S.okSince) { S.okSince=t; readySignal(); }
-  const f=Math.min(1,(t-S.okSince)/900); setRing(f);
-  if (f>=1) shoot(true);
+  if (!S.okSince) { S.okSince=t; }
+  if (t-S.okSince>=TOL().warte) shoot(true);
 }
 
 /* ---------- Aufnahme + Schnellcheck ---------- */
 function readySignal(){
   if (S.prefs.readyTone && S.audio) { try { const a=S.audio, o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; g.gain.value=0.08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+0.05); } catch(e) {} }
-  try { navigator.vibrate && navigator.vibrate(40); } catch(e) {}
+  haptic(1);
   const st=$("stage"); st.classList.remove("go"); void st.offsetWidth; st.classList.add("go");
 }
 function beep(){
@@ -1107,20 +1120,18 @@ async function shoot(auto){
   try {
     const vw=vid.videoWidth, vh=vid.videoHeight, c=$("grab"); c.width=vw; c.height=vh;
     const cx=c.getContext("2d",{willReadFrequently:true});
-    // 3 Bilder kurz hintereinander, das schärfste behalten
-    let best, extra=[]; if (S.prefs.video){ const fr=await grabVideo(c,cx,vw,vh,2500); best=fr[0]; if (SERIE.includes(VIEWS[S.view].k)) extra=fr.slice(1).map(x=>x.blob); } else best=await grabBest(c,cx,vw,vh);
+    // 4.9: Serie – kurz still Bilder sammeln, das schärfste und geradeste behalten
+    let best, extra=[], aufn=null; if (S.prefs.video){ const fr=await grabVideo(c,cx,vw,vh,2500); best=fr[0]; if (SERIE.includes(VIEWS[S.view].k)) extra=fr.slice(1).map(x=>x.blob); }
+    else { const sr=await grabSerie(c,cx,vw,vh,auto); if (!sr){ S.armed=true; S.okSince=0; S.lastShot=0; toast("Kein brauchbares Bild in der Serie – Platte ganz ins Bild, nochmal",2800); say("Nochmal",true); return; }
+      best=sr.top[0]; aufn=sr.aufnahme; if (SERIE.includes(VIEWS[S.view].k) && S.prefs.dreifach!==false && !S.quick) extra=sr.top.slice(1).filter(x=>x.sh>=0.75*best.sh).map(x=>x.blob); }
     // 3.9: Schärfe-Check – unscharfes Foto sofort verwerfen
     const shq=S.prefs.schaerfe===false?null:await fotoSchaerfe(best.blob), lb=liveBest();
-    if (shq!=null && (shq<25 || (lb && shq<0.6*lb))){ S.armed=true; S.okSince=0; toast("Foto unscharf ("+Math.round(100*shq/(lb||shq))+" % vom Bestwert) – verworfen. Ruhig halten, nochmal.",3000); say("Unscharf. Nochmal, ruhig halten.",true); S.sayHold=performance.now()+3000; S.sharpRej=(S.sharpRej||0)+1; return; }
-    $("flash").style.opacity=.8; setTimeout(()=>$("flash").style.opacity=0,90); beep();
-    if (SERIE.includes(VIEWS[S.view].k) && S.prefs.dreifach!==false && !S.prefs.video && !S.quick){ // Dreifach-Foto: noch 2 Aufnahmen zum Mitteln
-      $("hintT").textContent="Ruhig halten – Foto 2 von 3"; say("Ruhig halten",true);
-      for (let j=0;j<2;j++){ await new Promise(r=>setTimeout(r,450)); $("hintT").textContent="Ruhig halten – Foto "+(j+2)+" von 3"; const b2=await grabBest(c,cx,vw,vh); const s2=shq==null?null:await fotoSchaerfe(b2.blob); if (s2==null || s2>=0.75*shq) extra.push(b2.blob); else S.serieRej=(S.serieRej||0)+1; beep(); }
-    }
+    if (shq!=null && (shq<25 || (lb && shq<(TOL().genau?0.6:0.45)*lb))){ S.armed=true; S.okSince=0; toast("Foto unscharf ("+Math.round(100*shq/(lb||shq))+" % vom Bestwert) – verworfen. Ruhig halten, nochmal.",3000); say("Unscharf. Nochmal, ruhig halten.",true); S.sayHold=performance.now()+3000; S.sharpRej=(S.sharpRej||0)+1; return; }
+    $("flash").style.opacity=.8; setTimeout(()=>$("flash").style.opacity=0,90); beep(); haptic(2);
     const v=VIEWS[S.view], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
     const nSame=S.photos.filter(p=>p.view===v.k).length+1;
     const ts=new Date(), stamp=ts.toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
-    const photo={id:Date.now(), blob:best.blob, extra, url:URL.createObjectURL(best.blob), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.jpg`, check:null, w:vw, h:vh};
+    const photo={id:Date.now(), blob:best.blob, extra, url:URL.createObjectURL(best.blob), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.jpg`, check:null, w:vw, h:vh, aufnahme:aufn};
     S.photos.push(photo); updThumb();
     const nx=nextView(v);
     if (S.quick){ quickCheck(photo).then(()=>quickWeiter(photo)); return; }
@@ -1257,6 +1268,8 @@ $("quitbtn").onclick=()=>{
   $("go").textContent="Kamera wieder starten";
   $("err").textContent=""; $("endnote").hidden=false;
 };
+$("genaubtn").onclick=()=>{ setGenau(!S.prefs.genau); toast(S.prefs.genau?"Genau-Modus: strenge Werte für Passteile, dauert etwas länger":"Locker: ungefähr halten reicht, die App sucht das beste Bild",2800); };
+setGenau(!!S.prefs.genau);
 $("autobtn").onclick=()=>{ S.auto=!S.auto; $("autobtn").classList.toggle("on",S.auto); toast(S.auto?"Auto-Auslöser an":"Auto-Auslöser aus"); };
 $("thumbbtn").onclick=()=>{ renderGallery(); $("gallery").hidden=false; };
 $("galClose").onclick=()=>{ $("gallery").hidden=true; };
@@ -1303,7 +1316,7 @@ $("impFile").onchange=async e=>{
 const HV={db:null, t:{}};
 function hvDB(){ if (HV.db) return Promise.resolve(HV.db); return new Promise((res,rej)=>{ const r=indexedDB.open("mpk-verlauf",2); r.onupgradeneeded=()=>{ const d=r.result; if (!d.objectStoreNames.contains("fotos")){ const st=d.createObjectStore("fotos",{keyPath:"id"}); st.createIndex("sid","sid"); } if (!d.objectStoreNames.contains("pakete")) d.createObjectStore("pakete",{keyPath:"id"}); }; r.onsuccess=()=>{ HV.db=r.result; res(HV.db); }; r.onerror=()=>rej(r.error); }); }
 async function hvTx(mode,fn,store){ const d=await hvDB(); return new Promise((res,rej)=>{ const t=d.transaction(store||"fotos",mode), st=t.objectStore(store||"fotos"); let out; const rq=fn(st); if (rq) rq.onsuccess=()=>{ out=rq.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); }
-function hvRec(p){ return {id:p.id, sid:p.partSession, ts:Date.now(), blob:p.blob, name:p.name, view:p.view, viewN:p.viewN, check:p.check||null, meas:p.meas?JSON.parse(JSON.stringify(p.meas)):null, ref:!!p.ref, extra:p.extra||null, w:p.w||0, h:p.h||0, saved:!!p.saved}; }
+function hvRec(p){ return {id:p.id, sid:p.partSession, ts:Date.now(), blob:p.blob, name:p.name, view:p.view, viewN:p.viewN, check:p.check||null, meas:p.meas?JSON.parse(JSON.stringify(p.meas)):null, ref:!!p.ref, extra:p.extra||null, aufnahme:p.aufnahme||null, w:p.w||0, h:p.h||0, saved:!!p.saved}; }
 async function histPut(p){ if (!p || p.partSession==null || !p.blob || p.id==null) return; try { await hvTx("readwrite",st=>st.put(hvRec(p))); p.hvStored=true; } catch(e){} }
 function histPutLater(p){ if (!p || p.partSession==null) return; clearTimeout(HV.t[p.id]); HV.t[p.id]=setTimeout(()=>histPut(p),800); }
 async function histDelFoto(id){ try { await hvTx("readwrite",st=>st.delete(id)); } catch(e){} }
@@ -1377,7 +1390,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.9";
+const APP_VER="4.10";
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -2105,7 +2118,7 @@ async function buildPackage(){
   // Zustand zum späteren Wiederöffnen aus dem Archiv (Messung, Umriss, Teile)
   if (M.photo && M.base) saveMeas();
   const teileMM=(M.photo&&M.base&&M.plate&&M.outline)?allParts().map((pp,k)=>({shapes:partShapes(pp,0), poly:pp.outline.map(mm), holes:(pp.holes||[]).map(h=>h.map(mm))})):null;
-  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, format:1, ...macZustand(), bild:(()=>{ const p=M.photo&&M.base?M.photo:null; return p?bildInfo(p.name.replace(/\.[^.]+$/,"")):null; })(), teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null})), masse_hand:masseHand()})});
+  files.push({name:"zustand.json", data:JSON.stringify({app:APP_VER, format:1, ...macZustand(), bild:(()=>{ const p=M.photo&&M.base?M.photo:null; return p?bildInfo(p.name.replace(/\.[^.]+$/,"")):null; })(), teil:S.prefs.part||"", hoehe_mm:(()=>{ const hs=M.photo&&M.base?sideHeight():null; return hs?+hs.h.toFixed(2):null; })(), teileMM, stufen:(()=>{ const pr=M.photo&&M.base?sideProfile():null; return pr?Object.assign({},pr,{spiegeln:!!M.spg}):null; })(), fotos:S.photos.map(p=>({name:p.name, view:p.view, viewN:p.viewN, meas:p.meas||null, aufnahme:p.aufnahme||null})), masse_hand:masseHand()})});
   const hist=loadHist().find(h=>S.session&&h.id===S.session.id);
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
@@ -3064,16 +3077,16 @@ $("nd3mf").onclick=async()=>{
 const GD={k:null, hist:[], okT:0};
 function guideCalc(r){
   if (!r || !r.fit) return null;
-  const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
+  const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy)), T=TOL();
   const dm=Math.max(Math.abs(r.dv),Math.abs(r.dh));
   if (!r.inside) return {k:"ab", typ:"hoch", v:1, txt:"höher gehen"};
-  if (r.fill<0.72) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"näher ran"};
-  if (om>0.05){ const L=Math.hypot(ox,oy)||1; const txt=Math.abs(ox)>Math.abs(oy)?(ox<0?"nach links":"nach rechts"):(oy<0?"nach oben":"nach unten"); return {k:"mi", typ:"move", dx:ox/L, dy:oy/L, v:om, txt}; }
-  if (r.fill<0.80) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"etwas näher"};
-  if (r.fill>0.96) return {k:"ab", typ:"hoch", v:r.fill-0.88, txt:"etwas höher"};
-  if (dm>0.015){ const v=Math.abs(r.dv)>Math.abs(r.dh); const neg=v?r.dv>0:r.dh>0;
+  if (r.fill<T.fillBad) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"näher ran"};
+  if (om>T.miWarn){ const L=Math.hypot(ox,oy)||1; const txt=Math.abs(ox)>Math.abs(oy)?(ox<0?"nach links":"nach rechts"):(oy<0?"nach oben":"nach unten"); return {k:"mi", typ:"move", dx:ox/L, dy:oy/L, v:om, txt}; }
+  if (r.fill<T.fillWarn) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"etwas näher"};
+  if (r.fill>T.fillMax) return {k:"ab", typ:"hoch", v:r.fill-0.88, txt:"etwas höher"};
+  if (dm>T.dmWarn){ const v=Math.abs(r.dv)>Math.abs(r.dh); const neg=v?r.dv>0:r.dh>0;
     return {k:"wi", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:dm, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; }
-  if (S.beta!=null){ const [bb,gg]=levelBG(), tilt=Math.hypot(bb,gg); if (tilt>2){ const v=Math.abs(bb)>Math.abs(gg); const neg=v?bb>0:gg<0;
+  if (S.beta!=null){ const [bb,gg]=levelBG(), tilt=Math.hypot(bb,gg); if (tilt>T.lvWarn){ const v=Math.abs(bb)>Math.abs(gg); const neg=v?bb>0:gg<0;
     return {k:"wa", typ:"kipp", seite:v?"oben":"rechts", runter:neg, v:tilt/100, txt:(v?"oben ":"rechts ")+(neg?"absenken":"anheben")}; } }
   return {k:"ok", typ:"ok", v:0};
 }
@@ -3096,6 +3109,13 @@ function guideDraw(r, L, ev){
   const text=(s,x,y)=>{ c.font="700 "+Math.round(u*0.055)+"px -apple-system,sans-serif"; c.textAlign="center"; c.textBaseline="middle"; const w=c.measureText(s).width;
     c.fillStyle="rgba(0,0,0,.6)"; c.fillRect(x-w/2-8,y-u*0.04,w+16,u*0.08); c.fillStyle=col; c.fillText(s,x,y); };
   const d=u*0.05;
+  // 4.9 Zielkreis: Kreis in der Bildmitte = erlaubter Bereich, Punkt = Mitte der Platte. Handy Richtung Punkt bewegen.
+  if (r && r.ctr && S.prefs.zielkreis!==false){ const kk=L.vw/r.W*L.s, px=L.ox+r.ctr[0]*kk, py=L.oy+r.ctr[1]*kk, R=Math.max(18,TOL().miBad*W);
+    const drin=Math.hypot(px-cx,py-cy)<=R, kc=drin?"#2fd27a":"#ffc53d";
+    c.beginPath(); c.arc(cx,cy,R,0,7); c.lineWidth=Math.max(3,u*0.012); c.strokeStyle="rgba(0,0,0,.5)"; c.stroke(); c.lineWidth=Math.max(2,u*0.007); c.strokeStyle=kc; c.stroke();
+    if (!drin){ c.beginPath(); c.moveTo(cx,cy); c.lineTo(px,py); c.setLineDash([8,8]); c.lineWidth=2; c.strokeStyle=kc; c.stroke(); c.setLineDash([]); }
+    c.beginPath(); c.arc(px,py,Math.max(9,u*0.028),0,7); c.fillStyle=kc; c.fill(); c.lineWidth=2; c.strokeStyle="rgba(0,0,0,.6)"; c.stroke();
+    if (g.typ==="move"){ text("Handy zum Punkt",cx,cy+R+u*0.07); c.restore(); return; } }
   if (g.typ==="ok"){ c.beginPath(); c.arc(cx,cy,u*0.07,0,7); c.fillStyle="rgba(0,0,0,.45)"; c.fill(); c.lineWidth=u*0.018; c.strokeStyle=col;
     c.beginPath(); c.moveTo(cx-u*0.035,cy); c.lineTo(cx-u*0.008,cy+u*0.028); c.lineTo(cx+u*0.04,cy-u*0.03); c.stroke(); }
   else if (g.typ==="info"){ text(g.txt,cx,cy); }
@@ -3142,7 +3162,7 @@ function say(t, force){
 }
 function sayGuide(g){ // nur sprechen, wenn der Hinweis 0,8 s stabil ist
   if (S.setup || performance.now()<(S.sayHold||0)) return;
-  const t=g.typ==="ok"?"Passt, ruhig halten":g.typ==="move"?"Handy "+g.txt:g.typ==="kipp"?"Handy "+g.txt:g.txt;
+  const t=g.typ==="ok"?"Passt":g.typ==="move"?"Handy "+g.txt:g.typ==="kipp"?"Handy "+g.txt:g.txt;
   const now=performance.now(); if (t!==SP.cand){ SP.cand=t; SP.ct=now; return; }
   if (now-SP.ct<800) return;
   if (g.typ==="ok"){ if (!SP.okSaid){ SP.okSaid=true; say(t,true); } return; }
@@ -3166,6 +3186,31 @@ function nextView(v){ // nach einem Foto: nächste Ansicht oder fertig
 function ablaufFertig(){
   say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. Jetzt sichern oder messen.",4000);
   S.auto=false; $("autobtn").classList.remove("on"); renderGallery(); $("gallery").hidden=false;
+}
+/* ---- 4.9: Serie mit Bestenauswahl ---- */
+async function grabSerie(c,cx,vw,vh,auto){
+  const T=TOL(), dauer=T.serie, t0=performance.now(), top=[]; let n=0, ok=0;
+  readySignal(); $("hintT").textContent="Bilder werden gesammelt – kurz so halten"; $("hintS").textContent="";
+  if (!auto) await new Promise(r=>setTimeout(r,150)); // Ruck vom Tippen abwarten
+  while (performance.now()-t0<dauer){
+    cx.drawImage(vid,0,0,vw,vh); n++;
+    const q=schaerfe(c), r=analyze(q.g,q.W,q.H,{});
+    if (r.fit && r.inside && r.fill>=T.fillBad-0.04){
+      const lv=levelTilt(), dm=Math.max(Math.abs(r.dv||0),Math.abs(r.dh||0)), kipp=Math.max(lv==null?0:lv, dm*100);
+      const om=Math.max(Math.abs(r.off[0]),Math.abs(r.off[1]));
+      const mk=r.fit.ids.length>=sollMk(r.fit.pl)?1:0.8, sc=q.sh*mk/(1+(kipp/T.lvBad)**2);
+      ok++;
+      if (top.length<3 || sc>top[top.length-1].sc){ const kc=document.createElement("canvas"); kc.width=vw; kc.height=vh; kc.getContext("2d").drawImage(c,0,0);
+        top.push({sc,sh:q.sh,c:kc,info:{kipp, fill:r.fill, om}}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
+    }
+    setRing(Math.min(1,(performance.now()-t0)/dauer));
+    await new Promise(r=>setTimeout(r,40));
+  }
+  setRing(0);
+  if (!top.length) return null;
+  const out=[]; for (const t of top){ out.push({sh:t.sh, blob:await new Promise(res=>t.c.toBlob(res,"image/jpeg",1))}); t.c.width=t.c.height=0; }
+  const b=top[0].info, besteSh=Math.max(...top.map(t=>t.sh));
+  return {top:out, aufnahme:{modus:T.genau?"genau":"locker", ausloeser:auto?"auto":"hand", neigung_grad:+b.kipp.toFixed(1), abstand_pct:Math.round(b.fill*100), mitte_pct:Math.round(b.om*100), schaerfe:Math.round(top[0].sh), schaerfe_rel:+(top[0].sh/besteSh).toFixed(2), bilder:n, brauchbar:ok}};
 }
 /* ---- 3.0: Dreifach-Foto ---- */
 async function grabBest(c,cx,vw,vh){
