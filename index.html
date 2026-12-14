@@ -281,7 +281,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Beschädigte Ecke Messplatte 250<small>Dieser Marker wird bei Prüfung, Einrichtungs-Check und Auswertung weggelassen.</small></span><select id="setBadMk"><option value="0">keine</option><option value="10">Marker 10 (oben links)</option><option value="11">Marker 11 (oben rechts)</option><option value="12">Marker 12 (unten rechts)</option><option value="13">Marker 13 (unten links)</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p class="appVer" style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.10</p>
+    <p class="appVer" style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.11</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -324,7 +324,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" class="appVer" style="color:var(--muted)">Version 4.10</small>
+  <small id="verStart" class="appVer" style="color:var(--muted)">Version 4.11</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -563,8 +563,8 @@ const VIEWS = [
   {k:"unten", n:"Unterseite", tip:"Teil umdrehen"},
   {k:"seite", n:"Lange Seite", tip:"Teil auf die lange Seite legen"},
   {k:"enden", n:"Enden", tip:"Teil auf ein Ende stellen"},
-  {k:"hoehe-links", n:"Höhe links", tip:"Teil liegen lassen, Handy ca. 10 cm nach links"},
-  {k:"hoehe-rechts", n:"Höhe rechts", tip:"Handy ca. 10 cm nach rechts"},
+  {k:"hoehe-links", n:"Höhe links", tip:"Teil liegen lassen, Handy nach links schieben, bis der Punkt im Kreis ist"},
+  {k:"hoehe-rechts", n:"Höhe rechts", tip:"Handy nach rechts schieben, bis der Punkt im Kreis ist"},
   {k:"detail", n:"Detail", tip:"Verdeckte Stellen: Rippen, Nuten, Rastnasen"}
 ];
 
@@ -920,7 +920,15 @@ function applyZoom(){
 }
 
 /* ---------- 4.9: Grenzen je Modus (locker = Alltag, genau = alte strenge Werte) ---------- */
-function TOL(){ return S.prefs.genau
+function TOL(){ const T=TOL0(); if (hzView()){ T.fillBad=Math.min(T.fillBad,0.45); T.fillWarn=Math.min(T.fillWarn,0.50); } return T; }
+/* ---- 4.11: Höhenfotos – Zielkreis um ca. 10 cm versetzt ---- */
+function hzView(){ const v=VIEWS[S.view]; return v&&(v.k==="hoehe-links"||v.k==="hoehe-rechts")?v.k:null; }
+const HZ={k:null,f:null};
+function hzZiel(r){ const k=hzView(); if (!k||!r||!r.fit||!r.pxmm||!r.pl){ HZ.k=null; HZ.f=null; return null; }
+  const s=k==="hoehe-links"?1:-1, pw=r.pl.size*r.pxmm/r.W, maxF=Math.max(0,(0.95-pw)/2), wantF=100*r.pxmm/r.W, f=Math.min(wantF,maxF);
+  if (HZ.k!==k){ HZ.k=k; HZ.f=f; } else HZ.f+=0.3*(f-HZ.f);
+  const mm=Math.round(HZ.f*r.W/r.pxmm); return {tx:s*HZ.f, mm, s, tol:Math.max(0.03,0.5*HZ.f), knapp:mm<40, zuKnapp:mm<25}; }
+function TOL0(){ return S.prefs.genau
   ? {genau:true, fillBad:0.72, fillWarn:0.80, fillMax:0.96, miBad:0.08, miWarn:0.05, dmBad:0.025, dmWarn:0.015, lvBad:3, lvWarn:2, serie:2200, warte:400}
   : {genau:false, fillBad:0.60, fillWarn:0.68, fillMax:0.97, miBad:0.15, miWarn:0.10, dmBad:0.05, dmWarn:0.03, lvBad:5, lvWarn:3.5, serie:1500, warte:120}; }
 function setGenau(v){ S.prefs.genau=!!v; savePrefs(); const b=$("genaubtn"); if (b){ b.classList.toggle("on",!!v); b.textContent=v?"Genau":"Locker"; } }
@@ -955,9 +963,11 @@ function evaluate(r, t){
     else if (r.fill>T.fillMax) { st="bad"; h="Zu nah – etwas höher gehen"; }
     add("ab","Abstand "+Math.round(r.fill*100)+" %",st,h,sub);
     // Mitte
-    const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
+    const HZ0=hzZiel(r); if (HZ0){ T.miBad=Math.min(T.miBad,HZ0.tol); T.miWarn=0.6*T.miBad; }
+    const ox=r.off[0]-(HZ0?HZ0.tx:0), oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
+    if (HZ0&&HZ0.knapp) add("hz","Platz zur Seite",HZ0.zuKnapp?"bad":"warn","Etwas höher gehen","Die Platte braucht Platz, damit du das Handy zur Seite schieben kannst");
     let mh=null; if (om>T.miWarn) mh = Math.abs(ox)>Math.abs(oy) ? (ox<0?"Handy etwas nach links":"Handy etwas nach rechts") : (oy<0?"Handy etwas nach oben schieben":"Handy etwas nach unten schieben");
-    add("mi","Mitte",om>T.miBad?"bad":om>T.miWarn?"warn":"ok",mh,"Platte mittig ins Bild");
+    add("mi",HZ0?"Versatz "+HZ0.mm+" mm":"Mitte",om>T.miBad?"bad":om>T.miWarn?"warn":"ok",mh,"Platte mittig ins Bild");
     // Winkel aus dem Bild
     const dv=r.dv, dh=r.dh, dm=Math.max(Math.abs(dv),Math.abs(dh));
     let wh=null; if (dm>T.dmWarn) wh = Math.abs(dv)>Math.abs(dh) ? (dv>0?"Handy oben etwas absenken":"Handy oben etwas anheben") : (dh>0?"Handy rechts etwas absenken":"Handy rechts etwas anheben");
@@ -1390,8 +1400,24 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.10";
+const APP_VER="4.11";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
+/* ---- 4.11: Neu in dieser Version ---- */
+const NEWS=[
+  ["4.10",["Serie: Die App sammelt kurz Bilder und behält das schärfste – ungefähr halten reicht.","Knopf „Locker/Genau“ unten: Genau nur für Passteile.","Zielkreis: Punkt (Plattenmitte) in den Kreis bringen."]],
+  ["4.11",["Höhenfotos: Der Kreis wandert um ca. 10 cm zur Seite – einfach den Punkt hineinschieben.","Nach jedem Update steht hier kurz, was neu ist."]]
+];
+function newsZeigen(){ let alt=null; try{ alt=localStorage.getItem("mpk-lastver"); }catch(e){}
+  if (alt===APP_VER) return; try{ localStorage.setItem("mpk-lastver",APP_VER); }catch(e){}
+  let i=NEWS.findIndex(n=>n[0]===alt); const neu=i>=0?NEWS.slice(i+1):NEWS.slice(-2); if (!neu.length) return;
+  const d=document.createElement("div"); d.id="newsBox"; d.style.cssText="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
+  const b=document.createElement("div"); b.style.cssText="background:#14201a;color:#eef3ef;border:2px solid #2fd27a;border-radius:16px;padding:18px 18px 14px;max-width:420px;width:100%;font:16px -apple-system,sans-serif;max-height:80vh;overflow:auto";
+  const h=document.createElement("h2"); h.style.cssText="margin:0 0 10px;font-size:21px"; h.textContent="Neu in Version "+APP_VER; b.appendChild(h);
+  neu.slice().reverse().forEach(([v,L],j)=>{ if (j){ const t=document.createElement("div"); t.style.cssText="margin:12px 0 4px;color:#9fb3a8;font-size:14px"; t.textContent="Seit Version "+v+":"; b.appendChild(t); }
+    const ul=document.createElement("ul"); ul.style.cssText="margin:4px 0;padding-left:20px;line-height:1.4"; L.forEach(x=>{ const li=document.createElement("li"); li.textContent=x; li.style.margin="4px 0"; ul.appendChild(li); }); b.appendChild(ul); });
+  const k=document.createElement("button"); k.className="btn primary"; k.textContent="Verstanden"; k.style.cssText="margin-top:12px;width:100%;min-height:44px"; k.onclick=()=>d.remove(); b.appendChild(k);
+  d.appendChild(b); d.onclick=e=>{ if (e.target===d) d.remove(); }; document.body.appendChild(d); }
+setTimeout(()=>{ try{ newsZeigen(); }catch(e){} },700);
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
@@ -3078,7 +3104,8 @@ $("nd3mf").onclick=async()=>{
 const GD={k:null, hist:[], okT:0};
 function guideCalc(r){
   if (!r || !r.fit) return null;
-  const ox=r.off[0], oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy)), T=TOL();
+  const T=TOL(), HZ0=hzZiel(r); if (HZ0){ T.miBad=Math.min(T.miBad,HZ0.tol); T.miWarn=0.6*T.miBad; }
+  const ox=r.off[0]-(HZ0?HZ0.tx:0), oy=r.off[1], om=Math.max(Math.abs(ox),Math.abs(oy));
   const dm=Math.max(Math.abs(r.dv),Math.abs(r.dh));
   if (!r.inside) return {k:"ab", typ:"hoch", v:1, txt:"höher gehen"};
   if (r.fill<T.fillBad) return {k:"ab", typ:"nah", v:0.88-r.fill, txt:"näher ran"};
@@ -3107,16 +3134,19 @@ function guideDraw(r, L, ev){
     c.beginPath(); c.moveTo(x-hx*dick/2,y-hy*dick/2); c.lineTo(ex-dx*k-hx*dick/2,ey-dy*k-hy*dick/2); c.lineTo(ex-dx*k-hx*k,ey-dy*k-hy*k); c.lineTo(ex,ey);
     c.lineTo(ex-dx*k+hx*k,ey-dy*k+hy*k); c.lineTo(ex-dx*k+hx*dick/2,ey-dy*k+hy*dick/2); c.lineTo(x+hx*dick/2,y+hy*dick/2); c.closePath();
     c.fillStyle=col; c.globalAlpha=0.85; c.fill(); c.globalAlpha=1; c.lineWidth=2; c.strokeStyle="rgba(0,0,0,.55)"; c.stroke(); };
-  const text=(s,x,y)=>{ c.font="700 "+Math.round(u*0.055)+"px -apple-system,sans-serif"; c.textAlign="center"; c.textBaseline="middle"; const w=c.measureText(s).width;
+  const text=(s,x,y)=>{ c.font="700 "+Math.round(u*0.055)+"px -apple-system,sans-serif"; c.textAlign="center"; c.textBaseline="middle"; const w=c.measureText(s).width; x=Math.max(L.ox+w/2+10,Math.min(L.ox+W-w/2-10,x));
     c.fillStyle="rgba(0,0,0,.6)"; c.fillRect(x-w/2-8,y-u*0.04,w+16,u*0.08); c.fillStyle=col; c.fillText(s,x,y); };
   const d=u*0.05;
   // 4.9 Zielkreis: Kreis in der Bildmitte = erlaubter Bereich, Punkt = Mitte der Platte. Handy Richtung Punkt bewegen.
-  if (r && r.ctr && S.prefs.zielkreis!==false){ const kk=L.vw/r.W*L.s, px=L.ox+r.ctr[0]*kk, py=L.oy+r.ctr[1]*kk, R=Math.max(18,TOL().miBad*W);
-    const drin=Math.hypot(px-cx,py-cy)<=R, kc=drin?"#2fd27a":"#ffc53d";
-    c.beginPath(); c.arc(cx,cy,R,0,7); c.lineWidth=Math.max(3,u*0.012); c.strokeStyle="rgba(0,0,0,.5)"; c.stroke(); c.lineWidth=Math.max(2,u*0.007); c.strokeStyle=kc; c.stroke();
-    if (!drin){ c.beginPath(); c.moveTo(cx,cy); c.lineTo(px,py); c.setLineDash([8,8]); c.lineWidth=2; c.strokeStyle=kc; c.stroke(); c.setLineDash([]); }
+  if (r && r.ctr && S.prefs.zielkreis!==false){ const hz=hzZiel(r), TT=TOL(); if (hz) TT.miBad=Math.min(TT.miBad,hz.tol);
+    const zx=cx+(hz?hz.tx*W:0), kk=L.vw/r.W*L.s, px=L.ox+r.ctr[0]*kk, py=L.oy+r.ctr[1]*kk, R=Math.max(18,TT.miBad*W);
+    const drin=Math.hypot(px-zx,py-cy)<=R, kc=drin?"#2fd27a":"#ffc53d";
+    if (hz){ c.beginPath(); c.arc(cx,cy,Math.max(5,u*0.012),0,7); c.fillStyle="rgba(255,255,255,.55)"; c.fill(); c.beginPath(); c.moveTo(cx,cy); c.lineTo(zx,cy); c.setLineDash([4,6]); c.lineWidth=2; c.strokeStyle="rgba(255,255,255,.55)"; c.stroke(); c.setLineDash([]); }
+    c.beginPath(); c.arc(zx,cy,R,0,7); c.lineWidth=Math.max(3,u*0.012); c.strokeStyle="rgba(0,0,0,.5)"; c.stroke(); c.lineWidth=Math.max(2,u*0.007); c.strokeStyle=kc; c.stroke();
+    if (!drin){ c.beginPath(); c.moveTo(zx,cy); c.lineTo(px,py); c.setLineDash([8,8]); c.lineWidth=2; c.strokeStyle=kc; c.stroke(); c.setLineDash([]); }
     c.beginPath(); c.arc(px,py,Math.max(9,u*0.028),0,7); c.fillStyle=kc; c.fill(); c.lineWidth=2; c.strokeStyle="rgba(0,0,0,.6)"; c.stroke();
-    if (g.typ==="move"){ text("Handy zum Punkt",cx,cy+R+u*0.07); c.restore(); return; } }
+    if (hz && drin && g.typ==="move") g={typ:"ok"};
+    if (g.typ==="move"){ text(hz?"Handy ca. "+Math.round(hz.mm/10)+" cm nach "+(hz.s>0?"links":"rechts"):"Handy zum Punkt",zx,cy+R+u*0.07); c.restore(); return; } }
   if (g.typ==="ok"){ c.beginPath(); c.arc(cx,cy,u*0.07,0,7); c.fillStyle="rgba(0,0,0,.45)"; c.fill(); c.lineWidth=u*0.018; c.strokeStyle=col;
     c.beginPath(); c.moveTo(cx-u*0.035,cy); c.lineTo(cx-u*0.008,cy+u*0.028); c.lineTo(cx+u*0.04,cy-u*0.03); c.stroke(); }
   else if (g.typ==="info"){ text(g.txt,cx,cy); }
@@ -3198,11 +3228,11 @@ async function grabSerie(c,cx,vw,vh,auto){
     const q=schaerfe(c), r=analyze(q.g,q.W,q.H,{});
     if (r.fit && r.inside && r.fill>=T.fillBad-0.04){
       const lv=levelTilt(), dm=Math.max(Math.abs(r.dv||0),Math.abs(r.dh||0)), kipp=Math.max(lv==null?0:lv, dm*100);
-      const om=Math.max(Math.abs(r.off[0]),Math.abs(r.off[1]));
+      const hz=hzZiel(r), om=Math.max(Math.abs(r.off[0]-(hz?hz.tx:0)),Math.abs(r.off[1]));
       const mk=r.fit.ids.length>=sollMk(r.fit.pl)?1:0.8, sc=q.sh*mk/(1+(kipp/T.lvBad)**2);
       ok++;
       if (top.length<3 || sc>top[top.length-1].sc){ const kc=document.createElement("canvas"); kc.width=vw; kc.height=vh; kc.getContext("2d").drawImage(c,0,0);
-        top.push({sc,sh:q.sh,c:kc,info:{kipp, fill:r.fill, om}}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
+        top.push({sc,sh:q.sh,c:kc,info:{kipp, fill:r.fill, om, versatz:hz&&r.pxmm?Math.round(r.off[0]*r.W/r.pxmm):null}}); top.sort((a,b)=>b.sc-a.sc); if (top.length>3) top.pop(); }
     }
     setRing(Math.min(1,(performance.now()-t0)/dauer));
     await new Promise(r=>setTimeout(r,40));
@@ -3211,7 +3241,7 @@ async function grabSerie(c,cx,vw,vh,auto){
   if (!top.length) return null;
   const out=[]; for (const t of top){ out.push({sh:t.sh, blob:await new Promise(res=>t.c.toBlob(res,"image/jpeg",1))}); t.c.width=t.c.height=0; }
   const b=top[0].info, besteSh=Math.max(...top.map(t=>t.sh));
-  return {top:out, aufnahme:{modus:T.genau?"genau":"locker", ausloeser:auto?"auto":"hand", neigung_grad:+b.kipp.toFixed(1), abstand_pct:Math.round(b.fill*100), mitte_pct:Math.round(b.om*100), schaerfe:Math.round(top[0].sh), schaerfe_rel:+(top[0].sh/besteSh).toFixed(2), bilder:n, brauchbar:ok}};
+  return {top:out, aufnahme:{modus:T.genau?"genau":"locker", ausloeser:auto?"auto":"hand", neigung_grad:+b.kipp.toFixed(1), abstand_pct:Math.round(b.fill*100), mitte_pct:Math.round(b.om*100), schaerfe:Math.round(top[0].sh), schaerfe_rel:+(top[0].sh/besteSh).toFixed(2), bilder:n, brauchbar:ok, ...(b.versatz!=null?{versatz_mm:b.versatz}:{})}};
 }
 /* ---- 3.0: Dreifach-Foto ---- */
 async function grabBest(c,cx,vw,vh){
