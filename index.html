@@ -15,7 +15,7 @@
 /* Kamera-Werkzeug: Vollbild-Sucher, Hinweise oben, Prüfpunkte und Auslöser unten. Fest dunkel wie eine Kamera-App. */
 :root{
   --bg:#0d1411; --panel:rgba(13,20,17,.82); --fg:#eef3ef; --muted:#9fb2a7;
-  --ok:#2fd27a; --warn:#ffc53d; --bad:#ff5a4f; --accent:#1f9660; --line:rgba(255,255,255,.14);
+  --ok:#2fd27a; --warn:#ffc53d; --bad:#ff5a4f; --accent:#e0600a; --line:rgba(255,255,255,.14);
   --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   color-scheme:dark;
 }
@@ -281,7 +281,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Beschädigte Ecke Messplatte 250<small>Dieser Marker wird bei Prüfung, Einrichtungs-Check und Auswertung weggelassen.</small></span><select id="setBadMk"><option value="0">keine</option><option value="10">Marker 10 (oben links)</option><option value="11">Marker 11 (oben rechts)</option><option value="12">Marker 12 (unten rechts)</option><option value="13">Marker 13 (unten links)</option></select></label>
     <label class="row"><span>Höhenklotz nachgemessen<small>Höhe des Klotzes und Breite des schwarzen Marker-Quadrats. Soll: 40,00 und 22,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setKlH" step="0.05" inputmode="decimal" style="width:76px"> / <input type="number" id="setKlM" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <button class="btn" id="guideBtn" style="margin-top:12px">Anleitung zeigen</button>
-    <p class="appVer" style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.11</p>
+    <p class="appVer" style="color:var(--muted);font-size:13px;margin:8px 0 0">Version 4.12</p>
     <p style="color:var(--muted);font-size:13px;margin:8px 0 0">Fotos bleiben nur, bis die App geschlossen wird. Vorher mit „Speichern“ sichern: im Teilen-Menü „In Dateien sichern“ und den Ordner „Scanner“ wählen. iOS merkt sich den Ordner meist.</p>
   </div>
 </section>
@@ -324,7 +324,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="start">
   <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
   <h1>Messplatten-Kamera</h1>
-  <small id="verStart" class="appVer" style="color:var(--muted)">Version 4.11</small>
+  <small id="verStart" class="appVer" style="color:var(--muted)">Version 4.12</small>
   <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
   <ol>
     <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
@@ -1400,7 +1400,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.11";
+const APP_VER="4.12";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
