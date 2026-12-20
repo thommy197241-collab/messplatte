@@ -1,5 +1,5 @@
 // Version 2.0 – online immer frisch vom Server, offline aus dem Speicher (App läuft auch ohne Netz)
-const C="mpk-v5";
+const C="mpk-v7";
 const CORE=["./","index.html","manifest.json","icon-180.png","icon-512.png","messen-beispiel.png"];
 self.addEventListener("install",e=>{ self.skipWaiting();
   e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok&&c.put(u,r)).catch(()=>{}))))); });

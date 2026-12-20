@@ -239,6 +239,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn" id="sbAdd">+ Maß</button>
   </div>
 </section>
+<section id="slSheet" class="sheet" hidden style="z-index:40">
+  <header><h2>📏 Schieblehre jetzt? <small id="slPart" style="font-size:14px;color:var(--muted);font-weight:400"></small></h2><button class="btn" id="slSpaeter">Später</button></header>
+  <div class="scroll">
+  <p style="color:var(--muted);margin:0 0 10px">Miss das <b>Original</b> mit der Schieblehre. Schon ein Maß macht den ganzen Umriss am Mac genauer. Leer lassen, was du nicht misst.</p>
+  <label class="sbl">Länge (längste Seite) in mm<input type="text" inputmode="decimal" id="slL" autocomplete="off" placeholder="z. B. 84,6"></label>
+  <label class="sbl">Breite in mm<input type="text" inputmode="decimal" id="slB" autocomplete="off"></label>
+  <label class="sbl">Höhe / Dicke in mm<input type="text" inputmode="decimal" id="slH" autocomplete="off"></label>
+  <label class="sbl">Bohrung Ø in mm (wenn vorhanden)<input type="text" inputmode="decimal" id="slD" autocomplete="off"></label>
+  <button class="btn primary" id="slOk" style="width:100%;min-height:48px;margin-top:10px">Speichern</button>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:16px;color:var(--muted);font-size:14px"><input type="checkbox" id="slFragen" checked> Nach den Fotos immer fragen</label>
+  </div>
+</section>
 <section id="fcheck" class="sheet" hidden style="z-index:39">
   <header><h2>Fehlteil-Check</h2><button class="btn" id="fcClose">Zurück</button></header>
   <div class="scroll">
@@ -346,7 +358,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <button class="btn" id="refStart">Ohne Platte messen</button>
   <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
   <div id="macBox" hidden></div>
-  <button class="btn" id="macLoad">Mac-Stand laden</button>
+  <button class="btn" id="macLoad">Mac-Stand laden</button><button class="btn" id="macPaste" title="Am Mac in der Scan-Werkstatt „📋 Fürs iPhone kopieren“ tippen, dann hier einfügen">Vom Mac einfügen</button>
   <button class="btn" id="fcStart">Fehlteil-Check Schattenbrett</button>
   <button class="btn" id="archStart">Teile-Archiv</button>
   <button class="btn" id="vlStart">Halter-Vorlagen</button>
@@ -1237,8 +1249,9 @@ function delPhoto(p){ if (p.hvStored) histDelFoto(p.id); URL.revokeObjectURL(p.u
 async function sharePhotos(list){
   if (!list.length) return;
   const files=[]; for (const p of list){ files.push(new File([p.blob],p.name,{type:"image/jpeg"})); (p.extra||[]).forEach((b,j)=>files.push(new File([b],serieName(p,j),{type:"image/jpeg"}))); }
+  try { const part=(S.prefs.part||"").trim(); const sf=part?slDatei(part):null; if (sf){ const mit=files.concat([sf]); if (!navigator.canShare || navigator.canShare({files:mit})) files.push(sf); } } catch(e){}
   if (navigator.canShare && navigator.canShare({files})) {
-    try { await navigator.share({files}); list.forEach(p=>p.saved=true); toast(files.length+" Fotos gesichert"); } catch(e) { if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); }
+    try { await navigator.share({files}); list.forEach(p=>p.saved=true); toast(files.filter(f=>/\.jpe?g$/i.test(f.name)).length+" Fotos gesichert"+(files.some(f=>/\.json$/.test(f.name))?" + Schieblehre-Maße":"")); } catch(e) { if (e.name!=="AbortError") toast("Teilen ging nicht: "+e.message); }
   } else {
     for (const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
     list.forEach(p=>p.saved=true);
@@ -1400,12 +1413,14 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.12";
+const APP_VER="4.14";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
   ["4.10",["Serie: Die App sammelt kurz Bilder und behält das schärfste – ungefähr halten reicht.","Knopf „Locker/Genau“ unten: Genau nur für Passteile.","Zielkreis: Punkt (Plattenmitte) in den Kreis bringen."]],
-  ["4.11",["Höhenfotos: Der Kreis wandert um ca. 10 cm zur Seite – einfach den Punkt hineinschieben.","Nach jedem Update steht hier kurz, was neu ist."]]
+  ["4.11",["Höhenfotos: Der Kreis wandert um ca. 10 cm zur Seite – einfach den Punkt hineinschieben.","Nach jedem Update steht hier kurz, was neu ist."]],
+  ["4.13",["Nach den Fotos fragt die App nach 2–3 Maßen mit der Schieblehre (Länge, Breite, Höhe). Damit stimmt das Teil am Mac genau 1:1.","„Später“ tippen, wenn gerade keine Schieblehre da ist. Abschalten: im Blatt unten den Haken wegnehmen."]]
+  ["4.14",["Mac-Stand ohne Datei-Auswahl: am Mac „📋 Fürs iPhone kopieren“, hier „Vom Mac einfügen“."]],
 ];
 function newsZeigen(){ let alt=null; try{ alt=localStorage.getItem("mpk-lastver"); }catch(e){}
   if (alt===APP_VER) return; try{ localStorage.setItem("mpk-lastver",APP_VER); }catch(e){}
@@ -3217,7 +3232,28 @@ function nextView(v){ // nach einem Foto: nächste Ansicht oder fertig
 function ablaufFertig(){
   say("Fertig. Alle Fotos aufgenommen.",true); toast("Fertig: alle Fotos für „"+(S.prefs.part||"Teil")+"“. Jetzt sichern oder messen.",4000);
   S.auto=false; $("autobtn").classList.remove("on"); renderGallery(); $("gallery").hidden=false;
+  if (S.prefs.schieblehreFragen!==false && S.prefs.part) setTimeout(()=>{ try{ slOeffnen(); }catch(e){} },600);
 }
+/* ---- 4.13: Nach den Fotos 2–3 Hauptmaße mit der Schieblehre ---- */
+const SL_FELDER=[["slL","Länge"],["slB","Breite"],["slH","Höhe"],["slD","Ø Bohrung"]];
+function slOeffnen(){ const part=(S.prefs.part||$("partStart").value||"").trim(); if (!part) return;
+  S.slPart=part; $("slPart").textContent=part; const v=sbGet(part)||{}, rows=v.schieblehre||[];
+  SL_FELDER.forEach(([id,was])=>{ const r=rows.find(x=>x.was===was); $(id).value=r?String(r.mm).replace(".",","):""; });
+  $("slFragen").checked=S.prefs.schieblehreFragen!==false; say("Jetzt mit der Schieblehre messen?",true);
+  $("slSheet").hidden=false; setTimeout(()=>{ try{ $("slL").focus(); }catch(e){} },300); }
+function slSchliessen(){ S.prefs.schieblehreFragen=$("slFragen").checked; savePrefs(); $("slSheet").hidden=true; }
+function slSpeichern(){ const part=S.slPart; if (!part){ slSchliessen(); return; } const neu=[]; let bad=0;
+  SL_FELDER.forEach(([id,was])=>{ const t=$(id).value.trim().replace(",","."); if (!t) return; const n=parseFloat(t); if (!(n>0)||!isFinite(n)||n>2000){ bad++; return; } neu.push({was, mm:Math.round(n*1000)/1000}); });
+  if (bad){ toast("Bitte nur Zahlen in mm eingeben",2600); return; }
+  const v=Object.assign({geraet:"",hersteller:"",teilenummer:"",einbau:""}, sbGet(part)||{}); const alt=(v.schieblehre||[]).filter(r=>!neu.some(x=>x.was===r.was));
+  v.schieblehre=alt.concat(neu); sbSet(part,v); slSchliessen();
+  toast(neu.length?neu.length+" Maß"+(neu.length>1?"e":"")+" gespeichert. Kommt mit dem Sichern zum Mac.":"Keine Maße eingetragen",2800); }
+function slDatei(part){ // für reine Fotos (Sichern): kleine Datei, die der Mac in den Teilordner legt
+  const v=sbGet(part); const rows=(v&&v.schieblehre||[]).filter(r=>r.mm>0); if (!rows.length) return null;
+  const d=new Date(), z=n=>String(n).padStart(2,"0"), stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());
+  const safe=part.trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
+  return new File([JSON.stringify({format:1, objekt:part, datum:d.toISOString(), app:"Messlatte "+APP_VER, schieblehre:rows.map(r=>({was:r.was, mm:r.mm}))})], safe+"_schieblehre_"+stamp+".json", {type:"application/json"}); }
+$("slOk").onclick=slSpeichern; $("slSpaeter").onclick=slSchliessen;
 /* ---- 4.9: Serie mit Bestenauswahl ---- */
 async function grabSerie(c,cx,vw,vh,auto){
   const T=TOL(), dauer=T.serie, t0=performance.now(), top=[]; let n=0, ok=0;
@@ -3413,9 +3449,14 @@ function macBox(){
 function macPipSync(){ const pip=$("macPip"); if (!pip) return; pip.hidden=!(S.macMark&&S.macMarkOk&&S.stream); }
 setInterval(macPipSync,700);
 $("macPip").onclick=()=>{ S.macMark=null; $("macPip").hidden=true; };
-function macDatei(f){ const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result); if (!j||j.format!==1||!Array.isArray(j.objekte)) throw new Error("kein Mac-Stand (format 1)");
+function macDatei(f){ const r=new FileReader(); r.onload=()=>macText(r.result,"Datei passt nicht: "); r.readAsText(f); }
+// 4.14: Mac-Stand über die Universelle Zwischenablage (Mac: „📋 Fürs iPhone kopieren“), ohne Datei-Auswahl
+async function macEinfuegen(){ let t=""; try{ t=await navigator.clipboard.readText(); }catch(e){ toast("Zwischenablage nicht lesbar: "+e.message,4000); return; }
+  if (!t||t.trim()[0]!=="{"){ toast("In der Zwischenablage ist kein Mac-Stand. Am Mac in der Scan-Werkstatt (Tab Objekt) „📋 Fürs iPhone kopieren“ tippen.",5000); return; }
+  macText(t,"Zwischenablage passt nicht: "); }
+function macText(txt,fehler){ try{ const j=JSON.parse(txt); if (!j||j.format!==1||!Array.isArray(j.objekte)) throw new Error("kein Mac-Stand (format 1)");
     localStorage.setItem("mpk-mac",JSON.stringify(j)); macBox(); try{ renderHist(); }catch(e){} toast("Mac-Stand geladen: "+j.objekte.length+" Objekte, "+macOffen().length+" Nachscan-Wünsche",3500);
-  }catch(e){ toast("Datei passt nicht: "+e.message,4000); } }; r.readAsText(f); }
+  }catch(e){ toast(fehler+e.message,4000); } }
 function macSollRow(L){
   const o=macObj(S.prefs.part); if (!o||!(o.soll||[]).length||!M.items.length) return;
   const r=document.createElement("div"); r.className="mrow"; const b=document.createElement("button"); b.className="btn"; b.textContent="Sollmaße vom Mac übernehmen ("+o.soll.length+")";
@@ -3439,7 +3480,7 @@ async function statusSenden(){
   await shareFiles([new File([JSON.stringify({format:1, objekt:(macObj(part)||{}).name||part, status:st, notiz:notiz||notizGet(part)||"", zeit:new Date().toISOString()})],nm,{type:"application/json"})],"Status");
 }
 
-$("macLoad").onclick=()=>$("macFile").click();
+$("macLoad").onclick=()=>$("macFile").click(); $("macPaste").onclick=macEinfuegen;
 $("macFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) macDatei(f); };
 $("partStart").addEventListener("input",()=>macBox());
 $("einGal").onclick=()=>$("einFile").click();
