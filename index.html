@@ -1413,7 +1413,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.16";
+const APP_VER="4.17";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
@@ -1423,6 +1423,7 @@ const NEWS=[
   ["4.14",["Mac-Stand ohne Datei-Auswahl: am Mac „📋 Fürs iPhone kopieren“, hier „Vom Mac einfügen“."]],
   ["4.15",["Kalibrieren und Prüfen mit der Messkarte gehen wieder."]],
   ["4.16",["Kalibrieren findet die Messkarte jetzt über ihre 4 Marker – auch auf heller Platte."]],
+  ["4.17",["„Prüfen“: Grenze jetzt ±0,25 % (ca. 0,2 mm auf der Karte).","Erkennt ein schräges Foto und sagt dann nicht mehr „neu kalibrieren“."]],
 ];
 function newsZeigen(){ let alt=null; try{ alt=localStorage.getItem("mpk-lastver"); }catch(e){}
   if (alt===APP_VER) return; try{ localStorage.setItem("mpk-lastver",APP_VER); }catch(e){}
@@ -2390,7 +2391,7 @@ function kalRect(P){ // kleinstes umschließendes Rechteck: [lange Seite, kurze 
 }
 $("kalChk").onclick=()=>{ S.kalMode="check"; const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
 $("kalGo").onclick=()=>{ S.kalMode="kal"; const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } $("kalFile").click(); };
-$("kalReset").onclick=()=>{ ["kal","kalDat","kal150","kal150Dat"].forEach(k=>delete S.prefs[k]); savePrefs(); kalInfo(); toast("Kalibrierung zurückgesetzt"); };
+$("kalReset").onclick=()=>{ ["kal","kalDat","kalH","kal150","kal150Dat","kal150H"].forEach(k=>delete S.prefs[k]); savePrefs(); kalInfo(); toast("Kalibrierung zurückgesetzt"); };
 $("setMkD").onchange=()=>{ const d=+$("setMkD").value; if (d>=0&&d<5){ S.prefs.mkD=d; savePrefs(); } };
 $("kalFile").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if (!f) return;
@@ -2415,13 +2416,15 @@ $("kalFile").onchange=async e=>{
     const kL=sL/L, kB=sB/B, k=(kL+kB)/2;
     const f2=v=>v.toFixed(2).replace(".",","), pc=v=>(v>=1?"+":"")+((v-1)*100).toFixed(2).replace(".",",")+" %";
     S.kalLast={L,B,kL,kB,k};
-    if (pruefen){ const dL=L-sL, dB=B-sB, mx=Math.max(Math.abs(dL),Math.abs(dB)), ok=mx<=0.15, f3=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",");
+    if (pruefen){ const dL=L-sL, dB=B-sB, rL=dL/sL, rB=dB/sB, GR=0.0025, ok=Math.abs(rL)<=GR&&Math.abs(rB)<=GR, f3=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",","), pr=v=>(v>=0?"+":"")+(v*100).toFixed(2).replace(".",",")+" %";
+      const schraeg=!ok && rL*rB<0 && Math.abs(rL-rB)>GR; // gegenläufig: Foto schräg, ein neuer Faktor hilft nicht
+      const kh=S.prefs[kalKey(M.pl)+"H"], hHinweis=(M.camH&&kh&&Math.abs(M.camH/kh-1)>0.25)?"\n\nKamerahöhe jetzt "+Math.round(M.camH)+" mm, beim Kalibrieren "+Math.round(kh)+" mm. Am besten immer aus etwa derselben Höhe fotografieren.":"";
       S.prefs.kalChkDat=new Date().toISOString(); savePrefs(); drawM(); await new Promise(r=>setTimeout(r,300));
-      alert((ok?"✓ Kalibrierung passt.":"✗ Abweichung zu groß – bitte neu kalibrieren.")+"\n\nGemessen ("+quelle+"): "+f2(L)+" × "+f2(B)+" mm\nSoll: "+f2(sL)+" × "+f2(sB)+" mm\nAbweichung: lang "+f3(dL)+" mm, kurz "+f3(dB)+" mm\n(Grenze ±0,15 mm)"); fertig(); return; }
+      alert((ok?"✓ Kalibrierung passt.":schraeg?"✗ Wahrscheinlich schräg fotografiert – lang und kurz weichen gegenläufig ab. Neues Foto gerade von oben, dann nochmal prüfen. Neu kalibrieren hilft hier nicht.":"✗ Abweichung zu groß – bitte neu kalibrieren.")+"\n\nGemessen ("+quelle+"): "+f2(L)+" × "+f2(B)+" mm\nSoll: "+f2(sL)+" × "+f2(sB)+" mm\nAbweichung: lang "+f3(dL)+" mm ("+pr(rL)+"), kurz "+f3(dB)+" mm ("+pr(rB)+")\n(Grenze ±0,25 % ≈ ±"+(sL*GR).toFixed(2).replace(".",",")+" mm auf der langen Seite)"+hHinweis); fertig(); return; }
     if (Math.abs(k-1)>0.03 || Math.abs(kL-kB)>0.01){ toast("Messung unsicher: gemessen "+f2(L)+" × "+f2(B)+" mm, Soll "+f2(sL)+" × "+f2(sB)+". Karte richtig erkannt? Bitte neu fotografieren.",6000); await new Promise(r=>setTimeout(r,2500)); fertig(); return; }
     drawM(); await new Promise(r=>setTimeout(r,300));
     const txt="Gemessen ("+quelle+"): "+f2(L)+" × "+f2(B)+" mm\nSoll (Messkarte): "+f2(sL)+" × "+f2(sB)+" mm\n\nKorrektur: "+pc(k)+" (lang "+pc(kL)+", kurz "+pc(kB)+")"+(Math.abs(kL-kB)>0.003?"\nHinweis: lang/kurz weichen ab. Karte um 90° drehen und nochmal prüfen.":"")+(M.camH?"":"\nHöhenklotz nicht im Bild: Kartendicke nicht berücksichtigt.")+"\n\nÜbernehmen?";
-    if (confirm(txt)){ const kk=kalKey(M.pl); S.prefs[kk]=+k.toFixed(5); S.prefs[kk+"Dat"]=new Date().toISOString(); savePrefs(); toast("Kalibrierung "+M.pl.name+" gespeichert: "+pc(k),3000); }
+    if (confirm(txt)){ const kk=kalKey(M.pl); S.prefs[kk]=+k.toFixed(5); S.prefs[kk+"Dat"]=new Date().toISOString(); if (M.camH) S.prefs[kk+"H"]=Math.round(M.camH); savePrefs(); toast("Kalibrierung "+M.pl.name+" gespeichert: "+pc(k),3000); }
   } catch(err){ toast("Fehler: "+err.message,4000); }
   fertig();
 };
