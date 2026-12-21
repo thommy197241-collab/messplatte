@@ -1413,7 +1413,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.15";
+const APP_VER="4.16";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
@@ -1422,6 +1422,7 @@ const NEWS=[
   ["4.13",["Nach den Fotos fragt die App nach 2–3 Maßen mit der Schieblehre (Länge, Breite, Höhe). Damit stimmt das Teil am Mac genau 1:1.","„Später“ tippen, wenn gerade keine Schieblehre da ist. Abschalten: im Blatt unten den Haken wegnehmen."]]
   ["4.14",["Mac-Stand ohne Datei-Auswahl: am Mac „📋 Fürs iPhone kopieren“, hier „Vom Mac einfügen“."]],
   ["4.15",["Kalibrieren und Prüfen mit der Messkarte gehen wieder."]],
+  ["4.16",["Kalibrieren findet die Messkarte jetzt über ihre 4 Marker – auch auf heller Platte."]],
 ];
 function newsZeigen(){ let alt=null; try{ alt=localStorage.getItem("mpk-lastver"); }catch(e){}
   if (alt===APP_VER) return; try{ localStorage.setItem("mpk-lastver",APP_VER); }catch(e){}
@@ -2369,6 +2370,18 @@ $("refFile").onchange=async e=>{
 /* ---- Messkarte automatisch ---- */
 /* ---- Kalibrier-Assistent: Messkarte auf der Platte ---- */
 function kalInfo(){ const f=(key,n)=>{ const k=+S.prefs[key]||1; return n+": "+(k===1?"nicht kalibriert":"Faktor "+k.toFixed(4).replace(".",",")+" ("+(k>=1?"+":"")+((k-1)*100).toFixed(2).replace(".",",")+" %)"+(S.prefs[key+"Dat"]?", "+dDE(S.prefs[key+"Dat"]):"")); }; $("kalInfo").textContent=f("kal","250er")+" · "+f("kal150","150er"); $("setMkD").value=+(S.prefs.mkD??0.8); }
+function kalKarte(){ // 4.16: Messkarte über ihre Marker 30–33 in der entzerrten Draufsicht vermessen
+  const c=M.base; if (!c) return null; const g=toGray(c.getContext("2d",{willReadFrequently:true}),c.width,c.height);
+  const mk=detect(g,c.width,c.height,{tol:1,minS:12}).filter(m=>CARD.mk[m.id]); if (mk.length<2) return null;
+  const [w,h]=mkDim(), fx=w/CARD.W, fy=h/CARD.H, S2=[], P=[];
+  for (const m of mk) for (let i=0;i<4;i++){ const q=CARD.mk[m.id][i]; S2.push([q[0]*fx,q[1]*fy]); P.push(mm(m.c[i])); }
+  const N=[[0,0,0],[0,0,0],[0,0,0]], bx=[0,0,0], by=[0,0,0];
+  S2.forEach((q,i)=>{ const v=[q[0],q[1],1]; for (let a=0;a<3;a++){ for (let b=0;b<3;b++) N[a][b]+=v[a]*v[b]; bx[a]+=v[a]*P[i][0]; by[a]+=v[a]*P[i][1]; } });
+  const ax=solve(N.map(r=>r.slice()),bx.slice()), ay=solve(N.map(r=>r.slice()),by.slice()); if (!ax||!ay) return null;
+  let ss=0; S2.forEach((q,i)=>{ ss+=(ax[0]*q[0]+ax[1]*q[1]+ax[2]-P[i][0])**2+(ay[0]*q[0]+ay[1]*q[1]+ay[2]-P[i][1])**2; });
+  const ids=mk.map(m=>m.id), hat=a=>a.some(i=>ids.includes(i)), ok=hat([30,33])&&hat([31,32])&&hat([30,31])&&hat([32,33]); // Marker links+rechts und oben+unten, sonst zu ungenau
+  return {L:w*Math.hypot(ax[0],ay[0]), B:h*Math.hypot(ax[1],ay[1]), n:mk.length, rms:Math.sqrt(ss/S2.length), ok};
+}
 function kalRect(P){ // kleinstes umschließendes Rechteck: [lange Seite, kurze Seite] (4.15: eigener Name, minRect gibt es weiter unten noch einmal)
   const ev=a=>{ const c=Math.cos(a), s=Math.sin(a); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for (const p of P){ const x=c*p[0]+s*p[1], y=-s*p[0]+c*p[1]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } return [x1-x0,y1-y0]; };
   let best=0, bA=1e18; for (let a=0;a<Math.PI/2;a+=Math.PI/360){ const r=ev(a), A=r[0]*r[1]; if (A<bA){ bA=A; best=a; } }
@@ -2389,18 +2402,25 @@ $("kalFile").onchange=async e=>{
     M.photo=null; await openMeasurePlate(photo);
     if (M.photo!==photo){ fertig(); return; }
     M.h=+(S.prefs.mkD??0.8); $("mH").value=M.h; toast("Karte wird gesucht …",1500);
-    await new Promise(r=>setTimeout(r,80)); autoOutline();
-    const parts=allParts(); if (!parts.length){ toast("Keine Karte gefunden. Karte muss sich farblich von der grünen Platte abheben.",4000); await new Promise(r=>setTimeout(r,1500)); fertig(); return; }
-    let P=null, A=0; parts.forEach(pp=>{ const Q=pp.outline.map(mm), a=Math.abs(polyArea(Q)); if (a>A){ A=a; P=Q; } });
-    const [L,B]=kalRect(P), [sL,sB]=mkDim().slice().sort((a,b)=>b-a), kL=sL/L, kB=sB/B, k=(kL+kB)/2;
+    await new Promise(r=>setTimeout(r,80));
+    // 4.16: Karte zuerst über ihre 4 Marker vermessen (unabhängig von Plattenfarbe und Licht), Umriss nur als Notlösung
+    let L, B, quelle; const km=kalKarte(), [sL,sB]=mkDim().slice().sort((a,b)=>b-a);
+    if (km && km.ok && km.rms<0.3){ [L,B]=[km.L,km.B].sort((a,b)=>b-a); quelle="Marker "+km.n+"/4"; }
+    else if (km){ toast("Nur "+km.n+" von 4 Kartenmarkern erkannt"+(km.ok?" (unscharf)":"")+". Karte ganz ins Bild, nichts darauflegen, scharf fotografieren.",6000); await new Promise(r=>setTimeout(r,2500)); fertig(); return; }
+    else { autoOutline();
+      const parts=allParts(); if (!parts.length){ toast("Keine Karte gefunden. Die 4 Marker der Karte müssen gut sichtbar sein.",4000); await new Promise(r=>setTimeout(r,1500)); fertig(); return; }
+      let P=null, A=0; parts.forEach(pp=>{ const Q=pp.outline.map(mm), a=Math.abs(polyArea(Q)); if (a>A){ A=a; P=Q; } });
+      [L,B]=kalRect(P); quelle="Umriss";
+      if (Math.abs(L/sL-1)>0.08 || Math.abs(B/sB-1)>0.08){ toast("Karte nicht erkannt: gefunden wurde etwas mit "+L.toFixed(1).replace(".",",")+" × "+B.toFixed(1).replace(".",",")+" mm. Karte allein in die Mitte legen, alle 4 Marker der Karte scharf im Bild.",6500); await new Promise(r=>setTimeout(r,2500)); fertig(); return; } }
+    const kL=sL/L, kB=sB/B, k=(kL+kB)/2;
     const f2=v=>v.toFixed(2).replace(".",","), pc=v=>(v>=1?"+":"")+((v-1)*100).toFixed(2).replace(".",",")+" %";
     S.kalLast={L,B,kL,kB,k};
     if (pruefen){ const dL=L-sL, dB=B-sB, mx=Math.max(Math.abs(dL),Math.abs(dB)), ok=mx<=0.15, f3=v=>(v>=0?"+":"")+v.toFixed(2).replace(".",",");
       S.prefs.kalChkDat=new Date().toISOString(); savePrefs(); drawM(); await new Promise(r=>setTimeout(r,300));
-      alert((ok?"✓ Kalibrierung passt.":"✗ Abweichung zu groß – bitte neu kalibrieren.")+"\n\nGemessen: "+f2(L)+" × "+f2(B)+" mm\nSoll: "+f2(sL)+" × "+f2(sB)+" mm\nAbweichung: lang "+f3(dL)+" mm, kurz "+f3(dB)+" mm\n(Grenze ±0,15 mm)"); fertig(); return; }
+      alert((ok?"✓ Kalibrierung passt.":"✗ Abweichung zu groß – bitte neu kalibrieren.")+"\n\nGemessen ("+quelle+"): "+f2(L)+" × "+f2(B)+" mm\nSoll: "+f2(sL)+" × "+f2(sB)+" mm\nAbweichung: lang "+f3(dL)+" mm, kurz "+f3(dB)+" mm\n(Grenze ±0,15 mm)"); fertig(); return; }
     if (Math.abs(k-1)>0.03 || Math.abs(kL-kB)>0.01){ toast("Messung unsicher: gemessen "+f2(L)+" × "+f2(B)+" mm, Soll "+f2(sL)+" × "+f2(sB)+". Karte richtig erkannt? Bitte neu fotografieren.",6000); await new Promise(r=>setTimeout(r,2500)); fertig(); return; }
     drawM(); await new Promise(r=>setTimeout(r,300));
-    const txt="Gemessen: "+f2(L)+" × "+f2(B)+" mm\nSoll (Messkarte): "+f2(sL)+" × "+f2(sB)+" mm\n\nKorrektur: "+pc(k)+" (lang "+pc(kL)+", kurz "+pc(kB)+")"+(Math.abs(kL-kB)>0.003?"\nHinweis: lang/kurz weichen ab. Karte um 90° drehen und nochmal prüfen.":"")+(M.camH?"":"\nHöhenklotz nicht im Bild: Kartendicke nicht berücksichtigt.")+"\n\nÜbernehmen?";
+    const txt="Gemessen ("+quelle+"): "+f2(L)+" × "+f2(B)+" mm\nSoll (Messkarte): "+f2(sL)+" × "+f2(sB)+" mm\n\nKorrektur: "+pc(k)+" (lang "+pc(kL)+", kurz "+pc(kB)+")"+(Math.abs(kL-kB)>0.003?"\nHinweis: lang/kurz weichen ab. Karte um 90° drehen und nochmal prüfen.":"")+(M.camH?"":"\nHöhenklotz nicht im Bild: Kartendicke nicht berücksichtigt.")+"\n\nÜbernehmen?";
     if (confirm(txt)){ const kk=kalKey(M.pl); S.prefs[kk]=+k.toFixed(5); S.prefs[kk+"Dat"]=new Date().toISOString(); savePrefs(); toast("Kalibrierung "+M.pl.name+" gespeichert: "+pc(k),3000); }
   } catch(err){ toast("Fehler: "+err.message,4000); }
   fertig();
