@@ -14,8 +14,8 @@
 <style>
 /* Kamera-Werkzeug: Vollbild-Sucher, Hinweise oben, Prüfpunkte und Auslöser unten. Fest dunkel wie eine Kamera-App. */
 :root{
-  --bg:#0d1411; --panel:rgba(13,20,17,.82); --fg:#eef3ef; --muted:#9fb2a7;
-  --ok:#2fd27a; --warn:#ffc53d; --bad:#ff5a4f; --accent:#e0600a; --line:rgba(255,255,255,.14);
+  --bg:#121416; --panel:rgba(18,20,22,.86); --fg:#f2f3f5; --muted:#a3a9b1;
+  --ok:#2fd27a; --warn:#ffc53d; --bad:#ff5a4f; --accent:#ff7a1a; --line:rgba(255,255,255,.14);
   --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   color-scheme:dark;
 }
@@ -88,7 +88,7 @@ video{object-fit:contain}
 .btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
 label.row,div.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 label.row small,div.row small{display:block;color:var(--muted);font-size:12.5px}
-label.row input[type=text],label.row input[type=number],div.row input[type=number],label.row select{background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:55%}
+label.row input[type=text],label.row input[type=number],div.row input[type=number],label.row select{background:#1d2024;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:55%}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 #start{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
@@ -103,7 +103,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .arow b{display:block;font-size:15px} .arow small,.vrow small{color:var(--muted);font-size:12.5px;display:block}
 .vrow{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
 .vrow .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px} .vrow .acts .btn{min-height:34px;padding:5px 10px;font-size:13px}
-#archSearch{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;width:100%;box-sizing:border-box}
+#archSearch{background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;width:100%;box-sizing:border-box}
 .hrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .hrow b{color:var(--fg);font-size:15px}
 .gl{padding-left:20px;display:flex;flex-direction:column;gap:10px;margin:0}
@@ -116,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #meas header{margin-bottom:8px}
 .mbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .mbar .btn{min-height:38px;padding:6px 10px;font-size:14px}
-.mbar select,.mbar input{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:38px}
+.mbar select,.mbar input{background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:38px}
 .mbar input[type=number]{width:74px}
 #mRefHint{flex-basis:100%;color:var(--muted);font-size:13px}
 #mwrap{flex:1;position:relative;min-height:140px;border-radius:10px;overflow:hidden;background:#000}
@@ -164,11 +164,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #detbtn,#mutebtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}
 #detbtn.on{background:var(--ok);color:#000}
 .soll-ok{color:var(--ok)} .soll-bad{color:var(--bad)}
-#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{white-space:normal}#macBox .macMk{display:flex;gap:8px;align-items:center}#macBox .macMk canvas{width:110px;border-radius:8px;border:1px solid var(--line)}#macBox .maRow{display:flex;gap:8px;align-items:center}#macBox .maRow span{flex:1}#macBox .maRow input{width:86px;background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:16px;color:inherit}#macBox select{background:#1a2420;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:15px;color:inherit}#macBox .macPv{width:72px;height:72px;object-fit:contain;background:#0b120f;border-radius:8px;border:1px solid var(--line)}
+#macBox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px;display:flex;flex-direction:column;gap:6px}#macBox .macH{color:var(--muted);font-size:12px}#macBox .macW{white-space:normal}#macBox .macMk{display:flex;gap:8px;align-items:center}#macBox .macMk canvas{width:110px;border-radius:8px;border:1px solid var(--line)}#macBox .maRow{display:flex;gap:8px;align-items:center}#macBox .maRow span{flex:1}#macBox .maRow input{width:86px;background:#1d2024;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:16px;color:inherit}#macBox select{background:#1d2024;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:15px;color:inherit}#macBox .macPv{width:72px;height:72px;object-fit:contain;background:#0b120f;border-radius:8px;border:1px solid var(--line)}
 #macPip{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 96px);width:120px;border:2px solid #ff4f4f;border-radius:10px;z-index:6;background:#000}#macPip[hidden]{display:none}
 .hrow img.hpv{float:right;width:44px;height:44px;object-fit:contain;margin-left:6px;border-radius:6px;background:#0b120f}#macBox .macW{text-align:left;font-size:14px;border-color:#e0a030}.druckS{display:grid;grid-template-columns:14px 1fr;column-gap:8px;align-items:start;white-space:pre-line}.druckS i{width:12px;height:12px;border-radius:50%;margin-top:4px}.druckL summary{color:var(--muted);font-size:13px;padding:4px 0}.druckL .druckS{padding:5px 0;border-top:1px solid var(--line)}
 #ampel{display:flex;gap:12px;justify-content:center;font-size:12px;margin:2px 0 4px;color:#fff;text-shadow:0 1px 2px #000}#ampel .amp i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#666}#ampel .ok i{background:var(--ok)}#ampel .warn i{background:var(--warn)}#ampel .bad i{background:var(--bad)}#vidbtn.on,#sprGal.on{background:var(--bad);color:#fff}
-.sbl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}.sbl input,.sbrow input,.sbrow select{background:#1a2420;color:var(--fg,#eef3ef);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px}.sbrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.sbrow select{flex:0 0 auto}.sbrow .sbfrei{flex:1 1 60px;min-width:0}.sbrow .sbmm{flex:1 1 70px;min-width:0;width:80px}
+.sbl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}.sbl input,.sbrow input,.sbrow select{background:#1d2024;color:var(--fg,#eef3ef);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px}.sbrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.sbrow select{flex:0 0 auto}.sbrow .sbfrei{flex:1 1 60px;min-width:0}.sbrow .sbmm{flex:1 1 70px;min-width:0;width:80px}
 #setupBox{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 92px);background:rgba(13,20,17,.88);border:1px solid var(--line);border-radius:14px;padding:10px 12px;z-index:5;max-height:60vh;overflow:auto}#setupBox .suHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#setupBox .suHead .btn{min-height:32px;padding:2px 12px;font-size:14px}.su{display:grid;grid-template-columns:16px 1fr;column-gap:8px;margin:5px 0;font-size:15px}.su i{width:12px;height:12px;border-radius:50%;margin-top:4px;background:#666}.su.ok i{background:var(--ok)}.su.warn i{background:var(--warn)}.su.bad i{background:var(--bad)}.su b{font-weight:500}.su small{grid-column:2;color:var(--muted);font-size:13px}#suOk{margin-top:8px;padding:10px;border-radius:12px;background:rgba(47,210,122,.18);border:2px solid var(--ok);display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:center}#suOk[hidden]{display:none}#suOk b{font-size:19px;color:var(--ok)}
 #nb{position:fixed;inset:0;background:#000;z-index:50;overflow:hidden}#nb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#nbOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #nbGhost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.33;pointer-events:none}#nbGhost[hidden]{display:none}
@@ -182,15 +182,52 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #nbHint{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);text-align:center;font-size:18px;font-weight:600;text-shadow:0 1px 3px #000}
 #nbBot{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#0000,#000c)}#nbBot .btn{min-width:90px}
 #nbShoot{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:transparent;padding:0;position:relative}#nbShoot i{position:absolute;inset:6px;border-radius:50%;background:#fff}#nbShoot.ok{border-color:var(--ok)}
-#nbSetup{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);background:rgba(13,20,17,.94);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:3}#nbSetup[hidden]{display:none}#nbSetup h2{margin:0;font-size:20px}#nbSetup label{display:flex;flex-direction:column;gap:4px}#nbSetup label.row{flex-direction:row;justify-content:space-between;gap:10px}#nbSetup select{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;color:inherit}#nbSetup small{color:var(--muted);font-size:13px}
+#nbSetup{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);background:rgba(13,20,17,.94);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:3}#nbSetup[hidden]{display:none}#nbSetup h2{margin:0;font-size:20px}#nbSetup label{display:flex;flex-direction:column;gap:4px}#nbSetup label.row{flex-direction:row;justify-content:space-between;gap:10px}#nbSetup select{background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;color:inherit}#nbSetup small{color:var(--muted);font-size:13px}
 #nbEnd{position:absolute;inset:0;background:var(--bg,#0d1411);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 30px;display:flex;flex-direction:column;gap:10px}#nbEnd h2{margin:0}#nbEnd[hidden]{display:none}
-#nbEnd label{display:flex;flex-direction:column;gap:4px}#nbEnd input,#nbEnd select{background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;color:inherit}#nbEnd label.row{flex-direction:row}
+#nbEnd label{display:flex;flex-direction:column;gap:4px}#nbEnd input,#nbEnd select{background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;color:inherit}#nbEnd label.row{flex-direction:row}
 .nbMasse{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#nbThumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#nbThumbs div{position:relative}#nbThumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--ok)}#nbThumbs img.warn{border-color:var(--warn)}#nbThumbs small{position:absolute;left:4px;bottom:3px;font-size:11px;background:#000a;padding:0 4px;border-radius:4px}
 #nbEnd .nbMasse input{width:100%;min-width:0;box-sizing:border-box}#nbScan small{display:block;white-space:normal}#nbChips span:empty{display:none}
 #nbSum{font-size:14px;color:var(--muted);white-space:pre-line}
 #camGhost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.35;pointer-events:none;mix-blend-mode:screen}
 #ghbtn{min-height:36px;padding:4px 10px;font-size:14px;margin-left:4px}#ghbtn.on{background:#2fd27a33;border-color:#2fd27a}
 #tdList .mrow{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}#tdList .mrow span{flex:1}#tdList .mrow.ok span{opacity:.5;text-decoration:line-through}
+
+/* 4.18 Druckerstudio-Look */
+#start{gap:14px;padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+.skopf{display:flex;align-items:center;gap:12px}
+.slogo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center}
+.slogo svg,.hk i svg,.btn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.slogo svg{width:26px;height:26px;color:#fff}
+#start h1{font-size:26px}
+.appVer{color:var(--muted);font-size:13px}
+.haupt{display:flex;flex-direction:column;gap:10px}
+.hk{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);background:#1b1e21;color:var(--fg);font:inherit;cursor:pointer}
+.hk:active{transform:scale(.99)}
+.hk i{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:rgba(255,122,26,.16);color:var(--accent);display:grid;place-items:center}
+.hk i svg{width:26px;height:26px}
+.hk span{flex:1;display:flex;flex-direction:column;gap:3px}.hk b{font-size:18px}.hk small{color:var(--muted);font-size:13.5px;font-weight:400}
+.hk>svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;flex:0 0 20px;transition:transform .2s}
+.hk.auf>svg{transform:rotate(90deg)}
+.mpanel{display:flex;flex-direction:column;gap:12px;padding:4px 4px 10px}
+.mpanel ol{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px;font-size:14px}
+.zw{margin:10px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mehr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#start .btn.kachel{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;white-space:normal;font-size:15px;padding:10px 12px;min-height:58px;background:#1b1e21;border-radius:12px}
+.kachel small{color:var(--muted);font-weight:400;font-size:12px}
+.kachel[hidden]{display:none!important}
+.bkopf{display:flex;justify-content:space-between;align-items:center;font-size:19px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.binhalt{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:12px 0 calc(env(safe-area-inset-bottom,0px) + 20px)}
+.feldz{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.feldz input,.feldz select,.binhalt textarea{background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px;color:var(--fg);font-family:inherit}
+.binhalt textarea{min-height:80px}
+.zeile2{display:flex;gap:8px}.zeile2 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+.zeile2 .btn svg{width:22px;height:22px}
+.seg{display:flex;gap:6px}.seg .btn{flex:1;font-size:14px;white-space:normal}
+.hinw{margin:0;color:var(--muted);font-size:13.5px;line-height:1.4}
+#skzCv{width:100%;border-radius:10px;background:#fff}
+.uwcv{position:relative;touch-action:none}#uwCv{width:100%;border-radius:10px;display:block;touch-action:none}
+.uwm{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.uwm input{width:60%;background:#1d2024;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--fg);font-size:15px}
 </style>
 </head>
 <body>
@@ -255,7 +292,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <header><h2>Fehlteil-Check</h2><button class="btn" id="fcClose">Zurück</button></header>
   <div class="scroll">
   <p style="color:var(--muted);margin:0 0 10px">Schattenbrett auf die Messplatte legen, alle 4 Ecken im Bild. Einmal voll bestückt als Referenz fotografieren, später prüfen. Fotos bleiben auf dem iPhone.</p>
-  <select id="fcSel" style="width:100%;margin-bottom:8px;font-size:16px;padding:8px;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:10px"></select>
+  <select id="fcSel" style="width:100%;margin-bottom:8px;font-size:16px;padding:8px;background:#1d2024;color:inherit;border:1px solid var(--line);border-radius:10px"></select>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn primary" id="fcChk">Prüfen (Foto jetzt)</button><button class="btn" id="fcNeu">Neues Brett (Foto voll)</button><button class="btn" id="fcDel" style="color:var(--bad)">Brett löschen</button></div>
   <p id="fcInfo" style="margin:6px 0"></p><div id="fcImg"></div>
   </div>
@@ -285,7 +322,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <label class="row"><span>Ton bei „alles grün“<small>Kurzer Piep, sobald alles passt. Der Rand blinkt immer grün.</small></span><input type="checkbox" id="readyTone" checked></label>
     <label class="row"><span>Messkarte nachgemessen<small>Mit dem Messschieber Breite × Höhe der gedruckten Karte messen. Soll: 85,60 × 54,00 mm.</small></span><span style="white-space:nowrap"><input type="number" id="setMkW" step="0.05" inputmode="decimal" style="width:76px"> × <input type="number" id="setMkH" step="0.05" inputmode="decimal" style="width:70px"></span></label>
     <div class="row"><span>Kalibrierung<small id="kalInfo">nicht kalibriert</small><small>Messkarte flach in die Mitte der Platte legen (Höhenklotz mit ins Bild), Foto von oben machen, dann „Kalibrieren“ und das Foto wählen. Kartendicke:</small><span style="white-space:nowrap"><input type="number" id="setMkD" step="0.05" inputmode="decimal" style="width:64px"> mm</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" id="kalGo">Kalibrieren</button><button class="btn" id="kalChk" style="margin-left:6px">Prüfen</button><button class="btn" id="kalReset">Zurücksetzen</button></span></div>
-    <label class="row"><span>5S-Bereiche<small>Je Zeile „Bereich: Farbe“. Farben: rot, gelb, grün, blau, orange, weiß, schwarz, grau, violett, braun</small><textarea id="setBer" rows="5" style="width:100%;margin-top:6px;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea></span></label>
+    <label class="row"><span>5S-Bereiche<small>Je Zeile „Bereich: Farbe“. Farben: rot, gelb, grün, blau, orange, weiß, schwarz, grau, violett, braun</small><textarea id="setBer" rows="5" style="width:100%;margin-top:6px;background:#1d2024;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea></span></label>
     <label class="row"><span>Bereich fürs nächste Teil<small>Farbe geht ins Paket, Archiv, Schattenbrett und 3MF</small></span><select id="setBerSel"></select></label>
     <label class="row"><span>Fusion-Vorgabe<small>Steht im Paket. Das Fusion-Skript stellt den Dialog damit schon ein.</small></span><select id="setFm"><option value="">in Fusion wählen</option><option>Nur Teil</option><option>Teil + Aufnahme</option><option>Nur Aufnahme</option><option value="Schattenbrett (alle Teile in einer Platte)">Schattenbrett</option><option>Köcher</option><option>Wandhalter</option><option>Clip</option></select></label>
     <label class="row"><span>Spiel je Seite (Fusion)<small>Luft zwischen Teil und Aufnahme/Halter</small></span><span style="white-space:nowrap"><input type="number" id="setFs" step="0.05" inputmode="decimal" style="width:70px"> mm</span></label>
@@ -333,38 +370,66 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button class="btn" id="nbBack">Zurück zur Aufnahme</button>
   </div>
 </section>
+
+<section id="skz" class="sheet" hidden style="z-index:41">
+  <div class="bkopf"><b>Skizze fotografieren</b><button class="btn" id="skzZu">Schließen</button></div>
+  <div class="binhalt">
+    <label class="feldz">Name<input type="text" id="skzName" placeholder="z. B. Halter Gartenschlauch" autocomplete="off"></label>
+    <div class="zeile2"><button class="btn primary" id="skzFoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto der Skizze</button><button class="btn" id="skzWahl">Aus Fotos</button></div>
+    <input type="file" id="skzFile" accept="image/*" capture="environment" hidden><input type="file" id="skzFile2" accept="image/*" hidden>
+    <canvas id="skzCv" hidden></canvas>
+    <div class="seg" id="skzModus" hidden><button class="btn on" data-skm="sauber">Gerade + sauber</button><button class="btn" data-skm="gerade">Nur gerade</button><button class="btn" data-skm="original">Original</button></div>
+    <p class="hinw" id="skzInfo">Tipp: Blatt auf dunklen Tisch, von oben, ganzes Blatt im Bild. Die App rückt es gerade und macht den Hintergrund weiß.</p>
+    <textarea id="skzNotiz" placeholder="Was soll daraus werden? Material, wichtige Maße, Besonderheiten …"></textarea>
+    <button class="btn primary" id="skzSichern" disabled>Sichern → Scanner-Ordner</button>
+    <p class="hinw">Im Druckerstudio unter <b>Modell-Werkstatt → Vom iPhone</b>: daraus eine saubere Zeichnung und/oder ein 3D-Modell machen.</p>
+  </div>
+</section>
+<section id="uw" class="sheet" hidden style="z-index:41">
+  <div class="bkopf"><b>Unterwegs-Foto</b><button class="btn" id="uwZu">Schließen</button></div>
+  <div class="binhalt">
+    <label class="feldz">Was ist das?<input type="text" id="uwName" placeholder="z. B. Lampenfuß Baumarkt" autocomplete="off"></label>
+    <div class="zeile2"><button class="btn primary" id="uwFoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Foto</button><button class="btn" id="uwWahl">Aus Fotos</button></div>
+    <input type="file" id="uwFile" accept="image/*" capture="environment" hidden><input type="file" id="uwFile2" accept="image/*" hidden>
+    <p class="hinw" id="uwTipp">Leg etwas Bekanntes direkt daneben, auf gleicher Höhe: Bankkarte, Münze – oder du kennst ein Maß. Foto möglichst gerade von vorn oder oben.</p>
+    <div id="uwBox" hidden>
+      <label class="feldz">Bezug<select id="uwRef">
+        <option value="85.6">Bankkarte – lange Seite (85,6 mm)</option><option value="53.98">Bankkarte – kurze Seite (54 mm)</option>
+        <option value="23.25">1 Euro (Ø 23,25 mm)</option><option value="25.75">2 Euro (Ø 25,75 mm)</option><option value="24.25">50 Cent (Ø 24,25 mm)</option>
+        <option value="19.75">10 Cent (Ø 19,75 mm)</option><option value="eigen">Eigenes Maß …</option></select></label>
+      <label class="feldz" id="uwEigenL" hidden>Bekanntes Maß in mm<input type="number" id="uwEigen" inputmode="decimal" step="0.1" placeholder="z. B. 120"></label>
+      <div class="seg" id="uwWz"><button class="btn on" data-uw="ref">1 · Bezug antippen</button><button class="btn" data-uw="mass">2 · Maße messen</button></div>
+      <div id="uwStatus" class="hinw"></div>
+      <div class="uwcv"><canvas id="uwCv"></canvas></div>
+      <div id="uwListe"></div>
+      <textarea id="uwNotiz" placeholder="Notiz: Material, Farbe, Preis, was du ändern würdest …"></textarea>
+      <button class="btn primary" id="uwSichern">Sichern → Scanner-Ordner</button>
+      <p class="hinw">Im Druckerstudio unter <b>Modell-Werkstatt → Vom iPhone</b> liegt es dann in der Nachbau-Mappe: Maße ergänzen und nachbauen lassen.</p>
+    </div>
+  </div>
+</section>
 <section id="start">
-  <div class="plate"><i style="left:3px;top:3px"></i><i style="right:3px;top:3px"></i><i style="left:3px;bottom:3px"></i><i style="right:3px;bottom:3px"></i></div>
-  <h1>Messplatten-Kamera</h1>
-  <small id="verStart" class="appVer" style="color:var(--muted)">Version 4.12</small>
-  <p>Hilft dir, die Messplatte (250 oder 150 mm) gerade, scharf und im richtigen Abstand zu fotografieren. Wenn alles grün ist, löst die App selbst aus.</p>
-  <ol>
-    <li>Platte flach hinlegen, Licht von oben, nicht hinter dir.</li>
-    <li>Höhenklotz in eine Ecke des grünen Felds.</li>
-    <li>iPhone hochkant, mit beiden Händen, Ellbogen abstützen.</li>
-  </ol>
-  <label for="partStart" style="display:flex;flex-direction:column;gap:6px">Teil-Name <small style="color:var(--muted)">Alle Fotos heißen danach, z. B. Halter_V2_oben.jpg</small>
-    <input type="text" id="partStart" placeholder="z. B. Halter_V2" autocomplete="off" style="background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px"></label>
-  <label for="partHeight" style="display:flex;align-items:center;gap:10px">Teilhöhe ca. <input type="number" id="partHeight" min="0" step="1" inputmode="decimal" placeholder="mm" style="width:90px;background:#1a2420;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px"> mm</label>
-  <p id="zoomTip"></p>
-  <button class="btn primary" id="go">Kamera starten</button>
-  <button class="btn" id="suStart">✓ Einrichtung prüfen <small style="color:var(--muted)">Platte, Marker, Höhenklotz, Licht</small></button>
-  <button class="btn" id="qmStart">⚡ Schnell-Messung <small style="color:var(--muted)">1 Foto, Punkte antippen, kein Paket</small></button>
-  <button class="btn" id="nbStart">🏺 Nachbau <small style="color:var(--muted)">Vase, Lampe usw. ohne Platte, App prüft jedes Foto</small></button>
-  <button class="btn" id="tdStart">📝 Noch zu scannen <small id="tdCnt" style="color:var(--muted)"></small></button>
-  <button class="btn" id="pkStart" hidden>📦 Pakete & Warteschlange <small id="pkCnt" style="color:var(--muted)"></small></button>
-  <button class="btn" id="impStart">Foto aus Kamera-App prüfen</button>
-  <button class="btn" id="stStart">🩺 Selbsttest <small style="color:var(--muted)">Version, Offline, Sensoren, Warteschlange</small></button>
-  <button class="btn" id="refStart">Ohne Platte messen</button>
-  <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
+  <div class="skopf"><div class="slogo"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></div><div><h1>Messlatte</h1><small id="verStart" class="appVer">Version 4.18</small></div></div>
+  <div class="haupt">
+    <button class="hk" id="hkMessen"><i><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></i><span><b>Teil messen</b><small>Mit Messplatte – genau, mit Höhe</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div id="messPanel" class="mpanel" hidden>
+      <ol><li>Platte flach hinlegen, Licht von oben.</li><li>Höhenklotz in eine Ecke des grünen Felds.</li><li>iPhone hochkant, Ellbogen abstützen – bei Grün löst die App selbst aus.</li></ol>
+      <label for="partStart" style="display:flex;flex-direction:column;gap:6px">Teil-Name <small style="color:var(--muted)">Alle Fotos heißen danach, z. B. Halter_V2_oben.jpg</small>
+    <input type="text" id="partStart" placeholder="z. B. Halter_V2" autocomplete="off" style="background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px"></label>
+      <label for="partHeight" style="display:flex;align-items:center;gap:10px">Teilhöhe ca. <input type="number" id="partHeight" min="0" step="1" inputmode="decimal" placeholder="mm" style="width:90px;background:#1d2024;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px"> mm</label>
+      <label class="row" style="margin:4px 0"><span>Objekt-Ablauf<small>Oben (3 Fotos, gemittelt) und Lange Seite, Ansage per Sprache, dann sichern</small></span><input type="checkbox" id="ablauf" checked></label>
+      <p id="zoomTip"></p>
+      <button class="btn primary" id="go">Kamera starten</button>
+    </div>
+    <button class="hk" id="hkSkizze"><i><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/><path d="M14 20h6"/></svg></i><span><b>Skizze fotografieren</b><small>Wird gerade gerückt – im Studio zur sauberen Zeichnung</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="hk" id="hkUnterwegs"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span><b>Unterwegs-Foto</b><small>Ohne Platte: Bankkarte oder Münze daneben</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  <h3 class="zw">Mehr</h3>
+  <div class="mehr"><button class="btn kachel" id="qmStart"><b>Schnell-Messung</b><small>1 Foto, Punkte antippen</small></button><button class="btn kachel" id="nbStart"><b>Nachbau</b><small>Vase, Lampe … ohne Platte</small></button><button class="btn kachel" id="refStart"><b>Ohne Platte messen</b><small>Foto mit Bezugsmaß</small></button><button class="btn kachel" id="impStart"><b>Foto prüfen</b><small>aus der Kamera-App</small></button><button class="btn kachel" id="tdStart"><b>Noch zu scannen</b><small id="tdCnt"></small></button><button class="btn kachel" id="pkStart" hidden><b>Pakete</b><small id="pkCnt"></small></button><button class="btn kachel" id="archStart"><b>Teile-Archiv</b></button><button class="btn kachel" id="vlStart"><b>Halter-Vorlagen</b></button><button class="btn kachel" id="fcStart"><b>Fehlteil-Check</b><small>Schattenbrett</small></button><button class="btn kachel" id="suStart"><b>Einrichtung prüfen</b><small>Platte, Licht</small></button><button class="btn kachel" id="stStart"><b>Selbsttest</b></button><button class="btn kachel" id="macLoad"><b>Mac-Stand laden</b></button><button class="btn kachel" id="macPaste" title="Am Mac in der Scan-Werkstatt „📋 Fürs iPhone kopieren“ tippen, dann hier einfügen"><b>Vom Mac einfügen</b></button><button class="btn kachel" id="setStart"><b>Einstellungen</b></button></div>
   <div id="macBox" hidden></div>
-  <button class="btn" id="macLoad">Mac-Stand laden</button><button class="btn" id="macPaste" title="Am Mac in der Scan-Werkstatt „📋 Fürs iPhone kopieren“ tippen, dann hier einfügen">Vom Mac einfügen</button>
-  <button class="btn" id="fcStart">Fehlteil-Check Schattenbrett</button>
-  <button class="btn" id="archStart">Teile-Archiv</button>
-  <button class="btn" id="vlStart">Halter-Vorlagen</button>
-  <button class="btn" id="setStart">⚙︎ Einstellungen</button>
   <p id="err"></p>
   <div id="histWrap" hidden><h3 style="margin:8px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center">Letzte Teile<button class="btn" id="histClear" style="min-height:30px;padding:2px 10px;font-size:13px">Verlauf löschen</button></h3><div id="hist"></div></div>
+  
   <p id="endnote" hidden>Kamera ist aus. Zum ganz Schließen vom unteren Rand nach oben wischen.</p>
 </section>
 
@@ -407,7 +472,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section id="tdSheet" class="sheet" hidden style="z-index:37">
   <header><h2>Noch zu scannen</h2><button class="btn" id="tdClose">Zurück</button></header>
   <p style="color:var(--muted);margin:0 0 8px">Liste für die 5S-Runde. Liegt nur auf diesem iPhone und geht auch ohne Netz. ▶ übernimmt den Namen und startet die Kamera, nach „Speichern“ wird das Teil abgehakt.</p>
-  <textarea id="tdNeu" rows="3" placeholder="Ein Teil pro Zeile, optional mit Bereich: z. B.&#10;Messschieber – Werkbank&#10;Bit-Satz – Schrank 2" style="width:100%;box-sizing:border-box;background:#1a2420;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px"></textarea>
+  <textarea id="tdNeu" rows="3" placeholder="Ein Teil pro Zeile, optional mit Bereich: z. B.&#10;Messschieber – Werkbank&#10;Bit-Satz – Schrank 2" style="width:100%;box-sizing:border-box;background:#1d2024;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px"></textarea>
   <div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="tdAdd">Hinzufügen</button><button class="btn" id="tdMac">Offene aus Mac-Stand</button><button class="btn" id="tdErl">Erledigte entfernen</button></div>
   <div class="scroll" id="tdList" style="margin-top:8px"></div>
 </section>
@@ -1413,7 +1478,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.17";
+const APP_VER="4.18";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
@@ -4200,6 +4265,152 @@ window.__mpk={nbChecks,nbFrameStats,levelTilt,fotoSchaerfe,setupItems,sbZustand,
       schreib(a); liste(); toast(n?(n+" Teile vom Mac übernommen"):"Der Mac wünscht gerade keine Nachscans",2400); }catch(e){ toast("Mac-Stand nicht lesbar",2000); } };
   const sv=$("savebtn").onclick; $("savebtn").onclick=function(){ const r=sv&&sv.apply(this,arguments); try{ const n=norm(S.prefs.part), a=lies(); const x=a.find(q=>!q.ok&&norm(q.name)===n); if (x){ x.ok=true; schreib(a); toast("✓ „"+x.name+"“ in der Liste abgehakt",1800); } }catch(e){} return r; };
   zaehl();
+})();
+</script>
+
+<script>
+/* 4.18: Startseite, Skizze, Unterwegs-Foto */
+(function(){
+const $=id=>document.getElementById(id);
+const z=n=>String(n).padStart(2,"0");
+const stempel=()=>{ const d=new Date(); return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()); };
+const sauberName=(t,ers)=>((t||"").trim()||ers).replace(/[^\wäöüÄÖÜß-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||ers;
+const meld=t=>{ try{ toast(t); }catch(e){ alert(t); } };
+async function teilen(files,label){
+  if (navigator.canShare && navigator.canShare({files})) {
+    try { await navigator.share({files}); meld(label+" gesichert – im Teilen-Menü „In Dateien sichern“ → Scanner wählen"); return true; }
+    catch(e){ if (e.name!=="AbortError") meld("Teilen ging nicht: "+e.message); return false; }
+  }
+  for (const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
+  meld(label+" heruntergeladen"); return true;
+}
+// ---- Startseite: „Teil messen“ klappt auf
+const hm=$("hkMessen"), mp=$("messPanel");
+const mpAuf=a=>{ mp.hidden=!a; hm.classList.toggle("auf",a); try{ localStorage.setItem("mlMessAuf",a?"1":"0"); }catch(e){} };
+hm.onclick=()=>mpAuf(mp.hidden);
+try{ if (localStorage.getItem("mlMessAuf")==="1" || ($("partStart").value||"").trim()) mpAuf(true); }catch(e){}
+$("hkSkizze").onclick=()=>{ $("skz").hidden=false; };
+$("hkUnterwegs").onclick=()=>{ $("uw").hidden=false; };
+$("skzZu").onclick=()=>{ $("skz").hidden=true; };
+$("uwZu").onclick=()=>{ $("uw").hidden=true; };
+
+function bildLaden(file,max){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc); c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c); }; im.onerror=()=>rej(new Error("Bild nicht lesbar")); im.src=u; }); }
+
+// ================= Skizze =================
+const SK={quelle:null,ecken:null,modus:"sauber",fertig:null};
+function papierFinden(c){ // hellstes großes Viereck (Blatt) -> 4 Ecken in Bildpixeln
+  const sc=Math.min(1,700/Math.max(c.width,c.height)), w=Math.round(c.width*sc), h=Math.round(c.height*sc);
+  const k=document.createElement("canvas"); k.width=w; k.height=h; const g=k.getContext("2d",{willReadFrequently:true}); g.drawImage(c,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data, n=w*h, Y=new Uint8Array(n), hist=new Float64Array(256);
+  for(let i=0;i<n;i++){ const v=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)|0; Y[i]=v; hist[v]++; }
+  let tot=n,sum=0; for(let i=0;i<256;i++) sum+=i*hist[i]; let wB=0,sB=0,best=0,t=128; for(let i=0;i<256;i++){ wB+=hist[i]; if(!wB) continue; const wF=tot-wB; if(!wF) break; sB+=i*hist[i]; const v=wB*wF*(sB/wB-(sum-sB)/wF)**2; if(v>best){best=v;t=i;} }
+  const M=new Uint8Array(n); for(let i=0;i<n;i++) M[i]=Y[i]>t?1:0;
+  const L=new Int32Array(n); let bestId=0,bestN=0,id=0;
+  for(let i=0;i<n;i++){ if(!M[i]||L[i]) continue; id++; const st=[i]; L[i]=id; let cnt=0; while(st.length){ const j=st.pop(); cnt++; const x=j%w; for(const o of [1,-1,w,-w]){ const q=j+o; if(q<0||q>=n||(o===1&&x===w-1)||(o===-1&&x===0)||!M[q]||L[q]) continue; L[q]=id; st.push(q); } } if(cnt>bestN){bestN=cnt;bestId=id;} }
+  if (bestN<n*0.12) return null;
+  let tl=[0,0,1e9],tr=[0,0,-1e9],br=[0,0,-1e9],bl=[0,0,-1e9];
+  for(let i=0;i<n;i++){ if(L[i]!==bestId) continue; const x=i%w,y=(i-x)/w; if(x+y<tl[2]) tl=[x,y,x+y]; if(x-y>tr[2]) tr=[x,y,x-y]; if(x+y>br[2]) br=[x,y,x+y]; if(y-x>bl[2]) bl=[x,y,y-x]; }
+  const E=[tl,tr,br,bl].map(p=>[p[0]/sc,p[1]/sc]);
+  const fl=Math.abs((E[0][0]*E[1][1]-E[1][0]*E[0][1])+(E[1][0]*E[2][1]-E[2][0]*E[1][1])+(E[2][0]*E[3][1]-E[3][0]*E[2][1])+(E[3][0]*E[0][1]-E[0][0]*E[3][1]))/2;
+  return fl>c.width*c.height*0.12?E:null;
+}
+function homographie(src,dst){ // 4 Punktpaare -> 3x3 (dst->src Abbildung, wenn src/dst vertauscht übergeben)
+  const A=[],B=[]; for(let i=0;i<4;i++){ const [x,y]=src[i],[u,v]=dst[i]; A.push([x,y,1,0,0,0,-u*x,-u*y]); B.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); B.push(v); }
+  for(let c=0;c<8;c++){ let p=c; for(let r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]]; [B[c],B[p]]=[B[p],B[c]]; for(let r=0;r<8;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<8;k++) A[r][k]-=f*A[c][k]; B[r]-=f*B[c]; } }
+  const h=B.map((b,i)=>b/A[i][i]); return [...h,1];
+}
+function entzerren(c,E){
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]); let W=(d(E[0],E[1])+d(E[3],E[2]))/2, H=(d(E[0],E[3])+d(E[1],E[2]))/2;
+  const f=Math.min(1,2200/Math.max(W,H)); W=Math.round(W*f); H=Math.round(H*f);
+  const Hm=homographie([[0,0],[W,0],[W,H],[0,H]],E);
+  const s=c.getContext("2d").getImageData(0,0,c.width,c.height), sd=s.data, sw=c.width, sh=c.height;
+  const o=document.createElement("canvas"); o.width=W; o.height=H; const og=o.getContext("2d"), od=og.createImageData(W,H), D=od.data;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const q=Hm[6]*x+Hm[7]*y+1, u=(Hm[0]*x+Hm[1]*y+Hm[2])/q, v=(Hm[3]*x+Hm[4]*y+Hm[5])/q; const i=(y*W+x)*4;
+    if(u<0||v<0||u>=sw-1||v>=sh-1){ D[i]=D[i+1]=D[i+2]=255; D[i+3]=255; continue; }
+    const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,a=(y0*sw+x0)*4,b=a+4,cc=a+sw*4,dd=cc+4;
+    for(let k=0;k<3;k++) D[i+k]=(sd[a+k]*(1-fx)+sd[b+k]*fx)*(1-fy)+(sd[cc+k]*(1-fx)+sd[dd+k]*fx)*fy; D[i+3]=255; }
+  og.putImageData(od,0,0); return o;
+}
+function saeubern(c){ // Hintergrund weiß, Linien kräftig, Farben bleiben
+  const W=c.width,H=c.height,g=c.getContext("2d"),im=g.getImageData(0,0,W,H),d=im.data;
+  const k=document.createElement("canvas"), r=Math.max(12,Math.round(Math.max(W,H)/40)); k.width=Math.ceil(W/r*4); k.height=Math.ceil(H/r*4);
+  const kg=k.getContext("2d"); kg.filter="blur(3px)"; kg.drawImage(c,0,0,k.width,k.height);
+  // Hintergrund = helles Maximum der Umgebung (Linien zählen nicht)
+  const bgc=document.createElement("canvas"); bgc.width=W; bgc.height=H; const bg=bgc.getContext("2d"); bg.filter="blur("+Math.round(r/2)+"px)"; bg.drawImage(k,0,0,W,H);
+  const b=bg.getImageData(0,0,W,H).data;
+  for(let i=0;i<d.length;i+=4){ for(let q=0;q<3;q++){ let v=d[i+q]/Math.max(40,b[i+q])*255; v=255-(255-Math.min(255,v))*1.9; d[i+q]=v<0?0:v; } }
+  g.putImageData(im,0,0); return c;
+}
+function skzZeigen(){
+  const cv=$("skzCv"); if(!SK.quelle) return; let out;
+  if (SK.modus==="original" || !SK.ecken) out=SK.quelle;
+  else { out=entzerren(SK.quelle,SK.ecken); if (SK.modus==="sauber") out=saeubern(out); }
+  if (SK.modus!=="original" && !SK.ecken && SK.modus==="sauber"){ const c=document.createElement("canvas"); c.width=SK.quelle.width; c.height=SK.quelle.height; c.getContext("2d").drawImage(SK.quelle,0,0); out=saeubern(c); }
+  SK.fertig=out; cv.width=out.width; cv.height=out.height; cv.getContext("2d").drawImage(out,0,0); cv.hidden=false;
+  $("skzModus").hidden=false; $("skzSichern").disabled=false;
+}
+async function skzDatei(f){ if(!f) return; $("skzInfo").textContent="Bearbeite …";
+  try { SK.quelle=await bildLaden(f,3000); SK.ecken=papierFinden(SK.quelle);
+    $("skzInfo").textContent=SK.ecken?"✓ Blatt erkannt und gerade gerückt.":"Blattrand nicht sicher erkannt – nur Kontrast verbessert. Für das Geraderücken: Blatt auf dunklen Untergrund legen.";
+    skzZeigen(); } catch(e){ $("skzInfo").textContent="Fehler: "+e.message; } }
+$("skzFoto").onclick=()=>$("skzFile").click(); $("skzWahl").onclick=()=>$("skzFile2").click();
+$("skzFile").onchange=e=>{ skzDatei(e.target.files[0]); e.target.value=""; }; $("skzFile2").onchange=e=>{ skzDatei(e.target.files[0]); e.target.value=""; };
+document.querySelectorAll("[data-skm]").forEach(b=>b.onclick=()=>{ SK.modus=b.dataset.skm; document.querySelectorAll("[data-skm]").forEach(x=>x.classList.toggle("on",x===b)); skzZeigen(); });
+$("skzSichern").onclick=async()=>{
+  if(!SK.fertig) return; const name=sauberName($("skzName").value,"Skizze"), st=stempel(), basis=name+"_skizze_"+st;
+  const blob=await new Promise(r=>SK.fertig.toBlob(r,"image/jpeg",0.9));
+  const info={art:"skizze",name:($("skzName").value||"").trim()||name,notiz:$("skzNotiz").value.trim(),modus:SK.modus,gerade:!!SK.ecken,app:"Messlatte "+(typeof APP_VER!=="undefined"?APP_VER:"4.18"),zeit:new Date().toISOString()};
+  const files=[new File([blob],basis+".jpg",{type:"image/jpeg"}),new File([JSON.stringify(info,null,1)],basis+".json",{type:"application/json"})];
+  if (SK.modus!=="original"){ const ob=await new Promise(r=>SK.quelle.toBlob(r,"image/jpeg",0.85)); files.push(new File([ob],basis+"_original.jpg",{type:"image/jpeg"})); }
+  await teilen(files,"Skizze");
+};
+
+// ================= Unterwegs-Foto =================
+const UW={bild:null,ref:[],masse:[],wz:"ref",drag:null,lupe:null};
+const uwRefMM=()=>{ const v=$("uwRef").value; return v==="eigen"?parseFloat(($("uwEigen").value||"").replace(",",".")):parseFloat(v); };
+const uwPxMM=()=>{ if(UW.ref.length<2) return null; const mm=uwRefMM(); if(!(mm>0)) return null; return Math.hypot(UW.ref[0][0]-UW.ref[1][0],UW.ref[0][1]-UW.ref[1][1])/mm; };
+const de=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+function uwZeichnen(){
+  const cv=$("uwCv"), g=cv.getContext("2d"); if(!UW.bild) return; g.drawImage(UW.bild,0,0);
+  const lw=Math.max(2,UW.bild.width/300), r=Math.max(8,UW.bild.width/90), k=uwPxMM();
+  const linie=(p,farbe,text)=>{ g.strokeStyle=farbe; g.fillStyle=farbe; g.lineWidth=lw; if(p.length===2){ g.beginPath(); g.moveTo(p[0][0],p[0][1]); g.lineTo(p[1][0],p[1][1]); g.stroke(); }
+    p.forEach(q=>{ g.beginPath(); g.arc(q[0],q[1],r,0,7); g.lineWidth=lw; g.stroke(); });
+    if(text&&p.length===2){ g.font="bold "+Math.round(r*2.2)+"px -apple-system,sans-serif"; const mx=(p[0][0]+p[1][0])/2, my=(p[0][1]+p[1][1])/2-r*1.5; g.lineWidth=lw*3; g.strokeStyle="rgba(0,0,0,.75)"; g.strokeText(text,mx,my); g.fillText(text,mx,my); } };
+  g.textAlign="center"; linie(UW.ref,"#2fd27a",UW.ref.length===2?"Bezug "+de(uwRefMM()||0)+" mm":"");
+  UW.masse.forEach((m,i)=>linie(m.p,"#ff7a1a",m.p.length===2&&k?(m.text?m.text+": ":"")+de(Math.hypot(m.p[0][0]-m.p[1][0],m.p[0][1]-m.p[1][1])/k)+" mm":""));
+  if(UW.lupe){ const [x,y]=UW.lupe, R=UW.bild.width/7, Z=2.5, lx=R+lw*4, ly=R+lw*4; g.save(); g.beginPath(); g.arc(lx,ly,R,0,7); g.clip(); g.drawImage(UW.bild,x-R/Z,y-R/Z,2*R/Z,2*R/Z,lx-R,ly-R,2*R,2*R); g.restore(); g.strokeStyle="#fff"; g.lineWidth=lw; g.beginPath(); g.arc(lx,ly,R,0,7); g.stroke(); g.beginPath(); g.moveTo(lx-R/4,ly); g.lineTo(lx+R/4,ly); g.moveTo(lx,ly-R/4); g.lineTo(lx,ly+R/4); g.stroke(); }
+  $("uwStatus").innerHTML=UW.wz==="ref"?(UW.ref.length<2?"Tippe die zwei Enden des Bezugs an (z. B. die Ecken der Kartenkante oder gegenüberliegende Münzränder). Punkte lassen sich ziehen – die Lupe hilft.":"✓ Maßstab: "+(k?de(k)+" px/mm":"Maß fehlt")+" – jetzt „2 · Maße messen“."):(k?"Tippe zwei Punkte für ein Maß. Länge erscheint sofort.":"Erst den Bezug setzen.");
+  $("uwListe").innerHTML=UW.masse.filter(m=>m.p.length===2).map((m,i)=>`<div class="uwm"><input data-uwt="${i}" value="${(m.text||"").replace(/"/g,"&quot;")}" placeholder="Maß ${i+1} benennen"><b>${k?de(Math.hypot(m.p[0][0]-m.p[1][0],m.p[0][1]-m.p[1][1])/k)+" mm":"–"}</b><button class="btn" data-uwdel="${i}" style="min-height:34px">✕</button></div>`).join("");
+  document.querySelectorAll("[data-uwt]").forEach(e=>e.onchange=()=>{ UW.masse[+e.dataset.uwt].text=e.value.trim(); uwZeichnen(); });
+  document.querySelectorAll("[data-uwdel]").forEach(e=>e.onclick=()=>{ UW.masse.splice(+e.dataset.uwdel,1); uwZeichnen(); });
+}
+function uwPunkt(ev){ const cv=$("uwCv"), r=cv.getBoundingClientRect(), t=ev.touches?ev.touches[0]||ev.changedTouches[0]:ev; return [(t.clientX-r.left)*cv.width/r.width,(t.clientY-r.top)*cv.height/r.height]; }
+function uwStart(ev){ if(!UW.bild) return; ev.preventDefault(); const p=uwPunkt(ev), nah=UW.bild.width/18;
+  const liste=UW.wz==="ref"?[UW.ref]:UW.masse.map(m=>m.p); for(const L of liste) for(let i=0;i<L.length;i++) if(Math.hypot(L[i][0]-p[0],L[i][1]-p[1])<nah){ UW.drag={L,i}; UW.lupe=p; uwZeichnen(); return; }
+  if(UW.wz==="ref"){ if(UW.ref.length>=2) UW.ref=[]; UW.ref.push(p); UW.drag={L:UW.ref,i:UW.ref.length-1}; }
+  else { if(!uwPxMM()){ meld("Erst den Bezug setzen"); return; } let m=UW.masse[UW.masse.length-1]; if(!m||m.p.length>=2){ m={p:[],text:""}; UW.masse.push(m); } m.p.push(p); UW.drag={L:m.p,i:m.p.length-1}; }
+  UW.lupe=p; uwZeichnen(); }
+function uwZiehen(ev){ if(!UW.drag) return; ev.preventDefault(); const p=uwPunkt(ev); UW.drag.L[UW.drag.i]=p; UW.lupe=p; uwZeichnen(); }
+function uwEnde(){ UW.drag=null; UW.lupe=null; uwZeichnen(); }
+const cvu=$("uwCv"); cvu.addEventListener("touchstart",uwStart,{passive:false}); cvu.addEventListener("touchmove",uwZiehen,{passive:false}); cvu.addEventListener("touchend",uwEnde);
+cvu.addEventListener("mousedown",uwStart); window.addEventListener("mousemove",e=>{ if(UW.drag) uwZiehen(e); }); window.addEventListener("mouseup",()=>{ if(UW.drag) uwEnde(); });
+document.querySelectorAll("[data-uw]").forEach(b=>b.onclick=()=>{ UW.wz=b.dataset.uw; document.querySelectorAll("[data-uw]").forEach(x=>x.classList.toggle("on",x===b)); uwZeichnen(); });
+$("uwRef").onchange=()=>{ $("uwEigenL").hidden=$("uwRef").value!=="eigen"; uwZeichnen(); }; $("uwEigen").oninput=uwZeichnen;
+async function uwDatei(f){ if(!f) return; try{ UW.bild=await bildLaden(f,2400); UW.ref=[]; UW.masse=[]; UW.wz="ref"; document.querySelectorAll("[data-uw]").forEach(x=>x.classList.toggle("on",x.dataset.uw==="ref"));
+  const cv=$("uwCv"); cv.width=UW.bild.width; cv.height=UW.bild.height; $("uwBox").hidden=false; $("uwTipp").hidden=true; uwZeichnen(); } catch(e){ meld(e.message); } }
+$("uwFoto").onclick=()=>$("uwFile").click(); $("uwWahl").onclick=()=>$("uwFile2").click();
+$("uwFile").onchange=e=>{ uwDatei(e.target.files[0]); e.target.value=""; }; $("uwFile2").onchange=e=>{ uwDatei(e.target.files[0]); e.target.value=""; };
+$("uwSichern").onclick=async()=>{
+  if(!UW.bild) return; const name=sauberName($("uwName").value,"Fund"), basis=name+"_unterwegs_"+stempel(), k=uwPxMM();
+  const blob=await new Promise(r=>UW.bild.toBlob(r,"image/jpeg",0.9));
+  const sel=$("uwRef"), info={art:"unterwegs",name:($("uwName").value||"").trim()||name,notiz:$("uwNotiz").value.trim(),
+    bild:{breite:UW.bild.width,hoehe:UW.bild.height}, referenz:UW.ref.length===2?{art:sel.options[sel.selectedIndex].text,mm:uwRefMM(),p1:UW.ref[0],p2:UW.ref[1]}:null,
+    px_pro_mm:k?Math.round(k*1000)/1000:null, masse:UW.masse.filter(m=>m.p.length===2).map(m=>({text:m.text||"",mm:k?Math.round(Math.hypot(m.p[0][0]-m.p[1][0],m.p[0][1]-m.p[1][1])/k*10)/10:null,p1:m.p[0],p2:m.p[1]})),
+    app:"Messlatte "+(typeof APP_VER!=="undefined"?APP_VER:"4.18"), zeit:new Date().toISOString()};
+  const files=[new File([blob],basis+".jpg",{type:"image/jpeg"}),new File([JSON.stringify(info,null,1)],basis+".json",{type:"application/json"})];
+  if(UW.masse.length||UW.ref.length){ const c=$("uwCv"); const mb=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85)); files.push(new File([mb],basis+"_masse.jpg",{type:"image/jpeg"})); }
+  await teilen(files,"Unterwegs-Foto");
+};
 })();
 </script>
 </body>
