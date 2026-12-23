@@ -1423,7 +1423,7 @@ $("impFile").onchange=async e=>{
     const photo={id:Date.now()+Math.random(), blob:f, url:URL.createObjectURL(f), view:v.k, viewN:v.n, name:`${part}_${v.k}${nSame>1?"_"+nSame:""}_${stamp}.${ext}`, check:null, w:0, h:0, imported:true};
     S.photos.push(photo); updThumb();
     try { await quickCheck(photo); } catch(err) { photo.check={verdict:"bad",items:[["bad","Bild konnte nicht gelesen werden: "+err.message]]}; }
-    if (photo.check.verdict!=="bad" && S.view<VIEWS.length-1 && v.k!=="detail") S.view++;
+    if (photo.check.verdict!=="bad") nextView(v); // 4.20: gleiche Reihenfolge wie bei der Live-Kamera
   }
   updThumb(); renderGallery(); $("gallery").hidden=false;
 };
@@ -1506,7 +1506,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.19";
+const APP_VER="4.20";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
@@ -1519,6 +1519,7 @@ const NEWS=[
   ["4.17",["„Prüfen“: Grenze jetzt ±0,25 % (ca. 0,2 mm auf der Karte).","Erkennt ein schräges Foto und sagt dann nicht mehr „neu kalibrieren“."]],
   ["4.18",["Neue Startseite, Skizze und Unterwegs-Foto."]],
   ["4.19",["Neuer Teilname bei offenen Fotos: Die App fragt, ob ein neues Teil beginnt oder nur der Name geändert wird. Fotos und Höhe des alten Teils rutschen nicht mehr ins neue.","Teile-Archiv repariert, falls es sich nicht öffnen ließ.","Speicher voll: Die App warnt jetzt deutlich.","Updates laden erst, wenn keine ungesicherten Fotos offen sind.","Mehrere Fotos in derselben Minute gehen im Paket nicht mehr verloren."]],
+  ["4.20",["Fotos aus der Kamera-App: Nach „Oben“ kommt jetzt die lange Seite, wie beim Fotografieren in der App.","Teile aus dem Archiv kommen ohne doppelte Fotos zurück.","„Rückgängig“ entfernt den Umriss jetzt auch aus DXF und Paket.","Abgebrochenes Teilen legt kein doppeltes Paket mehr in die Warteschlange."]],
 ];
 function newsZeigen(){ let alt=null; try{ alt=localStorage.getItem("mpk-lastver"); }catch(e){}
   if (alt===APP_VER) return; try{ localStorage.setItem("mpk-lastver",APP_VER); }catch(e){}
@@ -2178,7 +2179,7 @@ async function exportPackage(){
   toast("Paket wird gepackt …",1500);
   const pk=await buildPackage();
   const drin=S.photos.slice(), noten=S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(S.prefs.part||""));
-  if (await wsSenden(pk.zip, pk.fileName, (S.prefs.part||"Teil").trim(), "Paket")){ drin.forEach(p=>{ p.saved=true; histPutLater(p); }); noten.forEach(a=>{ a.saved=true; }); updThumb(); }
+  if (await wsSenden(pk.zip, pk.fileName, (S.prefs.part||"Teil").trim(), "Paket", pk.inhalt)){ drin.forEach(p=>{ p.saved=true; histPutLater(p); }); noten.forEach(a=>{ a.saved=true; }); updThumb(); }
 }
 // Kopie der Draufsicht mit eingezeichneten Maßen (Original-Foto bleibt unverändert)
 async function massBild(){
@@ -2266,7 +2267,7 @@ async function buildPackage(){
   files.push({name:"uebersicht.txt", data:"Teil: "+part+"\r\nDatum: "+new Date().toLocaleString("de-DE")+"\r\nFotos: "+S.photos.length+"\r\n"+(hist?("Ansichten: "+hist.views+"/"+hist.total+"\r\n"):"")+S.photos.map(p=>p.name+": "+(p.check?{ok:"gut",warn:"brauchbar",bad:"wiederholen"}[p.check.verdict]:"–")).join("\r\n")});
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   const zip=await makeZip(files);
-  return {zip, fileName:part+"_paket_"+stamp+".zip", part};
+  return {zip, inhalt:pkInhalt(files), fileName:part+"_paket_"+stamp+".zip", part};
 }
 
 /* ---- Teile-Archiv: nur lokal (IndexedDB auf dem iPhone), nichts geht ins Netz ---- */
@@ -2364,12 +2365,17 @@ async function archOpen(t,zipId){ // Version aus dem Archiv wieder in die App la
   S.photos.forEach(p=>URL.revokeObjectURL(p.url)); S.photos=[]; S.view=0; S.session=null;
   S.prefs.part=t.name; savePrefs(); $("partStart").value=t.name;
   toast("Wird geöffnet …",1500);
+  // 4.20: Serienbilder gehören zum Hauptfoto (Zuordnung aus zustand.json, bei alten Paketen über den Namen)
+  const serie=new Map(), dabei=new Set(), haupt=Object.keys(z).filter(n=>n.startsWith("fotos/"));
+  const dazu=(h,n)=>{ if (h===n || !z[h] || !z[n] || dabei.has(n)) return; dabei.add(n); if (!serie.has(h)) serie.set(h,[]); serie.get(h).push(n); };
+  if (st&&st.serie) Object.entries(st.serie).forEach(([h,L])=>(L||[]).forEach(n=>dazu(h,n)));
+  haupt.map(n=>[n,n.match(/^(.*)_serie(\d+)\.jpg$/)]).filter(x=>x[1]).sort((a,b)=>a[1][2]-b[1][2]).forEach(([n,m])=>{ const h=haupt.find(x=>x.replace(/\.[^.]+$/,"")===m[1]); if (h) dazu(h,n); });
   for (const [nm,data] of Object.entries(z)){
-    if (!nm.startsWith("fotos/")) continue;
+    if (!nm.startsWith("fotos/") || dabei.has(nm)) continue;
     const name=nm.slice(6), f=info.get(name)||{}, ext=(name.split(".").pop()||"jpg").toLowerCase();
     const vk=f.view||(VIEWS.find(v=>name.includes("_"+v.k))||VIEWS[0]).k, vv=VIEWS.find(v=>v.k===vk)||VIEWS[0];
     const file=new File([data],name,{type:ext==="png"?"image/png":"image/jpeg"});
-    const photo={id:Date.now()+Math.random(), blob:file, url:URL.createObjectURL(file), view:vv.k, viewN:f.viewN||vv.n, name, check:null, w:0, h:0, imported:true, meas:f.meas||undefined};
+    const photo={id:Date.now()+Math.random(), blob:file, url:URL.createObjectURL(file), view:vv.k, viewN:f.viewN||vv.n, name, check:null, w:0, h:0, imported:true, meas:f.meas||undefined, aufnahme:f.aufnahme||undefined, extra:serie.has(nm)?serie.get(nm).map(n=>new Blob([z[n]],{type:"image/jpeg"})):undefined};
     S.photos.push(photo);
     try { await quickCheck(photo); } catch(err){ photo.check={verdict:"bad",items:[["bad","Bild konnte nicht gelesen werden: "+err.message]]}; }
   }
@@ -2440,7 +2446,7 @@ $("archFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f)
 ["line","circle","poly","del","edit"].forEach(k=>$("mt_"+k).onclick=()=>{ if (k==="edit" && !M.outline){ toast("Erst „Umriss auto“ tippen"); return; } setTool(k); });
 $("mClose").onclick=()=>{ if (M.pending.length>=3){ M.items.push({type:"poly",pts:M.pending}); M.pending=[]; saveMeas(); drawM(); updMeasList(); } else toast("Mindestens 3 Ecken"); };
 $("mUndo").onclick=()=>{ if (M.tool==="edit" && M.ustack && M.ustack.length){ const u=JSON.parse(M.ustack.pop()); M.parts=u.parts; M.outline=u.outline; M.holes=u.holes||[]; if (M.parts&&M.parts.length){ M.outline=M.parts[0].outline; M.holes=M.parts[0].holes; } saveMeas(); drawM(); updMeasList(); toast("Korrektur zurückgenommen",1200); return; }
-  if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; } saveMeas(); drawM(); updMeasList(); };
+  if (M.pending.length) M.pending.pop(); else if (M.items.length) M.items.pop(); else if (M.outline){ M.outline=null; M.holes=[]; M.parts=null; M.cmp=null; } saveMeas(); drawM(); updMeasList(); };
 $("mOutline").onclick=()=>{ if (!M.base) return; toast("Umriss wird gesucht …",1200); setTimeout(autoOutline,50); };
 $("mFit").onclick=()=>{ if (!M.base) return; fitView(); drawM(); };
 function mVollSetzen(on){ $("meas").classList.toggle("voll",on); $("mVoll").textContent=on?"✕":"⛶"; requestAnimationFrame(()=>{ sizeM(); if (M.base){ fitView(); drawM(); } }); }
@@ -4071,7 +4077,7 @@ async function nbPaket(){
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   const zip=await makeZip(files); NB.lastZip=zip;
   if (NB.sammeln){ NB.sammeln=false; return {zip, name:pn+"_paket_"+stamp+".zip", part}; }
-  const ok=await wsSenden(zip, pn+"_paket_"+stamp+".zip", part, "Nachbau-Paket");
+  const ok=await wsSenden(zip, pn+"_paket_"+stamp+".zip", part, "Nachbau-Paket", pkInhalt(files));
   if (ok){ NB.sicher=NB.photos.length; say("Paket gesichert",true); }
 }
 /* ---- 4.4: Maßstab ohne Messkarte (Bankkarte, Münze, A4) ---- */
@@ -4179,9 +4185,12 @@ try { $("nbRefArt").value=S.prefs.nbRefArt||""; } catch(e){}
 /* ---- 4.9: Offline-Warteschlange (Scans ohne Netz sammeln, nachschicken) ---- */
 // iOS erlaubt das Teilen-Menü nur nach einem Antippen. „Automatisch“ heißt darum: sobald Netz da ist, meldet sich die App mit „Jetzt senden“.
 function wsAn(){ return S.prefs.wsAn!==false; }
-async function wsSenden(zip, name, part, label){
+// 4.20: Was steckt im Paket? Fotos, Scan und Notizen mit Größe, der Rest mit Namen
+function pkInhalt(files){ return files.map(f=>f.name+(/^(fotos|scan|notiz)\//.test(f.name)?"|"+(f.data.size??f.data.length):"")); }
+async function wsSenden(zip, name, part, label, inhalt){
   let id=null;
-  if (wsAn()){ try { id=Date.now(); await hvTx("readwrite",st=>st.put({id, name, part, datum:new Date().toISOString(), size:zip.size, blob:zip, gesichert:false, auto:true}),"pakete"); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} } catch(e){ id=null; } }
+  if (wsAn()){ try { id=Date.now(); const neu=new Set(inhalt||[]), alt=inhalt?(await pkAlle()).filter(p=>p.auto && !p.gesichert && p.part===part && p.inhalt && p.inhalt.every(n=>neu.has(n))):[]; // 4.20: wartendes Paket ersetzen, wenn das neue alles davon enthält
+    await hvTx("readwrite",st=>{ alt.forEach(p=>st.delete(p.id)); return st.put({id, name, part, datum:new Date().toISOString(), size:zip.size, blob:zip, gesichert:false, auto:true, inhalt:inhalt||null}); },"pakete"); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} } catch(e){ id=null; } }
   if (id && navigator.onLine===false){ toast("📶 Kein Netz: „"+part+"“ wartet sicher auf dem iPhone. Sobald Netz da ist, meldet sich die App.",4200); say("Kein Netz. Paket wartet.",true); pkUpd(); return false; }
   const ok=await shareFiles([new File([zip],name,{type:"application/zip"})],label);
   if (id){ try { const a=await pkAlle(), p=a.find(x=>x.id===id); if (p){ if (ok){ p.gesichert=true; p.gesichertAm=new Date().toISOString(); } await hvTx("readwrite",st=>st.put(p),"pakete"); } } catch(e){}
