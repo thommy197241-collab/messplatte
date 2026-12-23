@@ -906,7 +906,10 @@ const S = {
   prefs:{part:"", klotzReq:false, levelReq:true, beep:true, readyTone:true, zoom:2, cam:""}
 };
 try { Object.assign(S.prefs, JSON.parse(localStorage.getItem("mpk-prefs")||"{}")); } catch(e) {}
-function savePrefs(){ try { localStorage.setItem("mpk-prefs", JSON.stringify(S.prefs)); } catch(e) {} }
+function savePrefs(){ try { localStorage.setItem("mpk-prefs", JSON.stringify(S.prefs)); return true; } catch(e) { speicherWarnung("Einstellungen, Kalibrierung und Schieblehren-Maße"); return false; } }
+// 4.19: Schlägt das Speichern fehl, deutlich melden (auch wenn danach ein „gespeichert“-Hinweis kommt)
+function speicherWarnung(was){ const t=Date.now(); if (t-(speicherWarnung.t||0)<4000) return; speicherWarnung.t=t;
+  setTimeout(()=>{ alert("⚠ NICHT gespeichert: "+was+".\n\nDer Speicher der App ist voll oder gesperrt. Bitte offene Fotos sichern, dann alte Schattenbretter oder gesicherte Pakete löschen und die Eingabe wiederholen."); toast("⚠ "+was+": nicht gespeichert",5000); },50); }
 
 function toast(t, ms){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"), ms||2200); }
 
@@ -1266,7 +1269,29 @@ function renderViews(){
   VIEWS.forEach((v,i)=>{ const b=document.createElement("button"); b.className="vw"+(i===S.view?" cur":"")+(S.photos.some(p=>p.view===v.k&&p.check&&p.check.verdict!=="bad")?" done":""); b.textContent=v.n; b.onclick=()=>{S.view=i; S.armed=true; renderViews(); toast(v.n+": "+v.tip);}; el.appendChild(b); });
   const cur=el.children[S.view]; if (cur) cur.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
 }
+// 4.19: Jedes Foto merkt sich sein Teil; gleiche Namen (zwei Fotos in einer Minute) bekommen eine Nummer vor dem Zeitstempel
+function nameFrei(name, andere){ let n=name; for (let i=2; andere.includes(n); i++) n=/_\d{8}-\d{4}\.\w+$/.test(name)?name.replace(/(?:_\d{1,3})?(_\d{8}-\d{4}\.\w+)$/,"_"+i+"$1"):name.replace(/(\.\w+)?$/,"_"+i+"$1"); return n; }
+function fotosMerken(){ S.photos.forEach((p,i)=>{ if (p.teil===undefined){ p.teil=(S.prefs.part||"").trim(); p.name=nameFrei(p.name, S.photos.filter((q,j)=>j!==i).map(q=>q.name)); } }); }
+const eigeneFotos=()=>S.photos.filter(p=>!p.teil||objKey(p.teil)===objKey(S.prefs.part));
+// Teilname geändert, aber noch Fotos vom vorigen Teil offen: neues Teil beginnen oder nur umbenennen? false = abgebrochen
+async function teilPruefen(){
+  const jetzt=(S.prefs.part||"").trim(); S.photos.forEach(p=>{ if (!p.teil) p.teil=jetzt; });
+  const fremd=S.photos.filter(p=>p.teil && objKey(p.teil)!==objKey(jetzt)); if (!fremd.length) return true;
+  const alt=fremd[0].teil, un=fremd.filter(p=>!p.saved).length, sid=(fremd.find(p=>p.partSession!=null)||{}).partSession||Date.now();
+  const sitz=n=>({id:sid, part:n||"Teil", date:(loadHist().find(h=>h.id===sid)||{}).date||new Date().toISOString()});
+  const neu=confirm("Es sind noch "+fremd.length+" Fotos von „"+alt+"“ offen"+(un?" ("+un+" nicht gesichert)":"")+".\n\nOK = neues Teil „"+(jetzt||"ohne Namen")+"“ beginnen. Die alten Fotos werden geschlossen und liegen im Verlauf (letzte 8 Teile).\n\nAbbrechen = gleiches Teil, nur der Name ist anders. Die Fotos bleiben.");
+  if (!neu){ const kurz=x=>(x||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
+    fremd.forEach(p=>{ const a=kurz(p.teil)+"_"; if (p.name.startsWith(a)) p.name=nameFrei(kurz(jetzt)+"_"+p.name.slice(a.length), S.photos.filter(q=>q!==p).map(q=>q.name)); p.teil=jetzt; });
+    S.session=sitz(jetzt); logHistory(); fremd.forEach(p=>histPutLater(p)); return true; }
+  S.session=sitz(alt); logHistory();
+  const ok=await Promise.all(fremd.map(p=>histPut(p))), drin=loadHist().some(h=>h.id===sid), weg=fremd.filter((p,i)=>!(ok[i]&&drin)&&!p.saved).length;
+  if (weg && !confirm(weg+" Fotos von „"+alt+"“ konnten nicht im Verlauf abgelegt werden und wären weg. Trotzdem schließen?")){ S.session=null; return false; }
+  if (M.photo && fremd.includes(M.photo)){ M.photo=null; M.base=null; M.outline=null; M.holes=[]; M.parts=null; M.items=[]; }
+  fremd.forEach(p=>{ clearTimeout(HV.t[p.id]); try{ URL.revokeObjectURL(p.url); }catch(e){} });
+  S.photos=S.photos.filter(p=>!fremd.includes(p)); S.session=null; updThumb(); return true;
+}
 function updThumb(){
+  fotosMerken();
   const b=$("thumbbtn"), last=S.photos[S.photos.length-1];
   b.querySelectorAll("img").forEach(i=>i.remove());
   if (last){ const i=document.createElement("img"); i.src=last.url; i.alt=""; b.prepend(i); }
@@ -1321,6 +1346,7 @@ async function sharePhotos(list){
     for (const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
     list.forEach(p=>p.saved=true);
   }
+  list.forEach(p=>{ if (p.saved) histPutLater(p); });
   updThumb(); if (!$("gallery").hidden) renderGallery();
 }
 
@@ -1334,6 +1360,7 @@ $("go").onclick=async(ev)=>{
   try { if (window.speechSynthesis && !S.prefs.stumm){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } } catch(e) {}
   if (S.quick){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); } else if (S.macNext!=null){ S.view=S.macNext; S.macNext=null; } else if (ablaufAn()){ S.view=VIEWS.findIndex(x=>x.k==="oben"); S.auto=true; $("autobtn").classList.add("on"); }
   await startSensors();
+  if (!S.setup && !await teilPruefen()) return;
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Kamera geht nur über eine https-Adresse in Safari.");
     await openCam(S.prefs.cam||null);
@@ -1378,15 +1405,16 @@ $("setBer").onchange=()=>{ S.prefs.bereiche=$("setBer").value; savePrefs(); berO
 $("setBerSel").onchange=()=>{ S.prefs.bereich=$("setBerSel").value; savePrefs(); };
 $("setFm").onchange=()=>{ S.prefs.fModus=$("setFm").value; savePrefs(); };
 $("setFs").onchange=()=>{ const v=+$("setFs").value; if (v>=0&&v<=3){ S.prefs.fSpiel=v; savePrefs(); } $("setFs").value=+(S.prefs.fSpiel??0.3); };
-$("setClose").onclick=()=>{ $("settings").hidden=true; };
+$("setClose").onclick=()=>{ $("settings").hidden=true; teilPruefen(); };
 $("setStart").onclick=()=>$("setbtn").onclick();
 $("partName").oninput=e=>{ S.prefs.part=e.target.value; $("partStart").value=e.target.value; S.session=null; savePrefs(); };
 $("partStart").value=S.prefs.part||"";
+async function teilAusFeld(){ const v=$("partStart").value.trim(); if (!$("start").hidden && v!==S.prefs.part){ S.prefs.part=v; savePrefs(); S.session=null; } return teilPruefen(); }
 /* ---------- Foto aus der Kamera-App prüfen ---------- */
 $("impStart").onclick=$("impGal").onclick=()=>$("impFile").click();
 $("impFile").onchange=async e=>{
   const files=[...e.target.files]; e.target.value="";
-  { const v=$("partStart").value.trim(); if (!$("start").hidden && v!==S.prefs.part){ S.prefs.part=v; savePrefs(); S.session=null; } }
+  if (!await teilAusFeld()) return;
   for (const f of files){
     const v=VIEWS[S.view], part=(S.prefs.part||"Teil").trim().replace(/[^\wäöüÄÖÜß-]+/g,"_");
     const nSame=S.photos.filter(p=>p.view===v.k).length+1;
@@ -1405,7 +1433,7 @@ const HV={db:null, t:{}};
 function hvDB(){ if (HV.db) return Promise.resolve(HV.db); return new Promise((res,rej)=>{ const r=indexedDB.open("mpk-verlauf",2); r.onupgradeneeded=()=>{ const d=r.result; if (!d.objectStoreNames.contains("fotos")){ const st=d.createObjectStore("fotos",{keyPath:"id"}); st.createIndex("sid","sid"); } if (!d.objectStoreNames.contains("pakete")) d.createObjectStore("pakete",{keyPath:"id"}); }; r.onsuccess=()=>{ HV.db=r.result; res(HV.db); }; r.onerror=()=>rej(r.error); }); }
 async function hvTx(mode,fn,store){ const d=await hvDB(); return new Promise((res,rej)=>{ const t=d.transaction(store||"fotos",mode), st=t.objectStore(store||"fotos"); let out; const rq=fn(st); if (rq) rq.onsuccess=()=>{ out=rq.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); }
 function hvRec(p){ return {id:p.id, sid:p.partSession, ts:Date.now(), blob:p.blob, name:p.name, view:p.view, viewN:p.viewN, check:p.check||null, meas:p.meas?JSON.parse(JSON.stringify(p.meas)):null, ref:!!p.ref, extra:p.extra||null, aufnahme:p.aufnahme||null, w:p.w||0, h:p.h||0, saved:!!p.saved}; }
-async function histPut(p){ if (!p || p.partSession==null || !p.blob || p.id==null) return; try { await hvTx("readwrite",st=>st.put(hvRec(p))); p.hvStored=true; } catch(e){} }
+async function histPut(p){ if (!p || p.partSession==null || !p.blob || p.id==null) return; try { await hvTx("readwrite",st=>st.put(hvRec(p))); p.hvStored=true; return true; } catch(e){ speicherWarnung("Fotos im Verlauf"); return false; } }
 function histPutLater(p){ if (!p || p.partSession==null) return; clearTimeout(HV.t[p.id]); HV.t[p.id]=setTimeout(()=>histPut(p),800); }
 async function histDelFoto(id){ try { await hvTx("readwrite",st=>st.delete(id)); } catch(e){} }
 async function histFotos(sid){ try { return (await hvTx("readonly",st=>st.index("sid").getAll(sid)))||[]; } catch(e){ return []; } }
@@ -1417,7 +1445,7 @@ async function histOeffnen(e){
   if (offen.length && !confirm(offen.length+" aktuelle Fotos sind noch nicht gesichert und werden geschlossen. Trotzdem „"+e.part+"“ öffnen?")) return;
   S.photos.forEach(p=>{ try{ URL.revokeObjectURL(p.url); }catch(err){} });
   recs.sort((a,b)=>a.name<b.name?-1:1);
-  S.photos=recs.map(r=>Object.assign({}, r, {url:URL.createObjectURL(r.blob), partSession:e.id, hvStored:true, extra:r.extra||undefined}));
+  S.photos=recs.map(r=>Object.assign({}, r, {url:URL.createObjectURL(r.blob), partSession:e.id, teil:e.part==="Teil"?"":e.part, hvStored:true, extra:r.extra||undefined}));
   S.session={id:e.id, part:e.part, date:e.date};
   if (e.part && e.part!=="Teil" && S.prefs.part!==e.part){ S.prefs.part=e.part; savePrefs(); try{ $("partStart").value=e.part; }catch(err){} }
   updThumb(); renderGallery(); $("gallery").hidden=false; toast(recs.length+" Fotos von „"+e.part+"“ geöffnet",2000);
@@ -1432,7 +1460,7 @@ function logHistory(){
   const rms=ph.map(p=>p.check.rms).filter(x=>x!=null);
   const entry={...S.session, views, total:ablaufAn()?ABL.length:VIEWS.length, n:ph.length, ok:cnt.ok, warn:cnt.warn, bad:cnt.bad, rms:rms.length?rms.reduce((a,b)=>a+b,0)/rms.length:null};
   let h=loadHist().filter(x=>x.id!==entry.id); h.unshift(entry); h=h.slice(0,20);
-  try { localStorage.setItem("mpk-hist",JSON.stringify(h)); } catch(e) {}
+  try { localStorage.setItem("mpk-hist",JSON.stringify(h)); } catch(e) { speicherWarnung("Verlauf der letzten Teile"); }
   S.photos.filter(p=>p.partSession===S.session.id && !p.hvStored).forEach(p=>histPut(p)); histAufraeumen();
   renderHist();
 }
@@ -1478,7 +1506,7 @@ $("stage").addEventListener("click",e=>{
   const cap=S.track&&S.track.getCapabilities?S.track.getCapabilities():{};
   if (cap.focusMode && cap.focusMode.includes("single-shot")) S.track.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(()=>{});
 });
-const APP_VER="4.18";
+const APP_VER="4.19";
 try{ document.querySelectorAll(".appVer").forEach(e=>e.textContent="Version "+APP_VER); }catch(e){}
 /* ---- 4.11: Neu in dieser Version ---- */
 const NEWS=[
@@ -1489,6 +1517,8 @@ const NEWS=[
   ["4.15",["Kalibrieren und Prüfen mit der Messkarte gehen wieder."]],
   ["4.16",["Kalibrieren findet die Messkarte jetzt über ihre 4 Marker – auch auf heller Platte."]],
   ["4.17",["„Prüfen“: Grenze jetzt ±0,25 % (ca. 0,2 mm auf der Karte).","Erkennt ein schräges Foto und sagt dann nicht mehr „neu kalibrieren“."]],
+  ["4.18",["Neue Startseite, Skizze und Unterwegs-Foto."]],
+  ["4.19",["Neuer Teilname bei offenen Fotos: Die App fragt, ob ein neues Teil beginnt oder nur der Name geändert wird. Fotos und Höhe des alten Teils rutschen nicht mehr ins neue.","Teile-Archiv repariert, falls es sich nicht öffnen ließ.","Speicher voll: Die App warnt jetzt deutlich.","Updates laden erst, wenn keine ungesicherten Fotos offen sind.","Mehrere Fotos in derselben Minute gehen im Paket nicht mehr verloren."]],
 ];
 function newsZeigen(){ let alt=null; try{ alt=localStorage.getItem("mpk-lastver"); }catch(e){}
   if (alt===APP_VER) return; try{ localStorage.setItem("mpk-lastver",APP_VER); }catch(e){}
@@ -1504,13 +1534,15 @@ setTimeout(()=>{ try{ newsZeigen(); }catch(e){} },700);
 if ("serviceWorker" in navigator && location.protocol==="https:") {
   navigator.serviceWorker.register("sw.js?v="+APP_VER,{updateViaCache:"none"}).then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
   let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if (reloaded || S.stream) return; reloaded=true; location.reload(); });
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if (reloaded || !darfNeuLaden()) return; reloaded=true; location.reload(); });
 }
+// 4.19: Nur neu laden, wenn dabei nichts verloren geht
+function darfNeuLaden(){ try { return !(S.stream || S.rec || S.skzOffen || S.uwOffen || S.photos.some(p=>!p.saved) || (S.sprache||[]).some(a=>!a.saved) || !$("meas").hidden || NB.on || (NB.photos.length && NB.sicher!==NB.photos.length)); } catch(e){ return true; } }
 // Neue Version auf dem Server? Dann neu laden (nur auf dem Startbildschirm, nie während der Aufnahme)
 async function checkVer(){
   if (location.protocol!=="https:" || S.stream) return;
   try { const t=await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text(); const v=t.trim();
-    if (v && v!==APP_VER){ let n=0; try{ n=+sessionStorage.getItem("mpk-vr")||0; }catch(e){} if (n<2){ try{ sessionStorage.setItem("mpk-vr",n+1); }catch(e){} location.reload(); } }
+    if (v && v!==APP_VER){ if (!darfNeuLaden()){ if (!S.stream && !NB.on) toast("Neue Version "+v+" ist da. Sie lädt, sobald alles gesichert ist.",4000); return; } let n=0; try{ n=+sessionStorage.getItem("mpk-vr")||0; }catch(e){} if (n<2){ try{ sessionStorage.setItem("mpk-vr",n+1); }catch(e){} location.reload(); } }
   } catch(e){}
 }
 checkVer(); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) checkVer(); });
@@ -1721,7 +1753,7 @@ function partDims(){ return allParts().map(p=>{ let b, h; if (p.cad){ const bb=b
 function avgData(){
   if (!M.photo || !M.plate || !M.outline) return null;
   const cur=partDims(), set=[cur];
-  S.photos.forEach(p=>{ if (p===M.photo || p.view!==M.photo.view || !p.meas || !p.meas.dims || p.meas.dims.length!==cur.length) return; set.push(p.meas.dims); });
+  eigeneFotos().forEach(p=>{ if (p===M.photo || p.view!==M.photo.view || !p.meas || !p.meas.dims || p.meas.dims.length!==cur.length) return; set.push(p.meas.dims); });
   if (set.length<2) return null;
   const st=a=>{ const m=a.reduce((x,y)=>x+y,0)/a.length; return {m, s:(Math.max(...a)-Math.min(...a))/2}; };
   return {n:set.length, parts:cur.map((_,k)=>({b:st(set.map(D=>D[k].b)), h:st(set.map(D=>D[k].h)), d:cur[k].d.map((_,j)=>set.every(D=>D[k].d.length===cur[k].d.length)?st(set.map(D=>D[k].d[j])):null).filter(Boolean)}))};
@@ -2093,7 +2125,7 @@ function toSVG(sh){ // gleicher Nullpunkt und gleiche Größe wie die DXF: linke
 }
 // Teilhöhe aus dem Foto „Lange Seite“ (Teil liegt auf der Seite: kurze Seite des Umrisses = Höhe)
 function sideHeight(){
-  for (const v of ["seite","enden"]){ const p=[...S.photos].reverse().find(x=>x.view===v && x.meas && x.meas.outlineMM); if (!p) continue;
+  for (const v of ["seite","enden"]){ const p=eigeneFotos().reverse().find(x=>x.view===v && x.meas && x.meas.outlineMM); if (!p) continue;
     const xs=p.meas.outlineMM.map(q=>q[0]), ys=p.meas.outlineMM.map(q=>q[1]); const a=Math.max(...xs)-Math.min(...xs), b=Math.max(...ys)-Math.min(...ys);
     return {h:p.meas.wand?PLATES.W150.nullY-Math.min(...ys):Math.min(a,b), src:p.viewN||v}; }
   return null;
@@ -2145,7 +2177,8 @@ async function exportCAD(){
 async function exportPackage(){
   toast("Paket wird gepackt …",1500);
   const pk=await buildPackage();
-  await wsSenden(pk.zip, pk.fileName, (S.prefs.part||"Teil").trim(), "Paket");
+  const drin=S.photos.slice(), noten=S.sprache.filter(a=>!a.part||objKey(a.part)===objKey(S.prefs.part||""));
+  if (await wsSenden(pk.zip, pk.fileName, (S.prefs.part||"Teil").trim(), "Paket")){ drin.forEach(p=>{ p.saved=true; histPutLater(p); }); noten.forEach(a=>{ a.saved=true; }); updThumb(); }
 }
 // Kopie der Draufsicht mit eingezeichneten Maßen (Original-Foto bleibt unverändert)
 async function massBild(){
@@ -2238,11 +2271,14 @@ async function buildPackage(){
 
 /* ---- Teile-Archiv: nur lokal (IndexedDB auf dem iPhone), nichts geht ins Netz ---- */
 const ARCH={db:null, cur:null};
-function archDB(){
+function archDB(nochmal){
   if (ARCH.db) return Promise.resolve(ARCH.db);
   return new Promise((res,rej)=>{ const r=indexedDB.open("mpk-archiv",1);
     r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore("teile",{keyPath:"id"}); d.createObjectStore("dateien",{keyPath:"id"}); };
-    r.onsuccess=()=>{ ARCH.db=r.result; try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} res(ARCH.db); };
+    r.onsuccess=()=>{ const d=r.result;
+      if (!d.objectStoreNames.contains("teile")||!d.objectStoreNames.contains("dateien")){ // 4.19: leere Hülle vom alten Selbsttest (ohne Tabellen, also ohne Daten): neu anlegen
+        d.close(); if (nochmal) return rej(new Error("Archiv lässt sich nicht anlegen")); const x=indexedDB.deleteDatabase("mpk-archiv"); x.onsuccess=()=>archDB(true).then(res,rej); x.onerror=()=>rej(x.error); x.onblocked=()=>rej(new Error("App in allen Fenstern schließen und neu öffnen")); return; }
+      ARCH.db=d; try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} res(ARCH.db); };
     r.onerror=()=>rej(r.error); });
 }
 async function aTx(store, mode, fn){ const d=await archDB(); return new Promise((res,rej)=>{ const t=d.transaction(store,mode), st=t.objectStore(store); let out; const rq=fn(st); if (rq) rq.onsuccess=()=>{ out=rq.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); }
@@ -2313,10 +2349,10 @@ async function renderArch(){
 async function openArchTeil(id){
   const t=await aGet(id); if (!t) return; ARCH.cur=t;
   $("atTitle").textContent=t.name; $("atName").value=t.name; $("atOrt").value=t.ort||""; berOptions($("atBer"),t.bereich); $("atMat").value=t.material||""; $("atZeit").value=t.druckzeit||""; $("atNotiz").value=t.notiz||""; $("atNach").value=+t.nachdruck||0;
-  $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn primary" data-o="'+v.zipId+'">Öffnen</button><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.nr+'">Löschen</button></div></div></div>').join("");
+  $("atVers").innerHTML=t.versionen.slice().reverse().map(v=>'<div class="vrow"><img alt="" src="'+(v.thumb||"")+'"><div><b>Version '+v.nr+'</b> <small>'+dDE(v.datum)+' · '+Math.round((v.groesse||0)/1024)+' KB</small><small>'+escH(v.masse||"")+'</small>'+(v.notiz?'<small>'+escH(v.notiz)+'</small>':'')+'<div class="acts"><button class="btn primary" data-o="'+v.zipId+'">Öffnen</button><button class="btn" data-z="'+v.zipId+'">Paket teilen</button><button class="btn" data-d="'+v.zipId+'">Löschen</button></div></div></div>').join("");
   $("atVers").querySelectorAll("[data-z]").forEach(b=>b.onclick=async()=>{ const v=t.versionen.find(x=>x.zipId===b.dataset.z), blob=await fGet(v.zipId); if (!blob){ toast("Datei fehlt"); return; } await shareFiles([new File([blob],v.datei||"paket.zip",{type:"application/zip"})],"Paket"); });
   $("atVers").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>archOpen(t,b.dataset.o));
-  $("atVers").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{ const nr=+b.dataset.d; if (!confirm("Version "+nr+" von „"+t.name+"“ löschen?")) return; const v=t.versionen.find(x=>x.nr===nr); t.versionen=t.versionen.filter(x=>x.nr!==nr); await fDel(v.zipId); if (!t.versionen.length){ await aDel(t.id); $("archTeil").hidden=true; renderArch(); return; } t.geaendert=new Date().toISOString(); await aPut(t); openArchTeil(t.id); });
+  $("atVers").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{ const v=t.versionen.find(x=>x.zipId===b.dataset.d); if (!v || !confirm("Version "+v.nr+" vom "+dDE(v.datum)+" von „"+t.name+"“ löschen?")) return; t.versionen=t.versionen.filter(x=>x!==v); await fDel(v.zipId); if (!t.versionen.length){ await aDel(t.id); $("archTeil").hidden=true; renderArch(); return; } t.geaendert=new Date().toISOString(); await aPut(t); openArchTeil(t.id); });
   $("archTeil").hidden=false;
 }
 async function archOpen(t,zipId){ // Version aus dem Archiv wieder in die App laden
@@ -2381,7 +2417,7 @@ async function archRestore(f){
     for (const t of data.teile){
       const old=have.get(t.id), known=new Set(old?old.versionen.map(v=>v.zipId):[]), tgt=old||Object.assign({},t,{versionen:[]});
       if (!old) neu++;
-      for (const v of t.versionen){ if (known.has(v.zipId)) continue; const b=z["dateien/"+v.zipId+".zip"]; if (!b) continue; await fPut(v.zipId,new Blob([b],{type:"application/zip"})); tgt.versionen.push(v); vers++; }
+      for (const v of t.versionen){ if (known.has(v.zipId)) continue; const b=z["dateien/"+v.zipId+".zip"]; if (!b) continue; await fPut(v.zipId,new Blob([b],{type:"application/zip"})); if (tgt.versionen.some(x=>x.nr===v.nr)) v.nr=Math.max(...tgt.versionen.map(x=>x.nr))+1; tgt.versionen.push(v); vers++; }
       tgt.versionen.sort((a,b)=>a.nr-b.nr); await aPut(tgt);
     }
     toast("Geladen: "+neu+" neue Teile, "+vers+" Versionen",3500); renderArch();
@@ -2423,7 +2459,7 @@ addEventListener("resize",()=>{ if (!$("meas").hidden){ sizeM(); drawM(); } });
 // Ohne Platte: Foto wählen
 $("refStart").onclick=$("refGal").onclick=()=>$("refFile").click();
 $("refFile").onchange=async e=>{
-  const f=e.target.files[0]; e.target.value=""; if (!f) return;
+  const f=e.target.files[0]; e.target.value=""; if (!f || !await teilAusFeld()) return;
   const part=(($("partStart").value||S.prefs.part||"Teil").trim()).replace(/[^\wäöüÄÖÜß-]+/g,"_");
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
   const ext=(f.name.split(".").pop()||"jpg").toLowerCase();
@@ -3573,7 +3609,7 @@ $("macLoad").onclick=()=>$("macFile").click(); $("macPaste").onclick=macEinfuege
 $("macFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) macDatei(f); };
 $("partStart").addEventListener("input",()=>macBox());
 $("einGal").onclick=()=>$("einFile").click();
-$("einFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (!f) return;
+$("einFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if (!f || !await teilAusFeld()) return;
   const part=(($("partStart").value||S.prefs.part||"Teil").trim()).replace(/[^\wäöüÄÖÜß-]+/g,"_"), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-"), ext=(f.name.split(".").pop()||"jpg").toLowerCase();
   S.photos.push({id:Date.now()+Math.random(), blob:f, url:URL.createObjectURL(f), view:"einbauort", viewN:"Einbauort", name:part+"_einbauort_"+stamp+"."+ext, check:{verdict:"ok",items:[["ok","Einbauort (wird nicht gemessen)"]]}, w:0, h:0});
   if (!S.session) S.session={id:Date.now(), part:S.prefs.part||"Teil", date:new Date().toISOString()};
@@ -3584,7 +3620,7 @@ $("statusGal").onclick=statusSenden;
 setTimeout(()=>{ try{ macBox(); }catch(e){} },300);
 /* ---- 3.3: Messwinkel (senkrechte Wand, Marker 21-24) ---- */
 function wandTiefe(view){ // Teiltiefe senkrecht zur Wand aus der Draufsicht: Lange Seite -> kurze Seite, Enden -> lange Seite
-  const p=[...S.photos].reverse().find(x=>x.view==="oben" && x.meas && x.meas.outlineMM && !x.meas.wand); if (!p) return null;
+  const p=eigeneFotos().reverse().find(x=>x.view==="oben" && x.meas && x.meas.outlineMM && !x.meas.wand); if (!p) return null;
   const xs=p.meas.outlineMM.map(q=>q[0]), ys=p.meas.outlineMM.map(q=>q[1]), a=Math.max(...xs)-Math.min(...xs), b=Math.max(...ys)-Math.min(...ys);
   return view==="enden"?Math.max(a,b):Math.min(a,b); }
 
@@ -3652,7 +3688,7 @@ async function sprachNotiz(){
   rec.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); S.rec=null; b.textContent="Sprachnotiz"; b.classList.remove("on");
     const blob=new Blob(ch,{type:mt}); if (!blob.size){ toast("Aufnahme leer"); return; }
     const part=((S.prefs.part||$("partStart").value||"Teil").trim()).replace(/[^\wäöüÄÖÜß-]+/g,"_"), stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
-    S.sprache.push({name:part+"_sprachnotiz_"+stamp+(mt==="audio/mp4"?".m4a":".webm"), blob, url:URL.createObjectURL(blob), part:S.prefs.part||""});
+    S.sprache.push({name:nameFrei(part+"_sprachnotiz_"+stamp+(mt==="audio/mp4"?".m4a":".webm"), S.sprache.map(a=>a.name)), blob, url:URL.createObjectURL(blob), part:S.prefs.part||""});
     toast("Sprachnotiz gespeichert, kommt ins Paket",2500); if (!$("gallery").hidden) renderGallery(); };
   rec.start(); b.textContent="■ Stopp"; b.classList.add("on"); toast("Aufnahme läuft – nochmal tippen zum Beenden",3000);
   setTimeout(()=>{ if (S.rec===rec) rec.stop(); },120000);
@@ -3661,7 +3697,7 @@ function sprachListe(L){
   S.sprache.forEach(a=>{ const d=document.createElement("div"); d.className="ph"; d.style.alignItems="center";
     const r=document.createElement("div"); r.style.flex="1"; const t=document.createElement("div"); t.className="t"; t.textContent="Sprachnotiz"; r.appendChild(t);
     const au=document.createElement("audio"); au.controls=true; au.src=a.url; au.style.width="100%"; r.appendChild(au);
-    const ac=document.createElement("div"); ac.className="acts"; const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=()=>shareFiles([new File([a.blob],a.name,{type:a.blob.type})],"Sprachnotiz");
+    const ac=document.createElement("div"); ac.className="acts"; const sh=document.createElement("button"); sh.className="btn"; sh.textContent="Sichern"; sh.onclick=async()=>{ if (await shareFiles([new File([a.blob],a.name,{type:a.blob.type})],"Sprachnotiz")) a.saved=true; };
     const dl=document.createElement("button"); dl.className="btn"; dl.textContent="Löschen"; dl.onclick=()=>{ URL.revokeObjectURL(a.url); S.sprache=S.sprache.filter(x=>x!==a); renderGallery(); };
     ac.append(sh,dl); r.appendChild(ac); d.appendChild(r); L.prepend(d); });
 }
@@ -3732,7 +3768,7 @@ function fcListe(sel){ const s=$("fcSel"), bb=bretter(); s.innerHTML=""; Object.
 $("vidbtn").onclick=()=>{ S.prefs.video=!S.prefs.video; savePrefs(); $("vidbtn").classList.toggle("on",!!S.prefs.video); toast(S.prefs.video?"Videomodus: Auslösen filmt 2,5 s, die schärfsten Bilder werden genommen":"Videomodus aus",3000); };
 $("vidbtn").classList.toggle("on",!!S.prefs.video);
 $("vidGal").onclick=()=>$("vidFile").click();
-$("vidFile").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if (f) videoDatei(f); };
+$("vidFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if (f && await teilAusFeld()) videoDatei(f); };
 $("sprGal").onclick=sprachNotiz;
 $("fcStart").onclick=()=>{ fcListe(); $("fcInfo").textContent=Object.keys(bretter()).length?"Brett wählen und „Prüfen“.":"Noch kein Brett. „Neues Brett“: voll bestücktes Brett fotografieren."; $("fcImg").innerHTML=""; $("fcheck").hidden=false; };
 $("fcClose").onclick=()=>{ $("fcheck").hidden=true; };
@@ -4000,7 +4036,7 @@ async function nbShoot(auto){
     if (card){ const e=card.ecken, [w0,h0]=mkDim(); card.px_mm=+(((Math.hypot(e[1][0]-e[0][0],e[1][1]-e[0][1])+Math.hypot(e[2][0]-e[3][0],e[2][1]-e[3][1]))/2/w0+(Math.hypot(e[3][0]-e[0][0],e[3][1]-e[0][1])+Math.hypot(e[2][0]-e[1][0],e[2][1]-e[1][1]))/2/h0)/2).toFixed(3); }
     const refA=NB.refArt&&stp.up===true?refFind(best.g,best.W,best.H,NB.refArt):null, refAuto=refA?refScale(refA,best.k):null;
     const prof=stp.k==="profil"&&best.st.box?nbProfil(best.g,best.W,best.H,best.st.box):null;
-    NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:best.blob, referenz_auto:refAuto, profil:prof?prof.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]):null, winkel_grad:w, neigung:{beta:S.beta!=null?+S.beta.toFixed(1):null, gamma:S.gamma!=null?+S.gamma.toFixed(1):null},
+    NB.sicher=null; NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:best.blob, referenz_auto:refAuto, profil:prof?prof.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]):null, winkel_grad:w, neigung:{beta:S.beta!=null?+S.beta.toFixed(1):null, gamma:S.gamma!=null?+S.gamma.toFixed(1):null},
       schaerfe:best.st.sharp!=null?+best.st.sharp.toFixed(1):null, hell:+best.st.bright.toFixed(0), box:best.st.box?best.st.box.map(q=>Math.round(q*best.k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte|nicht gefunden/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(best.blob)});
     if (bad.length && stp.k!=="detail") toast("Foto behalten, aber: "+bad.map(q=>q.txt).join(", "),2600);
     if (stp.k==="rund") NB.lastRund=w;
@@ -4036,7 +4072,7 @@ async function nbPaket(){
   const zip=await makeZip(files); NB.lastZip=zip;
   if (NB.sammeln){ NB.sammeln=false; return {zip, name:pn+"_paket_"+stamp+".zip", part}; }
   const ok=await wsSenden(zip, pn+"_paket_"+stamp+".zip", part, "Nachbau-Paket");
-  if (ok) say("Paket gesichert",true);
+  if (ok){ NB.sicher=NB.photos.length; say("Paket gesichert",true); }
 }
 /* ---- 4.4: Maßstab ohne Messkarte (Bankkarte, Münze, A4) ---- */
 const REF_ART={bankkarte:{n:"Bankkarte", w:85.6, h:54, tip:"Bankkarte aufrecht neben den Gegenstand stellen, ganz im Bild, vor ruhigem Hintergrund"}, a4:{n:"A4-Blatt", w:297, h:210, tip:"A4-Blatt flach hinter oder neben den Gegenstand, ganz im Bild"}, muenze:{n:"2-€-Münze", d:25.75, tip:"Münze aufrecht neben den Gegenstand stellen, flache Seite zur Kamera"}};
@@ -4132,7 +4168,7 @@ async function pkSichern(list){ if (!list.length) return; const ok=await shareFi
   if (confirm("Gesicherte Pakete vom iPhone löschen? (Speicher frei machen)")) await hvTx("readwrite",st=>{ list.forEach(p=>st.delete(p.id)); },"pakete");
   pkListe(); }
 $("nbSammeln").onclick=async()=>{ if (!NB.photos.length){ toast("Noch keine Fotos"); return; } NB.sammeln=true; let r; try { r=await nbPaket(); } finally { NB.sammeln=false; } if (!r) return;
-  try { await hvTx("readwrite",st=>st.put({id:Date.now(), name:r.name, part:r.part, datum:new Date().toISOString(), size:r.zip.size, blob:r.zip, gesichert:false}),"pakete"); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+  try { await hvTx("readwrite",st=>st.put({id:Date.now(), name:r.name, part:r.part, datum:new Date().toISOString(), size:r.zip.size, blob:r.zip, gesichert:false}),"pakete"); NB.sicher=NB.photos.length; try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
     toast("Paket auf dem iPhone gesammelt. Später: Startseite → 📦 Gesammelte Pakete",3500); say("Paket gesammelt",true); pkUpd(); } catch(e){ toast("Sammeln ging nicht: "+(e.message||e)); } };
 $("pkStart").onclick=()=>{ $("pkSheet").hidden=false; pkListe(); };
 $("pkClose").onclick=()=>{ $("pkSheet").hidden=true; };
@@ -4180,7 +4216,7 @@ async function stLauf(){
     if (e) add("Speicher", e.quota&&e.usage/e.quota>0.8?"y":"g", (e.usage/1048576).toFixed(0)+" MB belegt"+(e.quota?" von "+(e.quota/1073741824).toFixed(1)+" GB":"")+(pe?" · dauerhaft":""), pe===false?"Gesicherte Pakete löschen hält das iPhone frei.":""); } catch(e){}
   try { const a=await pkAlle(), w=a.filter(p=>!p.gesichert); add("Warteschlange", w.length?"y":"g", w.length?w.length+" Paket(e) noch nicht gesichert":"leer", w.length?"📦 Pakete & Warteschlange → Alle sichern.":""); } catch(e){ add("Warteschlange","r","Datenbank nicht lesbar","App neu öffnen."); }
   try { await hvDB(); add("Datenbank (Verlauf, Pakete)","g","ok"); } catch(e){ add("Datenbank (Verlauf, Pakete)","r","Fehler: "+(e.message||e),"App neu öffnen. Hilft das nicht: Safari-Daten der Seite prüfen."); }
-  try { const n=await new Promise((res,rj)=>{ const r=indexedDB.open("mpk-archiv"); r.onsuccess=()=>{ r.result.close(); res(true); }; r.onerror=()=>rj(r.error); }); add("Teile-Archiv","g","ok"); } catch(e){ add("Teile-Archiv","y","nicht lesbar"); }
+  try { const n=(await aAll()).length; add("Teile-Archiv","g",n+(n===1?" Teil":" Teile")); } catch(e){ add("Teile-Archiv","r","nicht lesbar: "+(e.message||e),"App schließen und neu öffnen."); }
   const mac=macLaden(); if (mac){ const h=(Date.now()-new Date(mac.erstellt||0).getTime())/36e5; add("Mac-Stand", h<24*7?"g":"y", "vom "+new Date(mac.erstellt||Date.now()).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" ("+(mac.objekte||[]).length+" Objekte)", h<24*7?"":"Startseite → Mac-Stand laden (Datei Scanner/Mac-Stand.json)."); }
   else add("Mac-Stand","y","noch nie geladen","Startseite → Mac-Stand laden.");
   add("Bewegungssensor (Waage)", typeof DeviceOrientationEvent!=="undefined"?"g":"r", typeof DeviceOrientationEvent!=="undefined"?"vorhanden"+(DeviceOrientationEvent.requestPermission?" (Freigabe beim Start)":""):"fehlt");
@@ -4223,7 +4259,7 @@ async function nbImport(f){ // Foto aus der Kamera-App (volle Auflösung) für d
   const n=stp.k==="detail"?NB.photos.filter(p=>p.view==="detail").length+1:(stp.k==="rund"||stp.k==="teller")?NB.photos.filter(p=>p.view===stp.k).length*30:0, name=nbName(stp.k,n);
   if (stp.soll===1) NB.photos=NB.photos.filter(p=>{ if (p.view===stp.k){ try{ URL.revokeObjectURL(p.url); }catch(e){} return false; } return true; }); NB.photos=NB.photos.filter(p=>p.name!==name);
   const ig=toGray(x,W,H), refA=NB.refArt?refFind(ig,W,H,NB.refArt):null, refAuto=refA?refScale(refA,1/k):null, prof=stp.k==="profil"&&st.box?nbProfil(ig,W,H,st.box):null;
-  NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:f, referenz_auto:refAuto, profil:prof?prof.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]):null, winkel_grad:null, neigung:null, schaerfe:st.sharp!=null?+st.sharp.toFixed(1):null, hell:+st.bright.toFixed(0), box:st.box?st.box.map(q=>Math.round(q/k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(f), quelle:"kamera-app"});
+  NB.sicher=null; NB.photos.push({part:S.prefs.part, view:stp.k, name, blob:f, referenz_auto:refAuto, profil:prof?prof.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]):null, winkel_grad:null, neigung:null, schaerfe:st.sharp!=null?+st.sharp.toFixed(1):null, hell:+st.bright.toFixed(0), box:st.box?st.box.map(q=>Math.round(q/k)):null, karte:card, check:it.some(q=>q.st!=="ok"&&!/Messkarte/.test(q.txt))?"brauchbar":"gut", url:URL.createObjectURL(f), quelle:"kamera-app"});
   toast(stp.n+": Foto übernommen ("+img.width+" × "+img.height+")"+(card?", Messkarte erkannt":"")+(refAuto?", "+REF_ART[refAuto.art].n+" erkannt":""),3000); nbRender(); if (prof && $("nbRot").checked) setTimeout(()=>nb3dZeigen(prof),400); }
 $("nbVid").addEventListener("click",()=>{});
 window.__mpk={nbChecks,nbFrameStats,levelTilt,fotoSchaerfe,setupItems,sbZustand,holeSuggest,analyze,detect,toGray,M,compareOutlines,findHoles,fitCircle,toDXF,toSVG,makeZip,autoOutline,shapesMM};
@@ -4350,7 +4386,7 @@ function skzZeigen(){
   $("skzModus").hidden=false; $("skzSichern").disabled=false;
 }
 async function skzDatei(f){ if(!f) return; $("skzInfo").textContent="Bearbeite …";
-  try { SK.quelle=await bildLaden(f,3000); SK.ecken=papierFinden(SK.quelle);
+  try { SK.quelle=await bildLaden(f,3000); S.skzOffen=true; SK.ecken=papierFinden(SK.quelle);
     $("skzInfo").textContent=SK.ecken?"✓ Blatt erkannt und gerade gerückt.":"Blattrand nicht sicher erkannt – nur Kontrast verbessert. Für das Geraderücken: Blatt auf dunklen Untergrund legen.";
     skzZeigen(); } catch(e){ $("skzInfo").textContent="Fehler: "+e.message; } }
 $("skzFoto").onclick=()=>$("skzFile").click(); $("skzWahl").onclick=()=>$("skzFile2").click();
@@ -4362,7 +4398,7 @@ $("skzSichern").onclick=async()=>{
   const info={art:"skizze",name:($("skzName").value||"").trim()||name,notiz:$("skzNotiz").value.trim(),modus:SK.modus,gerade:!!SK.ecken,app:"Messlatte "+(typeof APP_VER!=="undefined"?APP_VER:"4.18"),zeit:new Date().toISOString()};
   const files=[new File([blob],basis+".jpg",{type:"image/jpeg"}),new File([JSON.stringify(info,null,1)],basis+".json",{type:"application/json"})];
   if (SK.modus!=="original"){ const ob=await new Promise(r=>SK.quelle.toBlob(r,"image/jpeg",0.85)); files.push(new File([ob],basis+"_original.jpg",{type:"image/jpeg"})); }
-  await teilen(files,"Skizze");
+  if (await teilen(files,"Skizze")) S.skzOffen=false;
 };
 
 // ================= Unterwegs-Foto =================
@@ -4396,7 +4432,7 @@ const cvu=$("uwCv"); cvu.addEventListener("touchstart",uwStart,{passive:false});
 cvu.addEventListener("mousedown",uwStart); window.addEventListener("mousemove",e=>{ if(UW.drag) uwZiehen(e); }); window.addEventListener("mouseup",()=>{ if(UW.drag) uwEnde(); });
 document.querySelectorAll("[data-uw]").forEach(b=>b.onclick=()=>{ UW.wz=b.dataset.uw; document.querySelectorAll("[data-uw]").forEach(x=>x.classList.toggle("on",x===b)); uwZeichnen(); });
 $("uwRef").onchange=()=>{ $("uwEigenL").hidden=$("uwRef").value!=="eigen"; uwZeichnen(); }; $("uwEigen").oninput=uwZeichnen;
-async function uwDatei(f){ if(!f) return; try{ UW.bild=await bildLaden(f,2400); UW.ref=[]; UW.masse=[]; UW.wz="ref"; document.querySelectorAll("[data-uw]").forEach(x=>x.classList.toggle("on",x.dataset.uw==="ref"));
+async function uwDatei(f){ if(!f) return; try{ UW.bild=await bildLaden(f,2400); S.uwOffen=true; UW.ref=[]; UW.masse=[]; UW.wz="ref"; document.querySelectorAll("[data-uw]").forEach(x=>x.classList.toggle("on",x.dataset.uw==="ref"));
   const cv=$("uwCv"); cv.width=UW.bild.width; cv.height=UW.bild.height; $("uwBox").hidden=false; $("uwTipp").hidden=true; uwZeichnen(); } catch(e){ meld(e.message); } }
 $("uwFoto").onclick=()=>$("uwFile").click(); $("uwWahl").onclick=()=>$("uwFile2").click();
 $("uwFile").onchange=e=>{ uwDatei(e.target.files[0]); e.target.value=""; }; $("uwFile2").onchange=e=>{ uwDatei(e.target.files[0]); e.target.value=""; };
@@ -4409,7 +4445,7 @@ $("uwSichern").onclick=async()=>{
     app:"Messlatte "+(typeof APP_VER!=="undefined"?APP_VER:"4.18"), zeit:new Date().toISOString()};
   const files=[new File([blob],basis+".jpg",{type:"image/jpeg"}),new File([JSON.stringify(info,null,1)],basis+".json",{type:"application/json"})];
   if(UW.masse.length||UW.ref.length){ const c=$("uwCv"); const mb=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85)); files.push(new File([mb],basis+"_masse.jpg",{type:"image/jpeg"})); }
-  await teilen(files,"Unterwegs-Foto");
+  if (await teilen(files,"Unterwegs-Foto")) S.uwOffen=false;
 };
 })();
 </script>
